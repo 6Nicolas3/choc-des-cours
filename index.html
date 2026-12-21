@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.4 Copilot CTO</title>
+  <title>Choc des Cours — V4.5 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -380,7 +380,7 @@
     <div class="splash-card">
       <img src="./splash-vs.jpg" alt="Choc des Cours" />
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button id="enterAppBtn" class="btn" type="button">Ouvrir Choc des Cours V4.4</button>
+        <button id="enterAppBtn" class="btn" type="button">Ouvrir Choc des Cours V4.5</button>
       </div>
     </div>
   </div>
@@ -389,7 +389,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.4 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.5 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -472,20 +472,20 @@
                 <option value="short">SHORT (Vente)</option>
               </select>
             </label>
-            <label>Tendance (1J)
+            <label>Tendance (1D)
               <select id="trend">
                 <option value="bull">Hausse</option>
                 <option value="bear">Baisse</option>
                 <option value="range">Range</option>
               </select>
             </label>
-            <label>RSI (14) — informatif
+            <label>RSI (14) — informatif (1D)
               <input id="rsi" type="number" value="56" min="1" max="99" />
             </label>
-            <label><span>EMA 20 (<span class="asset-currency">USD</span>)</span>
+            <label><span>EMA 20 (<span class="asset-currency">USD</span> · 1D)</span>
               <input id="emaPrice" type="number" step="0.01" placeholder="ex. 12.90" />
             </label>
-            <label>Extension vs EMA (%)
+            <label>Extension vs EMA (%) (auto)
               <input id="emaExt" type="number" step="0.01" value="0" readonly />
             </label>
             <label>Jours avant résultats
@@ -494,13 +494,13 @@
             <label>FX USD/EUR (global)
               <input id="fxRate" type="number" value="0.93" step="0.005" />
             </label>
-            <label>Score objectif (/100)
+            <label>Score objectif (/100) (auto)
               <input id="signalScore" type="number" value="0" readonly />
             </label>
           </div>
           <div class="check-row">
-            <label><input id="chkStructure" type="checkbox" checked /> Cassure / Rebond net (+8 pts)</label>
-            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (+7 pts)</label>
+            <label><input id="chkStructure" type="checkbox" checked /> Cassure / Rebond net (1D) (+8 pts)</label>
+            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (1D clôturé / 1H en séance) (+7 pts)</label>
           </div>
           <div id="rsiAlert" class="warn-box hidden"></div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
@@ -515,16 +515,16 @@
             </div>
           </div>
           <div class="form-grid">
-            <label><span>Prix d'entrée (<span class="asset-currency">USD</span>)</span>
+            <label><span>Prix d'entrée (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="entryPrice" type="number" value="13.36" step="0.01" />
             </label>
-            <label><span>Stop Loss (<span class="asset-currency">USD</span>)</span>
+            <label><span>Stop Loss (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="stopPrice" type="number" value="12.70" step="0.01" />
             </label>
-            <label><span>TP1 partiel (<span class="asset-currency">USD</span>)</span>
+            <label><span>TP1 partiel (<span class="asset-currency">USD</span> · 1H/1D)</span>
               <input id="tp1Price" type="number" value="14.40" step="0.01" />
             </label>
-            <label><span>TP2 final (<span class="asset-currency">USD</span>)</span>
+            <label><span>TP2 final (<span class="asset-currency">USD</span> · 1D)</span>
               <input id="tp2Price" type="number" value="15.10" step="0.01" />
             </label>
             <label>Frais A/R estimés (€)
@@ -560,14 +560,14 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.4 &amp; Garde-fous CTO</strong>
+      <strong>Profils adaptatifs V4.5 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR, PFU indicatif de 31,4 % sur gains nets (à rapprocher de ton bilan annuel CTO).</li>
         <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
         <li><strong>Score signal objectif (/100) :</strong> Tendance alignée (25 pts) + Extension EMA 20 (25 pts) + RSI sain (20 pts) + Calendrier résultats (15 pts) + Structure/Volume (15 pts).</li>
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %.</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.4 (mémoire par ticker + sync Firestore sécurisée).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.5 (unités de temps indiquées sur chaque champ + mémoire par ticker + sync Firestore sécurisée).</li>
       </ul>
     </section>
 
@@ -849,11 +849,11 @@
       const step2Warn = document.getElementById("step2VetoWarn");
       if (vetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.4 actif : ${vetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.5 actif : ${vetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.4.";
+        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.5.";
         step2Warn.classList.add("hidden");
       }
 
@@ -902,7 +902,7 @@
       const verdictEl = document.getElementById("verdictBanner");
       if (vetos.length) {
         verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = "BLOQUÉ PAR VETO V4.4";
+        verdictEl.textContent = "BLOQUÉ PAR VETO V4.5";
       } else if (score >= 80) {
         verdictEl.className = "vs-verdict";
         verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
