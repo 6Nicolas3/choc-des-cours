@@ -509,7 +509,10 @@
         <div class="card">
           <div class="card-header">
             <strong>Étape 2 — Plan d'ordre CTO (<span class="asset-currency">USD</span> → EUR / PFU 31,4 %)</strong>
-            <span class="info-pill" id="fxBadge">FX USD/EUR : 0,930</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="info-pill" id="fxBadge">FX USD/EUR : 0,930</span>
+              <button id="autoSlTpBtn" class="btn btn-amber btn-sm" type="button">Proposer SL / TP</button>
+            </div>
           </div>
           <div class="form-grid">
             <label><span>Prix d'entrée (<span class="asset-currency">USD</span>)</span>
@@ -528,6 +531,7 @@
               <input id="feesEur" type="number" value="2.00" step="0.5" />
             </label>
           </div>
+          <div id="autoSlTpInfo" class="info-pill hidden" style="justify-self:start;"></div>
           <div id="orderPlan" style="font-size:14px; line-height:1.6;"></div>
           <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif. Vérifie ton setup avant d'ouvrir la position.</div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -559,6 +563,7 @@
       <strong>Profils adaptatifs V4.4 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR, PFU indicatif de 31,4 % sur gains nets (à rapprocher de ton bilan annuel CTO).</li>
+        <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
         <li><strong>Score signal objectif (/100) :</strong> Tendance alignée (25 pts) + Extension EMA 20 (25 pts) + RSI sain (20 pts) + Calendrier résultats (15 pts) + Structure/Volume (15 pts).</li>
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %.</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
@@ -596,6 +601,12 @@
     const FIRESTORE_DOC_PATH = "apps_sync/choc_des_cours_v4_1";
     const LOCAL_KEY = "choc_des_cours_v44_state";
     const PFU_RATE = 0.314;
+
+    const SL_PCT_BY_PROFILE = {
+      low: 0.018,  // 1,8 %
+      mid: 0.025,  // 2,5 %
+      high: 0.035  // 3,5 %
+    };
 
     const ASSETS = [
       { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
@@ -717,6 +728,7 @@
       document.getElementById("tp1Price").value = d.tp1Price;
       document.getElementById("tp2Price").value = d.tp2Price;
       document.getElementById("feesEur").value = d.feesEur;
+      document.getElementById("autoSlTpInfo").classList.add("hidden");
 
       const tvSym = TV_SYMBOLS[symbol] || `NASDAQ:${symbol}`;
       document.getElementById("chartSymbolBadge").textContent = tvSym;
@@ -740,6 +752,33 @@
         feesEur: Number(document.getElementById("feesEur").value || 2)
       };
       saveLocal();
+    }
+
+    function proposeSlTp() {
+      const entry = Number(String(document.getElementById("entryPrice").value).replace(",", "."));
+      if (!entry || entry <= 0) {
+        alert("Saisis d'abord un Prix d'entrée valide.");
+        return;
+      }
+      const asset = currentAsset();
+      const direction = document.getElementById("direction").value;
+      const slPct = SL_PCT_BY_PROFILE[asset.profile] || 0.025;
+      const dirSign = direction === "short" ? -1 : 1;
+
+      const dist = entry * slPct;
+      const stop = Math.max(0.01, entry - dirSign * dist);
+      const tp1 = Math.max(0.01, entry + dirSign * (dist * 1.5));
+      const tp2 = Math.max(0.01, entry + dirSign * (dist * 3.0));
+
+      document.getElementById("stopPrice").value = stop.toFixed(2);
+      document.getElementById("tp1Price").value = tp1.toFixed(2);
+      document.getElementById("tp2Price").value = tp2.toFixed(2);
+
+      const info = document.getElementById("autoSlTpInfo");
+      info.textContent = `Proposition (${asset.profile}) : SL à ${(slPct * 100).toFixed(1)} % · TP1 1,5R · TP2 3R — modifiable librement`;
+      info.classList.remove("hidden");
+
+      recompute(true);
     }
 
     function computeScore({ direction, trend, rsi, emaExt, earningsDays, chkStructure, chkVolume }) {
@@ -1060,6 +1099,7 @@
     }
     document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.getElementById("goPositionsBtn").addEventListener("click", () => switchTab("positions"));
+    document.getElementById("autoSlTpBtn").addEventListener("click", proposeSlTp);
 
     document.getElementById("resetAssetBtn").addEventListener("click", () => {
       state.assetData[state.selectedSymbol] = defaultTickerData();
