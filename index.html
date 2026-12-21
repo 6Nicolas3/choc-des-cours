@@ -203,7 +203,7 @@
     <section id="tab-calc" class="grid-main">
       <aside class="card">
         <strong>Watchlist CTO</strong>
-        <div id="watchlist" style="display:grid; gap:8px;"></div>
+        <div id="watchlist" style="display:grid; gap:8px; max-height:760px; overflow:auto;"></div>
       </aside>
 
       <div style="display:grid; gap:14px;">
@@ -235,7 +235,7 @@
               <input id="earningsDays" type="number" value="25" min="0" />
             </label>
             <label>FX USD/EUR
-              <input id="fxRate" type="number" value="0.92" step="0.005" />
+              <input id="fxRate" type="number" value="0.93" step="0.005" />
             </label>
           </div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
@@ -319,17 +319,45 @@
     const PFU_RATE = 0.314;
 
     const ASSETS = [
-      { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 12.57, stop: 11.95, tp1: 13.91, tp2: 14.43 },
-      { symbol: "TTE",  currency: "EUR", profile: "low",  baseRiskPct: 0.015, entry: 62.40, stop: 60.80, tp1: 64.50, tp2: 66.00 },
-      { symbol: "KO",   currency: "USD", profile: "low",  baseRiskPct: 0.012, entry: 63.10, stop: 61.90, tp1: 64.80, tp2: 66.20 },
-      { symbol: "NVDA", currency: "USD", profile: "mid",  baseRiskPct: 0.015, entry: 135.0, stop: 130.5, tp1: 141.0, tp2: 146.0 }
+      { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 12.57,  stop: 11.95,  tp1: 13.91,  tp2: 14.43  },
+      { symbol: "SNAP", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 5.56,   stop: 5.25,   tp1: 6.00,   tp2: 6.35   },
+      { symbol: "PATH", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 9.12,   stop: 8.65,   tp1: 9.85,   tp2: 10.40  },
+      { symbol: "SOFI", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 13.13,  stop: 12.45,  tp1: 14.15,  tp2: 14.90  },
+      { symbol: "AAL",  currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 12.35,  stop: 11.75,  tp1: 13.25,  tp2: 13.90  },
+      { symbol: "INTC", currency: "USD", profile: "mid",  baseRiskPct: 0.015, entry: 58.80,  stop: 56.40,  tp1: 62.50,  tp2: 65.50  },
+      { symbol: "NU",   currency: "USD", profile: "mid",  baseRiskPct: 0.015, entry: 12.76,  stop: 12.15,  tp1: 13.70,  tp2: 14.40  },
+      { symbol: "SMCI", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 26.06,  stop: 24.50,  tp1: 28.40,  tp2: 30.20  },
+      { symbol: "PLTR", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 204.26, stop: 194.00, tp1: 220.00, tp2: 232.00 },
+      { symbol: "SOUN", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 2.72,   stop: 2.52,   tp1: 3.02,   tp2: 3.28   },
+      { symbol: "IONQ", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 36.72,  stop: 34.20,  tp1: 40.50,  tp2: 43.50  },
+      { symbol: "HOOD", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 73.14,  stop: 69.50,  tp1: 78.60,  tp2: 83.00  },
+      { symbol: "MARA", currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 5.04,   stop: 4.68,   tp1: 5.58,   tp2: 6.00   },
+      { symbol: "NIO",  currency: "USD", profile: "high", baseRiskPct: 0.015, entry: 2.67,   stop: 2.48,   tp1: 2.96,   tp2: 3.20   },
+      { symbol: "TTE",  currency: "EUR", profile: "low",  baseRiskPct: 0.015, entry: 77.69,  stop: 75.50,  tp1: 81.00,  tp2: 83.50  },
+      { symbol: "KO",   currency: "USD", profile: "low",  baseRiskPct: 0.012, entry: 93.38,  stop: 91.20,  tp1: 96.70,  tp2: 99.20  },
+      { symbol: "PG",   currency: "USD", profile: "low",  baseRiskPct: 0.012, entry: 174.28, stop: 170.50, tp1: 180.00, tp2: 184.50 },
+      { symbol: "JNJ",  currency: "USD", profile: "low",  baseRiskPct: 0.012, entry: 254.11, stop: 249.00, tp1: 262.00, tp2: 268.00 }
     ];
 
     const TV_SYMBOLS = {
       RIVN: "NASDAQ:RIVN",
-      TTE: "EURONEXT:TTE",
-      KO: "NYSE:KO",
-      NVDA: "NASDAQ:NVDA"
+      SNAP: "NYSE:SNAP",
+      PATH: "NYSE:PATH",
+      SOFI: "NASDAQ:SOFI",
+      AAL:  "NASDAQ:AAL",
+      INTC: "NASDAQ:INTC",
+      NU:   "NYSE:NU",
+      SMCI: "NASDAQ:SMCI",
+      PLTR: "NASDAQ:PLTR",
+      SOUN: "NASDAQ:SOUN",
+      IONQ: "NYSE:IONQ",
+      HOOD: "NASDAQ:HOOD",
+      MARA: "NASDAQ:MARA",
+      NIO:  "NYSE:NIO",
+      TTE:  "EURONEXT:TTE",
+      KO:   "NYSE:KO",
+      PG:   "NYSE:PG",
+      JNJ:  "NYSE:JNJ"
     };
 
     const state = {
@@ -426,7 +454,7 @@
       const score = Number(document.getElementById("signalScore").value || 0);
       const emaExt = Math.abs(Number(document.getElementById("emaExt").value || 0));
       const earningsDays = Number(document.getElementById("earningsDays").value || 30);
-      const fx = asset.currency === "EUR" ? 1 : Math.max(0.5, Number(document.getElementById("fxRate").value || 0.92));
+      const fx = asset.currency === "EUR" ? 1 : Math.max(0.5, Number(document.getElementById("fxRate").value || 0.93));
 
       const entry = Number(document.getElementById("entryPrice").value || 0);
       const stop = Number(document.getElementById("stopPrice").value || 0);
