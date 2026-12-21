@@ -292,7 +292,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc
@@ -494,8 +494,9 @@
     db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    document.getElementById("authBtn").addEventListener("click", () => signInWithRedirect(auth, provider));
-    getRedirectResult(auth).catch(() => {});
+    document.getElementById("authBtn").addEventListener("click", () => {
+      signInWithPopup(auth, provider).catch((err) => alert("Erreur connexion : " + err.message));
+    });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
