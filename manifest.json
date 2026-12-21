@@ -1,0 +1,16 @@
+{
+  "name": "Choc des Cours",
+  "short_name": "Choc des Cours",
+  "start_url": "/choc-des-cours/",
+  "display": "standalone",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
