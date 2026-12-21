@@ -81,7 +81,7 @@
     .btn-amber { background: var(--amber); color: #09101a; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    /* HEADER STYLE BANNIÈRE DORÉE (2E PHOTO) */
+    /* HEADER STYLE BANNIÈRE DORÉE */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -96,10 +96,7 @@
         linear-gradient(90deg, #071b16 0%, #0a1220 50%, #220a0e 100%);
       box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 26px rgba(0, 0, 0, 0.45);
     }
-    .brand-hero {
-      display: grid;
-      gap: 3px;
-    }
+    .brand-hero { display: grid; gap: 3px; }
     .brand-title {
       margin: 0;
       font-size: clamp(22px, 3.6vw, 34px);
@@ -150,7 +147,7 @@
     }
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
-    /* BANDEAU VS STYLE HUD / NÉON (1RE PHOTO) */
+    /* BANDEAU VS STYLE HUD / NÉON */
     #vs-banner {
       display: grid;
       grid-template-columns: 150px 1fr 150px;
@@ -165,31 +162,18 @@
         linear-gradient(90deg, #061b14 0%, #0a1220 50%, #22090d 100%);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
     }
-    .vs-side {
-      display: grid;
-      justify-items: center;
-      gap: 8px;
-      text-align: center;
-    }
+    .vs-side { display: grid; justify-items: center; gap: 8px; text-align: center; }
     .vs-animal {
       height: 82px;
       width: auto;
       object-fit: contain;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
     }
-    .vs-pct {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
+    .vs-pct { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; }
     .vs-pct.long { color: #4ade80; text-shadow: 0 0 12px rgba(34, 197, 94, 0.45); }
     .vs-pct.short { color: #f87171; text-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
 
-    .vs-center {
-      display: grid;
-      gap: 12px;
-      justify-items: center;
-    }
+    .vs-center { display: grid; gap: 12px; justify-items: center; }
     .vs-emblem {
       display: flex;
       align-items: center;
@@ -288,11 +272,7 @@
       color: #fcd34d;
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
     }
-    .vs-conviction {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
+    .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; }
 
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
@@ -305,7 +285,18 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    .asset-currency { white-space: nowrap; }
+    .form-grid > label {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      white-space: normal;
+    }
+    .form-grid > label > span,
+    .asset-currency {
+      white-space: nowrap;
+      display: inline;
+    }
     input, select, textarea {
       background: var(--panel-2);
       color: var(--text);
@@ -491,7 +482,7 @@
             <label>RSI (14) — informatif
               <input id="rsi" type="number" value="56" min="1" max="99" />
             </label>
-            <label>EMA 20 (<span class="asset-currency">USD</span>)
+            <label><span>EMA 20 (<span class="asset-currency">USD</span>)</span>
               <input id="emaPrice" type="number" step="0.01" placeholder="ex. 12.90" />
             </label>
             <label>Extension vs EMA (%)
@@ -521,16 +512,16 @@
             <span class="info-pill" id="fxBadge">FX USD/EUR : 0,930</span>
           </div>
           <div class="form-grid">
-            <label>Prix d'entrée (<span class="asset-currency">USD</span>)
+            <label><span>Prix d'entrée (<span class="asset-currency">USD</span>)</span>
               <input id="entryPrice" type="number" value="13.36" step="0.01" />
             </label>
-            <label>Stop Loss (<span class="asset-currency">USD</span>)
+            <label><span>Stop Loss (<span class="asset-currency">USD</span>)</span>
               <input id="stopPrice" type="number" value="12.70" step="0.01" />
             </label>
-            <label>TP1 partiel (<span class="asset-currency">USD</span>)
+            <label><span>TP1 partiel (<span class="asset-currency">USD</span>)</span>
               <input id="tp1Price" type="number" value="14.40" step="0.01" />
             </label>
-            <label>TP2 final (<span class="asset-currency">USD</span>)
+            <label><span>TP2 final (<span class="asset-currency">USD</span>)</span>
               <input id="tp2Price" type="number" value="15.10" step="0.01" />
             </label>
             <label>Frais A/R estimés (€)
