@@ -208,6 +208,11 @@
 
       <div style="display:grid; gap:14px;">
         <div class="card">
+          <strong>Graphique TradingView</strong>
+          <div id="tvChart" style="height:360px; border-radius:10px; overflow:hidden; background:#070d17;"></div>
+        </div>
+
+        <div class="card">
           <strong>Étape 1 — Verdict initial &amp; Vetos V4.3</strong>
           <div class="form-grid">
             <label>Tendance (1J)
@@ -320,6 +325,13 @@
       { symbol: "NVDA", currency: "USD", profile: "mid",  baseRiskPct: 0.015, entry: 135.0, stop: 130.5, tp1: 141.0, tp2: 146.0 }
     ];
 
+    const TV_SYMBOLS = {
+      RIVN: "NASDAQ:RIVN",
+      TTE: "EURONEXT:TTE",
+      KO: "NYSE:KO",
+      NVDA: "NASDAQ:NVDA"
+    };
+
     const state = {
       balanceEur: 500,
       weeklyPnlEur: 0,
@@ -347,8 +359,40 @@
         ["calc", "positions", "profiles", "journal"].forEach((name) => {
           document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== target);
         });
+        if (target === "calc") renderTradingView();
       });
     });
+
+    let tvScriptLoading = null;
+    function loadTradingViewScript() {
+      if (window.TradingView) return Promise.resolve();
+      if (tvScriptLoading) return tvScriptLoading;
+      tvScriptLoading = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "https://s3.tradingview.com/tv.js";
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+      return tvScriptLoading;
+    }
+
+    async function renderTradingView() {
+      await loadTradingViewScript();
+      const el = document.getElementById("tvChart");
+      if (!el || !window.TradingView) return;
+      el.innerHTML = "";
+      new window.TradingView.widget({
+        autosize: true,
+        symbol: TV_SYMBOLS[state.selectedSymbol] || "NASDAQ:RIVN",
+        interval: "60",
+        timezone: "Europe/Paris",
+        theme: "dark",
+        style: "1",
+        locale: "fr",
+        container_id: "tvChart"
+      });
+    }
 
     function currentAsset() {
       return ASSETS.find((a) => a.symbol === state.selectedSymbol) || ASSETS[0];
@@ -369,6 +413,7 @@
           document.getElementById("tp2Price").value = a.tp2;
           recompute();
           renderWatchlist();
+          renderTradingView();
         });
         el.appendChild(row);
       });
@@ -525,6 +570,7 @@
     renderWatchlist();
     renderLists();
     recompute();
+    renderTradingView();
   </script>
 </body>
 </html>
