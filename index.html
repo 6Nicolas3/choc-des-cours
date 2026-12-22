@@ -1088,7 +1088,7 @@
       setTimeout(() => splash.remove(), 280);
     };
     document.getElementById("enterAppBtn")?.addEventListener("click", hideSplash);
-    setTimeout(hideSplash, 2200);
+    setTimeout(hideSplash, 3000);
 
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === target));
