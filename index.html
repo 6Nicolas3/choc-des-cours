@@ -376,14 +376,28 @@
   </style>
 </head>
 <body>
-  <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours">
-    <div class="splash-card">
-      <img src="./splash-vs.jpg" alt="Choc des Cours" />
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button id="enterAppBtn" class="btn" type="button">Ouvrir Choc des Cours V4.5</button>
-      </div>
+ <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 56px;background:#07101c url('./splash-vs.jpg') center/cover no-repeat;transition:opacity 0.28s ease;">
+  <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
+    <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
+    <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
+      <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3200ms linear;"></div>
     </div>
+    <button id="enterAppBtn" type="button" style="display:none;">Entrer</button>
   </div>
+</div>
+
+<script>
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const bar = document.getElementById("cdcSplashBar");
+    if (bar) bar.style.width = "100%";
+  }));
+  setTimeout(() => {
+    const splash = document.getElementById("splashScreen");
+    if (!splash) return;
+    splash.style.opacity = "0";
+    setTimeout(() => splash.remove(), 280);
+  }, 3200);
+</script>
 
   <header class="topbar">
     <div class="brand-hero">
