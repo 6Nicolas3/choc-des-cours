@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.5 Copilot CTO</title>
+  <title>Choc des Cours — V4.6 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -364,6 +364,134 @@
     .pos-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .hidden { display: none !important; }
 
+    /* MÉMO GRAPHIQUE (V4.6) */
+    .memo-mode {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+    .memo-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .memo-mode-btn.is-active {
+      background: rgba(37, 99, 235, 0.28);
+      color: var(--text);
+    }
+    .memo-ext-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .memo-ext-fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+    .memo-ext-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .memo-ext-fields input { width: 125px; }
+    .memo-ext-result {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .memo-ext-result.is-ok {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(22, 163, 74, 0.16);
+      color: #86efac;
+    }
+    .memo-ext-result.is-veto {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(220, 38, 38, 0.18);
+      color: #fca5a5;
+    }
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+    }
+    .memo-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: var(--panel-2);
+    }
+    .memo-img-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #070d17;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .memo-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .memo-fallback {
+      display: none;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .memo-img-wrap.is-missing { cursor: default; }
+    .memo-img-wrap.is-missing img { display: none; }
+    .memo-img-wrap.is-missing .memo-fallback { display: flex; }
+    .memo-card h3 { margin: 0; font-size: 14px; }
+    .memo-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+    .memo-card p strong { color: var(--text); }
+    .memo-check {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      white-space: normal;
+    }
+    .memo-check input[type="checkbox"] { width: auto; }
+    .memo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: rgba(2, 6, 23, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px;
+    }
+    .memo-lightbox[hidden] { display: none; }
+    .memo-lightbox img {
+      max-width: 96vw;
+      max-height: 78vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .memo-lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+    }
+
     @media (max-width: 960px) {
       .topbar { padding: 14px; }
       .grid-main { grid-template-columns: 1fr; }
@@ -403,7 +531,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.5 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.6 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -421,6 +549,7 @@
       <button class="tab" data-tab="positions">Positions ouvertes</button>
       <button class="tab" data-tab="profiles">Profils &amp; Règles</button>
       <button class="tab" data-tab="journal">Journal</button>
+      <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
     <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
@@ -574,14 +703,14 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.5 &amp; Garde-fous CTO</strong>
+      <strong>Profils adaptatifs V4.6 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR, PFU indicatif de 31,4 % sur gains nets (à rapprocher de ton bilan annuel CTO).</li>
         <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
         <li><strong>Score signal objectif (/100) :</strong> Tendance alignée (25 pts) + Extension EMA 20 (25 pts) + RSI sain (20 pts) + Calendrier résultats (15 pts) + Structure/Volume (15 pts).</li>
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %.</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.5 (unités de temps indiquées sur chaque champ + mémoire par ticker + sync Firestore sécurisée).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.6 (onglet Mémo graphique 1D → 1H, unités de temps indiquées sur chaque champ + mémoire par ticker + sync Firestore sécurisée).</li>
       </ul>
     </section>
 
@@ -592,7 +721,45 @@
       </div>
       <div id="journalList" style="display:grid; gap:10px; color:var(--muted);">Aucun trade enregistré.</div>
     </section>
+
+    <section id="tab-memo" class="card hidden">
+      <div class="card-header">
+        <div>
+          <strong>Mémo graphique (1D → 1H)</strong>
+          <div style="font-size:12px; color:var(--muted);">Checklist express avant ouverture : quoi regarder, pourquoi ça compte et réflexe de tri.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="memo-mode" role="group" aria-label="Sens de lecture">
+            <button type="button" class="memo-mode-btn is-active" data-memo-mode="LONG">LONG</button>
+            <button type="button" class="memo-mode-btn" data-memo-mode="SHORT">SHORT</button>
+          </div>
+          <button type="button" id="memoResetBtn" class="btn btn-ghost btn-sm">Réinitialiser</button>
+          <button type="button" id="memoBackCalcBtn" class="btn btn-amber btn-sm">Retour analyse</button>
+        </div>
+      </div>
+
+      <div class="memo-ext-box">
+        <div class="memo-ext-fields">
+          <label>EMA 20 (1D)
+            <input type="number" step="0.01" id="memoEmaInput" placeholder="ex. 12.90" />
+          </label>
+          <label>Prix (1H / 1D)
+            <input type="number" step="0.01" id="memoPriceInput" placeholder="ex. 13.36" />
+          </label>
+          <button type="button" id="memoApplyToCalcBtn" class="btn btn-ghost btn-sm">Envoyer EMA → Étape 1</button>
+        </div>
+        <div id="memoExtResult" class="memo-ext-result">Extension : — (repère veto : &gt; 6 %)</div>
+      </div>
+
+      <div id="memoGrid" class="memo-grid"></div>
+    </section>
   </main>
+
+  <div id="memoLightbox" class="memo-lightbox" hidden>
+    <button type="button" id="memoLightboxClose" class="btn btn-ghost memo-lightbox-close" aria-label="Fermer">✕</button>
+    <img id="memoLightboxImg" alt="" />
+    <div id="memoLightboxCaption" style="font-size:13px; color:var(--text);"></div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -614,6 +781,7 @@
 
     const FIRESTORE_DOC_PATH = "apps_sync/choc_des_cours_v4_1";
     const LOCAL_KEY = "choc_des_cours_v44_state";
+    const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
     const PFU_RATE = 0.314;
 
     const SL_PCT_BY_PROFILE = {
@@ -663,6 +831,65 @@
       PG:   "NYSE:PG",
       JNJ:  "NYSE:JNJ"
     };
+
+    const MEMO_CARDS = [
+      {
+        id: "zones-1d",
+        src: "./memo-1d.jpg",
+        title: "1. Zones 1D & cassure nette",
+        checkLabel: "Zones 1D validées",
+        LONG: {
+          look: "Supports/résistances testés ≥ 2 fois, clôture franche au-dessus du niveau.",
+          why: "Repère les murs avant TP1/TP2 et évite d'acheter une simple mèche."
+        },
+        SHORT: {
+          look: "Supports/résistances testés ≥ 2 fois, clôture franche sous le support.",
+          why: "Repère les planchers avant TP1/TP2 et évite de vendre un rebond avorté."
+        }
+      },
+      {
+        id: "ema-ext",
+        src: "./memo-ema.jpg",
+        title: "2. Extension EMA 20 vs pullback",
+        checkLabel: "Extension ≤ 6 %",
+        LONG: {
+          look: "Écart prix / EMA 20 (1D) contenu (repère ≤ 6 %) ou repli sain.",
+          why: "Évite de payer la bougie d'euphorie exposée au veto et au reflux."
+        },
+        SHORT: {
+          look: "Rejet sous EMA 20 (1D) sans chute déjà trop étirée sous la moyenne.",
+          why: "Évite de shorter le bas d'une impulsion juste avant un squeeze."
+        }
+      },
+      {
+        id: "volume-ma20",
+        src: "./memo-volume.jpg",
+        title: "3. Volume vs MA 20",
+        checkLabel: "Volume > MA 20",
+        LONG: {
+          look: "Barre supérieure à MA 20 (1D clôturé ou 1H en séance).",
+          why: "Confirme un consensus acheteur plutôt qu'une cassure creuse."
+        },
+        SHORT: {
+          look: "Barre supérieure à MA 20 sur la cassure ou le rejet.",
+          why: "Confirme la pression vendeuse plutôt qu'un glissement sans liquidité."
+        }
+      },
+      {
+        id: "pieges-1h",
+        src: "./memo-1h.jpg",
+        title: "4. Pièges 1H & retest",
+        checkLabel: "Pas de piège 1H",
+        LONG: {
+          look: "Absence de mèche rejetée réintégrant le range ; retest propre pour SL/TP.",
+          why: "Cale l'entrée et l'invalidation sans se faire sortir par le bruit intraday."
+        },
+        SHORT: {
+          look: "Absence de mèche basse rachetée ; retest sous pivot pour SL/TP.",
+          why: "Cale l'entrée et l'invalidation avant un rachat éclair."
+        }
+      }
+    ];
 
     const defaultTickerData = () => ({
       direction: "long",
@@ -863,11 +1090,11 @@
       const step2Warn = document.getElementById("step2VetoWarn");
       if (vetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.5 actif : ${vetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.6 actif : ${vetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.5.";
+        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.6.";
         step2Warn.classList.add("hidden");
       }
 
@@ -916,7 +1143,7 @@
       const verdictEl = document.getElementById("verdictBanner");
       if (vetos.length) {
         verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = "BLOQUÉ PAR VETO V4.5";
+        verdictEl.textContent = "BLOQUÉ PAR VETO V4.6";
       } else if (score >= 80) {
         verdictEl.className = "vs-verdict";
         verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
@@ -1095,6 +1322,131 @@
       });
     }
 
+    /* MÉMO GRAPHIQUE (V4.6) */
+    let memoMode = "LONG";
+
+    function loadMemoChecks() {
+      try { return JSON.parse(localStorage.getItem(MEMO_CHECK_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveMemoChecks(checks) {
+      try { localStorage.setItem(MEMO_CHECK_KEY, JSON.stringify(checks)); }
+      catch {}
+    }
+
+    function renderMemoCards() {
+      const grid = document.getElementById("memoGrid");
+      if (!grid) return;
+      const checks = loadMemoChecks();
+      grid.innerHTML = MEMO_CARDS.map((card) => {
+        const info = card[memoMode];
+        const checked = checks[card.id] ? "checked" : "";
+        return `
+          <article class="memo-card">
+            <div class="memo-img-wrap" data-src="${card.src}" data-title="${card.title} (${memoMode})">
+              <img src="${card.src}" alt="${card.title}" loading="lazy">
+              <div class="memo-fallback">Image manquante à la racine : ${card.src.replace("./", "")}</div>
+            </div>
+            <h3>${card.title}</h3>
+            <p><strong>Regarder :</strong> ${info.look}</p>
+            <p><strong>Intérêt :</strong> ${info.why}</p>
+            <label class="memo-check">
+              <input type="checkbox" data-memo-check="${card.id}" ${checked}>
+              <span>${card.checkLabel}</span>
+            </label>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".memo-img-wrap img").forEach((img) => {
+        img.addEventListener("error", () => {
+          img.parentElement.classList.add("is-missing");
+        });
+      });
+    }
+
+    function updateMemoExtension() {
+      const emaInput = document.getElementById("memoEmaInput");
+      const priceInput = document.getElementById("memoPriceInput");
+      const res = document.getElementById("memoExtResult");
+      if (!emaInput || !priceInput || !res) return;
+
+      const ema = parseFloat(String(emaInput.value || "").replace(",", "."));
+      const price = parseFloat(String(priceInput.value || "").replace(",", "."));
+      if (!Number.isFinite(ema) || ema <= 0 || !Number.isFinite(price) || price <= 0) {
+        res.className = "memo-ext-result";
+        res.textContent = "Extension : — (repère veto : > 6 %)";
+        return;
+      }
+      const ext = ((price - ema) / ema) * 100;
+      const isVeto = memoMode === "LONG" ? ext > 6 : ext < -6;
+      res.className = `memo-ext-result ${isVeto ? "is-veto" : "is-ok"}`;
+      res.textContent = `Extension : ${ext >= 0 ? "+" : ""}${ext.toFixed(2)} % ${isVeto ? "• VETO (> 6 %)" : "• OK"}`;
+    }
+
+    function initMemoTab() {
+      const grid = document.getElementById("memoGrid");
+      const lightbox = document.getElementById("memoLightbox");
+      const lightboxImg = document.getElementById("memoLightboxImg");
+      const lightboxCaption = document.getElementById("memoLightboxCaption");
+
+      document.querySelectorAll(".memo-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          memoMode = btn.dataset.memoMode;
+          document.querySelectorAll(".memo-mode-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderMemoCards();
+          updateMemoExtension();
+        });
+      });
+
+      grid?.addEventListener("change", (e) => {
+        const input = e.target.closest("[data-memo-check]");
+        if (!input) return;
+        const checks = loadMemoChecks();
+        checks[input.dataset.memoCheck] = input.checked;
+        saveMemoChecks(checks);
+      });
+
+      grid?.addEventListener("click", (e) => {
+        const wrap = e.target.closest(".memo-img-wrap");
+        if (!wrap || wrap.classList.contains("is-missing") || !lightbox) return;
+        lightboxImg.src = wrap.dataset.src;
+        lightboxImg.alt = wrap.dataset.title;
+        lightboxCaption.textContent = wrap.dataset.title;
+        lightbox.hidden = false;
+      });
+
+      document.getElementById("memoResetBtn")?.addEventListener("click", () => {
+        saveMemoChecks({});
+        renderMemoCards();
+      });
+
+      document.getElementById("memoBackCalcBtn")?.addEventListener("click", () => switchTab("calc"));
+
+      document.getElementById("memoApplyToCalcBtn")?.addEventListener("click", () => {
+        const emaVal = document.getElementById("memoEmaInput")?.value;
+        if (emaVal) {
+          document.getElementById("emaPrice").value = emaVal;
+          recompute(true);
+        }
+        switchTab("calc");
+      });
+
+      document.getElementById("memoEmaInput")?.addEventListener("input", updateMemoExtension);
+      document.getElementById("memoPriceInput")?.addEventListener("input", updateMemoExtension);
+
+      document.getElementById("memoLightboxClose")?.addEventListener("click", () => {
+        if (lightbox) lightbox.hidden = true;
+      });
+      lightbox?.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.hidden = true;
+      });
+
+      renderMemoCards();
+      updateMemoExtension();
+    }
+
     const splash = document.getElementById("splashScreen");
     const hideSplash = () => {
       if (!splash) return;
@@ -1106,7 +1458,7 @@
 
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === target));
-      ["calc", "positions", "profiles", "journal"].forEach((name) => {
+      ["calc", "positions", "profiles", "journal", "memo"].forEach((name) => {
         document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== target);
       });
       if (target === "calc") renderTradingView();
@@ -1232,6 +1584,7 @@
     renderWatchlist();
     renderPositions();
     renderJournal();
+    initMemoTab();
     recompute(false);
     renderTradingView();
   </script>
