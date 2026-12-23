@@ -75,6 +75,7 @@
       gap: 6px;
     }
     .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
     .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
     .btn-green { background: var(--green); }
     .btn-red { background: var(--red); }
@@ -148,6 +149,10 @@
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
     /* BANDEAU VS STYLE HUD / NÉON */
+    .banner-shell {
+      display: grid;
+      gap: 10px;
+    }
     #vs-banner {
       display: grid;
       grid-template-columns: 150px 1fr 150px;
@@ -161,6 +166,12 @@
         radial-gradient(circle at 88% 50%, rgba(220, 38, 38, 0.30), transparent 45%),
         linear-gradient(90deg, #061b14 0%, #0a1220 50%, #22090d 100%);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+    .banner-shell.has-veto-hard #vs-banner {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .banner-shell.has-veto-soft #vs-banner {
+      border-color: rgba(245, 158, 11, 0.5);
     }
     .vs-side { display: grid; justify-items: center; gap: 8px; text-align: center; }
     .vs-animal {
@@ -273,6 +284,110 @@
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
     }
     .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+
+    /* BANNIÈRE VETO DESIGN INTÉGRÉE */
+    .veto-banner {
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 22, 38, 0.94);
+      backdrop-filter: blur(8px);
+      display: grid;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .veto-banner.veto-soft {
+      border-color: rgba(245, 158, 11, 0.58);
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.42), rgba(13, 22, 38, 0.96));
+    }
+    .veto-banner.veto-hard {
+      border-color: rgba(239, 68, 68, 0.68);
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.48), rgba(13, 22, 38, 0.96));
+    }
+    .veto-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .veto-top-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .veto-badge {
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.24);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+    .veto-banner.veto-soft .veto-badge {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+    .veto-level-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .veto-reason {
+      font-size: 13px;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .veto-action {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .veto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .veto-override-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .veto-override-btn:hover {
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fff;
+    }
+    .veto-override-btn.is-active {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(217, 119, 6, 0.25);
+      color: #fde68a;
+    }
+    .veto-override-state {
+      font-size: 12px;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+    .step2-locked {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.35);
+    }
 
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
@@ -552,33 +667,54 @@
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
-    <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
-      <div class="vs-side">
-        <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
-        <div id="longPctLabel" class="vs-pct long">LONG 50 %</div>
-      </div>
-
-      <div class="vs-center">
-        <div class="vs-emblem">
-          <span class="vs-wing-left"></span>
-          <span>VS</span>
-          <span class="vs-wing-right"></span>
+    <div id="banner-shell" class="banner-shell">
+      <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
+        <div class="vs-side">
+          <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
+          <div id="longPctLabel" class="vs-pct long">LONG 50 %</div>
         </div>
-        <div class="vs-gauge-wrap">
-          <div id="barLong" class="vs-gauge-fill-long"></div>
-          <div id="barShort" class="vs-gauge-fill-short"></div>
-          <div class="vs-ticks"></div>
-          <div id="vsCursor" class="vs-cursor"></div>
-        </div>
-        <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
-        <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
-      </div>
 
-      <div class="vs-side">
-        <img src="./bear-vs.png" alt="Baisse" class="vs-animal" />
-        <div id="shortPctLabel" class="vs-pct short">SHORT 50 %</div>
+        <div class="vs-center">
+          <div class="vs-emblem">
+            <span class="vs-wing-left"></span>
+            <span>VS</span>
+            <span class="vs-wing-right"></span>
+          </div>
+          <div class="vs-gauge-wrap">
+            <div id="barLong" class="vs-gauge-fill-long"></div>
+            <div id="barShort" class="vs-gauge-fill-short"></div>
+            <div class="vs-ticks"></div>
+            <div id="vsCursor" class="vs-cursor"></div>
+          </div>
+          <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
+          <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
+        </div>
+
+        <div class="vs-side">
+          <img src="./bear-vs.png" alt="Baisse" class="vs-animal" />
+          <div id="shortPctLabel" class="vs-pct short">SHORT 50 %</div>
+        </div>
+      </section>
+
+      <div id="veto-banner" class="veto-banner veto-none" role="alert" aria-live="polite" hidden>
+        <div class="veto-top">
+          <div class="veto-top-left">
+            <span id="veto-badge" class="veto-badge">⚠ VETO ACTIF — ATTENTE REPLI</span>
+            <span id="veto-level-pill" class="veto-level-pill">Niveau 2 · Blocage strict</span>
+            <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
+          </div>
+          <div class="veto-controls">
+            <button type="button" id="veto-override-btn" class="veto-override-btn">
+              Dérogation test (risque max 7,50 €)
+            </button>
+            <span id="veto-override-state" class="veto-override-state"></span>
+          </div>
+        </div>
+        <p id="veto-action" class="veto-action">
+          Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
+        </p>
       </div>
-    </section>
+    </div>
 
     <section id="tab-calc" class="grid-main">
       <aside class="card">
@@ -649,7 +785,7 @@
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
         </div>
 
-        <div class="card">
+        <div id="step-2" class="card">
           <div class="card-header">
             <strong>Étape 2 — Plan d'ordre CTO (<span class="asset-currency">USD</span> → EUR / PFU 31,4 %)</strong>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -784,10 +920,89 @@
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
     const PFU_RATE = 0.314;
 
+    const VETO_CONFIG = {
+      hard: {
+        badge: "⚠ VETO ACTIF — ATTENTE REPLI",
+        levelPill: "Niveau 2 · Blocage strict",
+        action: "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.",
+        lockStep2: true
+      },
+      soft: {
+        badge: "⚠ VETO DOUX — VIGILANCE",
+        levelPill: "Niveau 1 · Avertissement",
+        action: "Vérifier volume/bougie 1D avant validation — garder le risque ≤ 7,50 €.",
+        lockStep2: false
+      }
+    };
+
+    let vetoOverrideActive = false;
+    let vetoOverrideKey = "";
+
+    function renderVetoBanner({ level = "none", reason = "", actionOverride = "", key = "", maxRiskEur = 7.5 }) {
+      const shell = document.getElementById("banner-shell");
+      const banner = document.getElementById("veto-banner");
+      const badge = document.getElementById("veto-badge");
+      const levelPill = document.getElementById("veto-level-pill");
+      const reasonEl = document.getElementById("veto-reason");
+      const actionEl = document.getElementById("veto-action");
+      const overrideBtn = document.getElementById("veto-override-btn");
+      const overrideState = document.getElementById("veto-override-state");
+      const step2El = document.getElementById("step-2");
+      const confirmBtnEl = document.getElementById("openTradeBtn");
+
+      if (!banner) return;
+
+      shell?.classList.remove("has-veto-hard", "has-veto-soft");
+      banner.classList.remove("veto-none", "veto-soft", "veto-hard");
+
+      if (level === "none") {
+        vetoOverrideActive = false;
+        vetoOverrideKey = "";
+        banner.hidden = true;
+        step2El?.classList.remove("step2-locked");
+        if (confirmBtnEl) confirmBtnEl.disabled = false;
+        return;
+      }
+
+      if (key && key !== vetoOverrideKey) {
+        vetoOverrideActive = false;
+        vetoOverrideKey = key;
+      }
+
+      const cfg = VETO_CONFIG[level] || VETO_CONFIG.hard;
+      banner.hidden = false;
+      banner.classList.add(`veto-${level}`);
+      shell?.classList.add(`has-veto-${level}`);
+
+      badge.textContent = cfg.badge;
+      levelPill.textContent = cfg.levelPill;
+      reasonEl.textContent = reason;
+      overrideBtn.textContent = `Dérogation test (risque max ${maxRiskEur.toFixed(2).replace(".", ",")} €)`;
+
+      if (vetoOverrideActive) {
+        actionEl.textContent = `Dérogation active : exécution manuelle autorisée en test (plafond ${maxRiskEur.toFixed(2).replace(".", ",")} €).`;
+        overrideBtn.classList.add("is-active");
+        overrideState.textContent = "Exception reconnue";
+      } else {
+        actionEl.textContent = actionOverride || cfg.action;
+        overrideBtn.classList.remove("is-active");
+        overrideState.textContent = "";
+      }
+
+      const shouldLock = cfg.lockStep2 && !vetoOverrideActive;
+      step2El?.classList.toggle("step2-locked", shouldLock);
+      if (confirmBtnEl) confirmBtnEl.disabled = shouldLock;
+
+      overrideBtn.onclick = () => {
+        vetoOverrideActive = !vetoOverrideActive;
+        renderVetoBanner({ level, reason, actionOverride, key: vetoOverrideKey, maxRiskEur });
+      };
+    }
+
     const SL_PCT_BY_PROFILE = {
-      low: 0.018,  // 1,8 %
-      mid: 0.025,  // 2,5 %
-      high: 0.035  // 3,5 %
+      low: 0.018,
+      mid: 0.025,
+      high: 0.035
     };
 
     const ASSETS = [
@@ -1080,26 +1295,64 @@
         rsiAlert.classList.add("hidden");
       }
 
-      const vetos = [];
-      if (earningsDays < 7) vetos.push("Résultats < 7 jours");
-      if (state.weeklyPnlEur <= state.weeklyStopEur) vetos.push("Stop hebdomadaire atteint");
-      if (score < 65) vetos.push(`Score insuffisant (${score}/100 < 65)`);
-      if (emaPrice > 0 && entry > 0 && emaExt > 6) vetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+      const hardVetos = [];
+      if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
+      if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
+      if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
+      if (emaPrice > 0 && entry > 0 && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+
+      const softVetos = [];
+      if (!chkStructure) softVetos.push("Structure 1D non validée");
+      if (!chkVolume) softVetos.push("Volume ≤ moyenne");
+      if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI extrême (${rsi})`);
 
       const vetoEl = document.getElementById("vetoStatus");
       const step2Warn = document.getElementById("step2VetoWarn");
-      if (vetos.length) {
+      const streakFactor = state.consecutiveLosses >= 2 ? 0.5 : 1;
+      const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * streakFactor);
+
+      if (hardVetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.6 actif : ${vetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.6 actif : ${hardVetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
+
+        let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
+        if (emaPrice > 0 && entry > 0 && emaExt > 6) {
+          actionOverride = "Ne pas entrer en Étape 2 — attendre un repli vers l'EMA 20 (extension ≤ 6 %) ou une consolidation.";
+        } else if (earningsDays < 7) {
+          actionOverride = "Ne pas entrer en Étape 2 — attendre la publication des résultats (> 7 jours).";
+        } else if (state.weeklyPnlEur <= state.weeklyStopEur) {
+          actionOverride = "Stop hebdomadaire atteint — suspendre l'Étape 2 jusqu'à la prochaine semaine.";
+        } else if (score < 65) {
+          actionOverride = "Score insuffisant — attendre un alignement tendance/structure/volume ≥ 65/100.";
+        }
+
+        renderVetoBanner({
+          level: "hard",
+          reason: hardVetos.join(" · "),
+          actionOverride,
+          key: `${asset.symbol}|hard|${hardVetos.join(",")}`,
+          maxRiskEur: riskEur
+        });
+      } else if (softVetos.length) {
+        vetoEl.className = "ok-box";
+        vetoEl.textContent = `Aucun veto bloquant — Vigilance : ${softVetos.join(" · ")}.`;
+        step2Warn.classList.add("hidden");
+
+        renderVetoBanner({
+          level: "soft",
+          reason: softVetos.join(" · "),
+          actionOverride: "Vérifier la bougie 1D/1H et le volume avant validation — garder le risque ≤ " + riskEur.toFixed(2).replace(".", ",") + " €.",
+          key: `${asset.symbol}|soft|${softVetos.join(",")}`,
+          maxRiskEur: riskEur
+        });
       } else {
         vetoEl.className = "ok-box";
         vetoEl.textContent = "Aucun veto actif — Setup éligible V4.6.";
         step2Warn.classList.add("hidden");
+        renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
 
-      const streakFactor = state.consecutiveLosses >= 2 ? 0.5 : 1;
-      const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * streakFactor);
       const stopDistCurrency = Math.abs(entry - stop);
       const stopDistEur = stopDistCurrency * fx;
       const shares = (entry > 0 && stopDistEur > 0)
@@ -1129,8 +1382,8 @@
         `Gain brut TP2 (après frais) : <strong>${grossGainTp2.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
 
       let longPct = 50;
-      if (direction === "long") longPct = vetos.length ? Math.min(60, Math.max(35, score)) : Math.min(92, Math.max(55, score));
-      else longPct = vetos.length ? Math.max(40, Math.min(65, 100 - score)) : Math.max(8, Math.min(45, 100 - score));
+      if (direction === "long") longPct = hardVetos.length ? Math.min(60, Math.max(35, score)) : Math.min(92, Math.max(55, score));
+      else longPct = hardVetos.length ? Math.max(40, Math.min(65, 100 - score)) : Math.max(8, Math.min(45, 100 - score));
       const shortPct = 100 - longPct;
 
       document.getElementById("barLong").style.width = `${longPct}%`;
@@ -1141,7 +1394,7 @@
       document.getElementById("convictionLabel").textContent = `Conviction : ${score}/100 · RSI ${rsi}`;
 
       const verdictEl = document.getElementById("verdictBanner");
-      if (vetos.length) {
+      if (hardVetos.length) {
         verdictEl.className = "vs-verdict is-veto";
         verdictEl.textContent = "BLOQUÉ PAR VETO V4.6";
       } else if (score >= 80) {
