@@ -167,11 +167,21 @@
         linear-gradient(90deg, #061b14 0%, #0a1220 50%, #22090d 100%);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
     }
-    .banner-shell.has-veto-hard #vs-banner {
-      border-color: rgba(239, 68, 68, 0.55);
+    #vs-banner.has-veto-hard {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(239, 68, 68, 0.2);
     }
-    .banner-shell.has-veto-soft #vs-banner {
-      border-color: rgba(245, 158, 11, 0.5);
+    #vs-banner.has-veto-soft {
+      border-color: rgba(245, 158, 11, 0.58);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 158, 11, 0.16);
+    }
+    .veto-banner.vs-veto-inline {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 2px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(8, 14, 24, 0.78);
     }
     .vs-side { display: grid; justify-items: center; gap: 8px; text-align: center; }
     .vs-animal {
@@ -667,7 +677,6 @@
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
-    <div id="banner-shell" class="banner-shell">
       <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
         <div class="vs-side">
           <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
@@ -688,6 +697,25 @@
           </div>
           <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
           <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
+
+          <div id="veto-banner" class="veto-banner vs-veto-inline veto-none" role="alert" aria-live="polite" hidden>
+            <div class="veto-top">
+              <div class="veto-top-left">
+                <span id="veto-badge" class="veto-badge">⚠ VETO ACTIF — ATTENTE REPLI</span>
+                <span id="veto-level-pill" class="veto-level-pill">Niveau 2 · Blocage strict</span>
+                <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
+              </div>
+              <div class="veto-controls">
+                <button type="button" id="veto-override-btn" class="veto-override-btn">
+                  Dérogation test (risque max 7,50 €)
+                </button>
+                <span id="veto-override-state" class="veto-override-state"></span>
+              </div>
+            </div>
+            <p id="veto-action" class="veto-action">
+              Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
+            </p>
+          </div>
         </div>
 
         <div class="vs-side">
@@ -695,26 +723,6 @@
           <div id="shortPctLabel" class="vs-pct short">SHORT 50 %</div>
         </div>
       </section>
-
-      <div id="veto-banner" class="veto-banner veto-none" role="alert" aria-live="polite" hidden>
-        <div class="veto-top">
-          <div class="veto-top-left">
-            <span id="veto-badge" class="veto-badge">⚠ VETO ACTIF — ATTENTE REPLI</span>
-            <span id="veto-level-pill" class="veto-level-pill">Niveau 2 · Blocage strict</span>
-            <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
-          </div>
-          <div class="veto-controls">
-            <button type="button" id="veto-override-btn" class="veto-override-btn">
-              Dérogation test (risque max 7,50 €)
-            </button>
-            <span id="veto-override-state" class="veto-override-state"></span>
-          </div>
-        </div>
-        <p id="veto-action" class="veto-action">
-          Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
-        </p>
-      </div>
-    </div>
 
     <section id="tab-calc" class="grid-main">
       <aside class="card">
@@ -939,7 +947,7 @@
     let vetoOverrideKey = "";
 
     function renderVetoBanner({ level = "none", reason = "", actionOverride = "", key = "", maxRiskEur = 7.5 }) {
-      const shell = document.getElementById("banner-shell");
+      const shell = document.getElementById("vs-banner");
       const banner = document.getElementById("veto-banner");
       const badge = document.getElementById("veto-badge");
       const levelPill = document.getElementById("veto-level-pill");
