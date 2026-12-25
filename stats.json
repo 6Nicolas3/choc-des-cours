@@ -1,51 +1,52 @@
 {
-  "updated_at": "2026-12-25T19:05:36.019259+00:00",
+  "updated_at": "2026-12-25T21:20:19.120590+00:00",
   "baseline_r": 1.5,
+  "model": "atr_1h_v1",
   "tickers": {
     "AAPL": {
-      "n": 94,
-      "wins": 9,
-      "prob_tp1": 0.125
+      "n": 227,
+      "wins": 81,
+      "prob_tp1": 0.3586
     },
     "MSFT": {
-      "n": 111,
-      "wins": 29,
-      "prob_tp1": 0.2727
+      "n": 173,
+      "wins": 53,
+      "prob_tp1": 0.3115
     },
     "NVDA": {
-      "n": 142,
-      "wins": 42,
-      "prob_tp1": 0.3026
+      "n": 152,
+      "wins": 58,
+      "prob_tp1": 0.3827
     },
     "AMZN": {
-      "n": 186,
-      "wins": 39,
-      "prob_tp1": 0.2194
+      "n": 230,
+      "wins": 80,
+      "prob_tp1": 0.35
     },
     "GOOGL": {
-      "n": 131,
-      "wins": 18,
-      "prob_tp1": 0.156
+      "n": 169,
+      "wins": 71,
+      "prob_tp1": 0.419
     },
     "META": {
-      "n": 184,
-      "wins": 49,
-      "prob_tp1": 0.2732
+      "n": 198,
+      "wins": 63,
+      "prob_tp1": 0.3221
     },
     "TSLA": {
-      "n": 230,
-      "wins": 81,
-      "prob_tp1": 0.3542
+      "n": 237,
+      "wins": 95,
+      "prob_tp1": 0.4008
     },
     "PLTR": {
-      "n": 235,
-      "wins": 99,
-      "prob_tp1": 0.4204
+      "n": 246,
+      "wins": 101,
+      "prob_tp1": 0.4102
     },
     "RIVN": {
       "n": 151,
-      "wins": 36,
-      "prob_tp1": 0.2484
+      "wins": 38,
+      "prob_tp1": 0.2609
     }
   }
 }
