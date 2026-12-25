@@ -1,5 +1,51 @@
 {
-  "updated_at": null,
+  "updated_at": "2026-12-25T19:05:36.019259+00:00",
   "baseline_r": 1.5,
-  "tickers": {}
+  "tickers": {
+    "AAPL": {
+      "n": 94,
+      "wins": 9,
+      "prob_tp1": 0.125
+    },
+    "MSFT": {
+      "n": 111,
+      "wins": 29,
+      "prob_tp1": 0.2727
+    },
+    "NVDA": {
+      "n": 142,
+      "wins": 42,
+      "prob_tp1": 0.3026
+    },
+    "AMZN": {
+      "n": 186,
+      "wins": 39,
+      "prob_tp1": 0.2194
+    },
+    "GOOGL": {
+      "n": 131,
+      "wins": 18,
+      "prob_tp1": 0.156
+    },
+    "META": {
+      "n": 184,
+      "wins": 49,
+      "prob_tp1": 0.2732
+    },
+    "TSLA": {
+      "n": 230,
+      "wins": 81,
+      "prob_tp1": 0.3542
+    },
+    "PLTR": {
+      "n": 235,
+      "wins": 99,
+      "prob_tp1": 0.4204
+    },
+    "RIVN": {
+      "n": 151,
+      "wins": 36,
+      "prob_tp1": 0.2484
+    }
+  }
 }
