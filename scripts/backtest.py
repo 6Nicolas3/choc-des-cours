@@ -9,13 +9,13 @@ from urllib.request import urlopen
 API_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
 OUT_PATH = Path("stats.json")
 
-# Adapte cette liste selon les symboles acceptés par Twelve Data (ex. "AAPL", "MSFT", "TTE")
 TICKERS = [
     "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "PLTR", "RIVN",
 ]
 
 R_TARGET = 1.5
-SL_PCT = 0.03
+ATR_PERIOD = 14
+ATR_MULT_SL = 1.5
 LOOKAHEAD_BARS = 40
 
 
@@ -33,7 +33,6 @@ def fetch_series(symbol: str, interval: str = "1h", outputsize: int = 500):
         data = json.loads(resp.read().decode("utf-8"))
     if data.get("status") != "ok" or "values" not in data:
         return None
-    # Ordre chronologique (du plus ancien au plus récent)
     rows = list(reversed(data["values"]))
     cleaned = []
     for r in rows:
@@ -45,29 +44,49 @@ def fetch_series(symbol: str, interval: str = "1h", outputsize: int = 500):
             })
         except (KeyError, ValueError):
             continue
-    return cleaned if len(cleaned) >= LOOKAHEAD_BARS + 25 else None
+    min_bars = max(ATR_PERIOD, 20) + LOOKAHEAD_BARS + 5
+    return cleaned if len(cleaned) >= min_bars else None
+
+
+def compute_atr(bars, idx: int, period: int = ATR_PERIOD):
+    trs = []
+    for j in range(idx - period + 1, idx + 1):
+        high = bars[j]["high"]
+        low = bars[j]["low"]
+        prev_close = bars[j - 1]["close"]
+        tr = max(high - low, abs(high - prev_close), abs(low - prev_close))
+        trs.append(tr)
+    return sum(trs) / len(trs) if trs else 0.0
 
 
 def estimate_tp1_prob(bars):
     wins = 0
     total = 0
     closes = [b["close"] for b in bars]
+    start_idx = max(ATR_PERIOD, 20)
 
-    for i in range(20, len(bars) - LOOKAHEAD_BARS):
+    for i in range(start_idx, len(bars) - LOOKAHEAD_BARS):
         ema20 = sum(closes[i - 20:i]) / 20.0
         entry = closes[i]
         if entry <= ema20:
             continue
 
-        sl = entry * (1.0 - SL_PCT)
-        tp1 = entry * (1.0 + SL_PCT * R_TARGET)
+        atr = compute_atr(bars, i, ATR_PERIOD)
+        sl_dist = atr * ATR_MULT_SL
+        # Garde-fou anti-bruit (entre 1.2 % et 8 % du prix)
+        sl_dist = max(entry * 0.012, min(sl_dist, entry * 0.08))
+        if sl_dist <= 0:
+            continue
+
+        sl = entry - sl_dist
+        tp1 = entry + sl_dist * R_TARGET
 
         outcome = None
         for b in bars[i + 1:i + 1 + LOOKAHEAD_BARS]:
             hit_sl = b["low"] <= sl
             hit_tp = b["high"] >= tp1
             if hit_sl and hit_tp:
-                outcome = "loss"  # conservateur si les deux sont touchés sur la même bougie
+                outcome = "loss"
                 break
             if hit_sl:
                 outcome = "loss"
@@ -83,7 +102,7 @@ def estimate_tp1_prob(bars):
 
     if total == 0:
         return None
-    # Lissage léger (prior neutre 4/10 pour 1.5R)
+
     prob = (4.0 + wins) / (10.0 + total)
     return {
         "n": total,
@@ -109,13 +128,13 @@ def main():
             if res:
                 tickers_out[sym] = res
         except Exception:
-            # On garde l'ancienne valeur en cas d'erreur réseau/quota
             pass
-        time.sleep(9)  # respecte la limite du plan gratuit par minute
+        time.sleep(9)
 
     payload = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "baseline_r": R_TARGET,
+        "model": "atr_1h_v1",
         "tickers": tickers_out,
     }
     OUT_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -123,3 +142,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
