@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.7 Copilot CTO</title>
+  <title>Choc des Cours — V4.7.1 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -669,7 +669,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.7 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.7.1 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -746,7 +746,10 @@
       <aside class="card">
         <div class="card-header">
           <strong>Watchlist CTO</strong>
-          <span class="info-pill" id="watchlistCount">25 actifs</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="info-pill" id="watchlistCount">25 actifs</span>
+            <button id="toggleWatchlistBtn" class="btn btn-ghost btn-sm" type="button">Masquer</button>
+          </div>
         </div>
         <div id="watchlist" class="watchlist-list"></div>
       </aside>
@@ -900,7 +903,7 @@
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
         <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO — indicateur historique distinct du score).</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.7 (verdict 1 ligne, différé 15 min, mémo par case, contrôle R:R net après frais, rappel TP1 → Break-Even horodaté).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.7.1 (verdict 1 ligne, différé 15 min, mémo par case, contrôle R:R net après frais, rappel TP1 → Break-Even horodaté).</li>
       </ul>
     </section>
 
@@ -1225,8 +1228,10 @@
       `;
 
       const res = { symbol, pct, expectancyR, verdict, tone };
+      const prevPct = lastHistoricalVerdict ? lastHistoricalVerdict.pct : null;
       lastHistoricalVerdict = res;
       if (lastCalc && lastCalc.summaryArgs) updateGlobalVerdict(lastCalc.summaryArgs);
+      if (prevPct !== pct && lastCalc && lastCalc.asset) recompute(false);
       return res;
     }
 
@@ -1512,7 +1517,7 @@
 
       if (hardVetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.7 actif : ${hardVetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.7.1 actif : ${hardVetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
 
         let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
@@ -1547,7 +1552,7 @@
         });
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.";
+        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.1.";
         step2Warn.classList.add("hidden");
         renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
@@ -1590,9 +1595,21 @@
         `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
         `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
 
+      const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
+      const hasCaution = Boolean(softVetos.length || histUnfavorable || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
+
       let longPct = 50;
-      if (direction === "long") longPct = hardVetos.length ? Math.min(60, Math.max(35, score)) : Math.min(92, Math.max(55, score));
-      else longPct = hardVetos.length ? Math.max(40, Math.min(65, 100 - score)) : Math.max(8, Math.min(45, 100 - score));
+      if (direction === "long") {
+        if (hardVetos.length || coherenceError) longPct = Math.min(58, Math.max(35, score));
+        else if (histUnfavorable) longPct = Math.min(60, Math.max(45, Math.round(score * 0.65)));
+        else if (softVetos.length) longPct = Math.min(72, Math.max(52, Math.round(score * 0.78)));
+        else longPct = Math.min(92, Math.max(55, score));
+      } else {
+        if (hardVetos.length || coherenceError) longPct = Math.max(42, Math.min(65, 100 - score));
+        else if (histUnfavorable) longPct = Math.max(40, Math.min(55, 100 - Math.round(score * 0.65)));
+        else if (softVetos.length) longPct = Math.max(28, Math.min(48, 100 - Math.round(score * 0.78)));
+        else longPct = Math.max(8, Math.min(45, 100 - score));
+      }
       const shortPct = 100 - longPct;
 
       document.getElementById("barLong").style.width = `${longPct}%`;
@@ -1605,7 +1622,13 @@
       const verdictEl = document.getElementById("verdictBanner");
       if (hardVetos.length || coherenceError) {
         verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7";
+        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7.1";
+      } else if (histUnfavorable) {
+        verdictEl.className = "vs-verdict is-warn";
+        verdictEl.textContent = "⚠ VIGILANCE — HISTORIQUE DÉFAVORABLE";
+      } else if (hasCaution) {
+        verdictEl.className = "vs-verdict is-warn";
+        verdictEl.textContent = softVetos.length ? `⚠ VIGILANCE — ${softVetos[0].toUpperCase()}` : "⚠ VIGILANCE — R:R NET < 1,5R";
       } else if (score >= 80) {
         verdictEl.className = "vs-verdict";
         verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
@@ -1956,6 +1979,12 @@
     }
     document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.getElementById("goPositionsBtn").addEventListener("click", () => switchTab("positions"));
+    document.getElementById("toggleWatchlistBtn")?.addEventListener("click", (e) => {
+      const list = document.getElementById("watchlist");
+      if (!list) return;
+      const isHidden = list.classList.toggle("hidden");
+      e.currentTarget.textContent = isHidden ? "Afficher" : "Masquer";
+    });
     document.getElementById("autoSlTpBtn").addEventListener("click", proposeSlTp);
 
     document.getElementById("resetAssetBtn").addEventListener("click", () => {
