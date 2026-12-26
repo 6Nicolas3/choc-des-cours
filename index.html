@@ -149,10 +149,7 @@
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
     /* BANDEAU VS STYLE HUD / NÉON */
-    .banner-shell {
-      display: grid;
-      gap: 10px;
-    }
+    .banner-shell { display: grid; gap: 10px; }
     #vs-banner {
       display: grid;
       grid-template-columns: 220px 1fr 220px;
@@ -352,23 +349,9 @@
       color: #e2e8f0;
       background: rgba(15, 23, 42, 0.7);
     }
-    .veto-reason {
-      font-size: 13px;
-      color: #f8fafc;
-      font-weight: 700;
-    }
-    .veto-action {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #e2e8f0;
-    }
-    .veto-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
+    .veto-reason { font-size: 13px; color: #f8fafc; font-weight: 700; }
+    .veto-action { margin: 0; font-size: 13px; line-height: 1.45; color: #e2e8f0; }
+    .veto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .veto-override-btn {
       font-size: 12px;
       font-weight: 700;
@@ -379,49 +362,55 @@
       color: #e2e8f0;
       cursor: pointer;
     }
-    .veto-override-btn:hover {
-      border-color: rgba(251, 191, 36, 0.75);
-      color: #fff;
-    }
+    .veto-override-btn:hover { border-color: rgba(251, 191, 36, 0.75); color: #fff; }
     .veto-override-btn.is-active {
       border-color: rgba(251, 191, 36, 0.85);
       background: rgba(217, 119, 6, 0.25);
       color: #fde68a;
     }
-    .veto-override-state {
-      font-size: 12px;
-      color: #fbbf24;
-      font-weight: 700;
+    .veto-override-state { font-size: 12px; color: #fbbf24; font-weight: 700; }
+    .step2-locked { opacity: 0.5; pointer-events: none; filter: grayscale(0.35); }
+
+    /* VERDICT TP1 (40 / 35) */
+    #tp1-verdict {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      display: grid;
+      gap: 4px;
     }
-    .step2-locked {
-      opacity: 0.5;
-      pointer-events: none;
-      filter: grayscale(0.35);
+    #tp1-verdict.tone-green {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
     }
+    #tp1-verdict.tone-orange {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+    #tp1-verdict.tone-red {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+    .tp1-verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .tp1-verdict-sub { font-size: 12px; opacity: 0.9; }
 
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
-    label {
-      display: grid;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .form-grid > label {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 5px;
-      white-space: normal;
-    }
-    .form-grid > label > span,
-    .asset-currency {
-      white-space: nowrap;
-      display: inline;
-    }
+    label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .form-grid > label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; white-space: normal; }
+    .form-grid > label > span, .asset-currency { white-space: nowrap; display: inline; }
     input, select, textarea {
       background: var(--panel-2);
       color: var(--text);
@@ -442,14 +431,7 @@
       border: 1px solid var(--border);
       font-size: 13px;
     }
-    .check-row label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text);
-      cursor: pointer;
-      white-space: normal;
-    }
+    .check-row label { display: flex; align-items: center; gap: 7px; color: var(--text); cursor: pointer; white-space: normal; }
     .check-row input[type="checkbox"] { width: auto; }
     .veto-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(220, 38, 38, 0.5); background: rgba(220, 38, 38, 0.14); font-size: 13px; color: #fecaca; }
     .ok-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(22, 163, 74, 0.5); background: rgba(22, 163, 74, 0.14); font-size: 13px; color: #bbf7d0; }
@@ -506,10 +488,7 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .memo-mode-btn.is-active {
-      background: rgba(37, 99, 235, 0.28);
-      color: var(--text);
-    }
+    .memo-mode-btn.is-active { background: rgba(37, 99, 235, 0.28); color: var(--text); }
     .memo-ext-box {
       display: flex;
       flex-wrap: wrap;
@@ -532,21 +511,9 @@
       border: 1px solid var(--border);
       background: var(--panel);
     }
-    .memo-ext-result.is-ok {
-      border-color: rgba(34, 197, 94, 0.5);
-      background: rgba(22, 163, 74, 0.16);
-      color: #86efac;
-    }
-    .memo-ext-result.is-veto {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(220, 38, 38, 0.18);
-      color: #fca5a5;
-    }
-    .memo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 14px;
-    }
+    .memo-ext-result.is-ok { border-color: rgba(34, 197, 94, 0.5); background: rgba(22, 163, 74, 0.16); color: #86efac; }
+    .memo-ext-result.is-veto { border-color: rgba(239, 68, 68, 0.55); background: rgba(220, 38, 38, 0.18); color: #fca5a5; }
+    .memo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; }
     .memo-card {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -605,17 +572,8 @@
       padding: 18px;
     }
     .memo-lightbox[hidden] { display: none; }
-    .memo-lightbox img {
-      max-width: 96vw;
-      max-height: 78vh;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .memo-lightbox-close {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-    }
+    .memo-lightbox img { max-width: 96vw; max-height: 78vh; border-radius: 12px; border: 1px solid var(--border); }
+    .memo-lightbox-close { position: fixed; top: 14px; right: 14px; }
 
     @media (max-width: 960px) {
       .topbar { padding: 14px; }
@@ -630,28 +588,28 @@
   </style>
 </head>
 <body>
- <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 56px;background:#07101c url('./splash-vs.jpg') center/cover no-repeat;transition:opacity 0.28s ease;">
-  <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
-    <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
-    <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
-      <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3200ms linear;"></div>
+  <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 56px;background:#07101c url('./splash-vs.jpg') center/cover no-repeat;transition:opacity 0.28s ease;">
+    <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
+      <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
+        <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3200ms linear;"></div>
+      </div>
+      <button id="enterAppBtn" type="button" style="display:none;">Entrer</button>
     </div>
-    <button id="enterAppBtn" type="button" style="display:none;">Entrer</button>
   </div>
-</div>
 
-<script>
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const bar = document.getElementById("cdcSplashBar");
-    if (bar) bar.style.width = "100%";
-  }));
-  setTimeout(() => {
-    const splash = document.getElementById("splashScreen");
-    if (!splash) return;
-    splash.style.opacity = "0";
-    setTimeout(() => splash.remove(), 280);
-  }, 3200);
-</script>
+  <script>
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const bar = document.getElementById("cdcSplashBar");
+      if (bar) bar.style.width = "100%";
+    }));
+    setTimeout(() => {
+      const splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      splash.style.opacity = "0";
+      setTimeout(() => splash.remove(), 280);
+    }, 3200);
+  </script>
 
   <header class="topbar">
     <div class="brand-hero">
@@ -678,52 +636,52 @@
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
-      <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
-        <div class="vs-side">
-          <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
-          <div id="longPctLabel" class="vs-pct long">LONG 50 %</div>
+    <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
+      <div class="vs-side">
+        <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
+        <div id="longPctLabel" class="vs-pct long">LONG 50 %</div>
+      </div>
+
+      <div class="vs-center">
+        <div class="vs-emblem">
+          <span class="vs-wing-left"></span>
+          <span>VS</span>
+          <span class="vs-wing-right"></span>
         </div>
+        <div class="vs-gauge-wrap">
+          <div id="barLong" class="vs-gauge-fill-long"></div>
+          <div id="barShort" class="vs-gauge-fill-short"></div>
+          <div class="vs-ticks"></div>
+          <div id="vsCursor" class="vs-cursor"></div>
+        </div>
+        <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
+        <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
 
-        <div class="vs-center">
-          <div class="vs-emblem">
-            <span class="vs-wing-left"></span>
-            <span>VS</span>
-            <span class="vs-wing-right"></span>
-          </div>
-          <div class="vs-gauge-wrap">
-            <div id="barLong" class="vs-gauge-fill-long"></div>
-            <div id="barShort" class="vs-gauge-fill-short"></div>
-            <div class="vs-ticks"></div>
-            <div id="vsCursor" class="vs-cursor"></div>
-          </div>
-          <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
-          <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
-
-          <div id="veto-banner" class="veto-banner vs-veto-inline veto-none" role="alert" aria-live="polite" hidden>
-            <div class="veto-top">
-              <div class="veto-top-left">
-                <span id="veto-badge" class="veto-badge">⚠ VETO ACTIF — ATTENTE REPLI</span>
-                <span id="veto-level-pill" class="veto-level-pill">Niveau 2 · Blocage strict</span>
-                <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
-              </div>
-              <div class="veto-controls">
-                <button type="button" id="veto-override-btn" class="veto-override-btn">
-                  Dérogation test (risque max 7,50 €)
-                </button>
-                <span id="veto-override-state" class="veto-override-state"></span>
-              </div>
+        <div id="veto-banner" class="veto-banner vs-veto-inline veto-none" role="alert" aria-live="polite" hidden>
+          <div class="veto-top">
+            <div class="veto-top-left">
+              <span id="veto-badge" class="veto-badge">⚠ VETO ACTIF — ATTENTE REPLI</span>
+              <span id="veto-level-pill" class="veto-level-pill">Niveau 2 · Blocage strict</span>
+              <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
             </div>
-            <p id="veto-action" class="veto-action">
-              Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
-            </p>
+            <div class="veto-controls">
+              <button type="button" id="veto-override-btn" class="veto-override-btn">
+                Dérogation test (risque max 7,50 €)
+              </button>
+              <span id="veto-override-state" class="veto-override-state"></span>
+            </div>
           </div>
+          <p id="veto-action" class="veto-action">
+            Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
+          </p>
         </div>
+      </div>
 
-        <div class="vs-side">
-          <img src="./bear-vs.png" alt="Baisse" class="vs-animal" />
-          <div id="shortPctLabel" class="vs-pct short">SHORT 50 %</div>
-        </div>
-      </section>
+      <div class="vs-side">
+        <img src="./bear-vs.png" alt="Baisse" class="vs-animal" />
+        <div id="shortPctLabel" class="vs-pct short">SHORT 50 %</div>
+      </div>
+    </section>
 
     <section id="tab-calc" class="grid-main">
       <aside class="card">
@@ -802,6 +760,7 @@
               <button id="autoSlTpBtn" class="btn btn-amber btn-sm" type="button">Proposer SL / TP</button>
             </div>
           </div>
+          <div id="tp1-verdict" aria-live="polite"></div>
           <div class="form-grid">
             <label><span>Prix d'entrée (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="entryPrice" type="number" value="13.36" step="0.01" />
@@ -854,6 +813,7 @@
         <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
         <li><strong>Score signal objectif (/100) :</strong> Tendance alignée (25 pts) + Extension EMA 20 (25 pts) + RSI sain (20 pts) + Calendrier résultats (15 pts) + Structure/Volume (15 pts).</li>
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %.</li>
+        <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO).</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
         <li><strong>Version :</strong> Choc des Cours V4.6 (onglet Mémo graphique 1D → 1H, unités de temps indiquées sur chaque champ + mémoire par ticker + sync Firestore sécurisée).</li>
       </ul>
@@ -1008,11 +968,77 @@
       };
     }
 
-    const SL_PCT_BY_PROFILE = {
-      low: 0.018,
-      mid: 0.025,
-      high: 0.035
-    };
+    let statsCache = null;
+    let statsFetchPromise = null;
+
+    async function loadStatsJson() {
+      if (statsCache) return statsCache;
+      if (statsFetchPromise) return statsFetchPromise;
+      statsFetchPromise = (async () => {
+        try {
+          const resp = await fetch("./stats.json", { cache: "no-store" });
+          if (!resp.ok) return null;
+          statsCache = await resp.json();
+          return statsCache;
+        } catch (_) {
+          return null;
+        }
+      })();
+      return statsFetchPromise;
+    }
+
+    function getJournalStatsForSymbol(symbol) {
+      const trades = state.journal.filter((t) => t.symbol === symbol);
+      const total = trades.length;
+      const wins = trades.filter((t) => (Number(t.pnlEur) || 0) > 0).length;
+      return { wins, total };
+    }
+
+    async function renderPredictionBadge(symbol, rTarget = 1.5) {
+      const container = document.getElementById("tp1-verdict");
+      if (!container) return null;
+
+      const data = await loadStatsJson();
+      const entry = data && data.tickers ? data.tickers[symbol] : null;
+      const breakEvenProb = 1 / (1 + rTarget); // 0.40 pour 1.5R
+      const baseProb = (entry && typeof entry.prob_tp1 === "number") ? entry.prob_tp1 : breakEvenProb;
+      const n = entry && typeof entry.n === "number" ? entry.n : null;
+
+      const { wins: journalWins, total: journalTotal } = getJournalStatsForSymbol(symbol);
+      const priorWeight = 10;
+      const prob = (baseProb * priorWeight + journalWins) / (priorWeight + journalTotal);
+      const pct = Math.round(prob * 1000) / 10;
+      const expectancyR = (prob * rTarget - (1 - prob)).toFixed(2);
+
+      let verdict = "Frein / À éviter";
+      let tone = "tone-red";
+      if (pct >= 40) {
+        verdict = "Avantage / Go";
+        tone = "tone-green";
+      } else if (pct >= 35) {
+        verdict = "Vigilance / Sélectif";
+        tone = "tone-orange";
+      }
+
+      container.className = tone;
+      const modelLabel = data && data.model ? ` · ${data.model}` : "";
+      const sourceLabel = entry ? `${n !== null ? `n=${n}` : "stats.json"}${modelLabel}` : "neutre (hors stats.json)";
+      const ctoLabel = journalTotal > 0 ? ` · CTO ${journalWins}/${journalTotal}` : "";
+
+      container.innerHTML = `
+        <div class="tp1-verdict-top">
+          <strong>${symbol} — ${verdict}</strong>
+          <strong>${pct.toFixed(1)} %</strong>
+        </div>
+        <div class="tp1-verdict-sub">
+          Espérance : ${Number(expectancyR) >= 0 ? "+" : ""}${expectancyR}R · ${sourceLabel}${ctoLabel} · Seuil 1,5R : 40,0 %
+        </div>
+      `;
+
+      return { symbol, pct, expectancyR, verdict, tone };
+    }
+
+    const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
 
     const ASSETS = [
       { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
@@ -1036,24 +1062,11 @@
     ];
 
     const TV_SYMBOLS = {
-      RIVN: "NASDAQ:RIVN",
-      SNAP: "NYSE:SNAP",
-      PATH: "NYSE:PATH",
-      SOFI: "NASDAQ:SOFI",
-      AAL:  "NASDAQ:AAL",
-      INTC: "NASDAQ:INTC",
-      NU:   "NYSE:NU",
-      SMCI: "NASDAQ:SMCI",
-      PLTR: "NASDAQ:PLTR",
-      SOUN: "NASDAQ:SOUN",
-      IONQ: "NYSE:IONQ",
-      HOOD: "NASDAQ:HOOD",
-      MARA: "NASDAQ:MARA",
-      NIO:  "NYSE:NIO",
-      TTE:  "EURONEXT:TTE",
-      KO:   "NYSE:KO",
-      PG:   "NYSE:PG",
-      JNJ:  "NYSE:JNJ"
+      RIVN: "NASDAQ:RIVN", SNAP: "NYSE:SNAP", PATH: "NYSE:PATH", SOFI: "NASDAQ:SOFI",
+      AAL:  "NASDAQ:AAL",  INTC: "NASDAQ:INTC", NU:   "NYSE:NU",   SMCI: "NASDAQ:SMCI",
+      PLTR: "NASDAQ:PLTR", SOUN: "NASDAQ:SOUN", IONQ: "NYSE:IONQ", HOOD: "NASDAQ:HOOD",
+      MARA: "NASDAQ:MARA", NIO:  "NYSE:NIO",  TTE:  "EURONEXT:TTE", KO: "NYSE:KO",
+      PG:   "NYSE:PG",   JNJ:  "NYSE:JNJ"
     };
 
     const MEMO_CARDS = [
@@ -1062,92 +1075,50 @@
         src: "./memo-1d.jpeg",
         title: "1. Zones 1D & cassure nette",
         checkLabel: "Zones 1D validées",
-        LONG: {
-          look: "Supports/résistances testés ≥ 2 fois, clôture franche au-dessus du niveau.",
-          why: "Repère les murs avant TP1/TP2 et évite d'acheter une simple mèche."
-        },
-        SHORT: {
-          look: "Supports/résistances testés ≥ 2 fois, clôture franche sous le support.",
-          why: "Repère les planchers avant TP1/TP2 et évite de vendre un rebond avorté."
-        }
+        LONG: { look: "Supports/résistances testés ≥ 2 fois, clôture franche au-dessus du niveau.", why: "Repère les murs avant TP1/TP2 et évite d'acheter une simple mèche." },
+        SHORT: { look: "Supports/résistances testés ≥ 2 fois, clôture franche sous le support.", why: "Repère les planchers avant TP1/TP2 et évite de vendre un rebond avorté." }
       },
       {
         id: "ema-ext",
         src: "./memo-ema.jpeg",
         title: "2. Extension EMA 20 vs pullback",
         checkLabel: "Extension ≤ 6 %",
-        LONG: {
-          look: "Écart prix / EMA 20 (1D) contenu (repère ≤ 6 %) ou repli sain.",
-          why: "Évite de payer la bougie d'euphorie exposée au veto et au reflux."
-        },
-        SHORT: {
-          look: "Rejet sous EMA 20 (1D) sans chute déjà trop étirée sous la moyenne.",
-          why: "Évite de shorter le bas d'une impulsion juste avant un squeeze."
-        }
+        LONG: { look: "Écart prix / EMA 20 (1D) contenu (repère ≤ 6 %) ou repli sain.", why: "Évite de payer la bougie d'euphorie exposée au veto et au reflux." },
+        SHORT: { look: "Rejet sous EMA 20 (1D) sans chute déjà trop étirée sous la moyenne.", why: "Évite de shorter le bas d'une impulsion juste avant un squeeze." }
       },
       {
         id: "volume-ma20",
         src: "./memo-volume.jpeg",
         title: "3. Volume vs MA 20",
         checkLabel: "Volume > MA 20",
-        LONG: {
-          look: "Barre supérieure à MA 20 (1D clôturé ou 1H en séance).",
-          why: "Confirme un consensus acheteur plutôt qu'une cassure creuse."
-        },
-        SHORT: {
-          look: "Barre supérieure à MA 20 sur la cassure ou le rejet.",
-          why: "Confirme la pression vendeuse plutôt qu'un glissement sans liquidité."
-        }
+        LONG: { look: "Barre supérieure à MA 20 (1D clôturé ou 1H en séance).", why: "Confirme un consensus acheteur plutôt qu'une cassure creuse." },
+        SHORT: { look: "Barre supérieure à MA 20 sur la cassure ou le rejet.", why: "Confirme la pression vendeuse plutôt qu'un glissement sans liquidité." }
       },
       {
         id: "pieges-1h",
         src: "./memo-1h.jpeg",
         title: "4. Pièges 1H & retest",
         checkLabel: "Pas de piège 1H",
-        LONG: {
-          look: "Absence de mèche rejetée réintégrant le range ; retest propre pour SL/TP.",
-          why: "Cale l'entrée et l'invalidation sans se faire sortir par le bruit intraday."
-        },
-        SHORT: {
-          look: "Absence de mèche basse rachetée ; retest sous pivot pour SL/TP.",
-          why: "Cale l'entrée et l'invalidation avant un rachat éclair."
-        }
+        LONG: { look: "Absence de mèche rejetée réintégrant le range ; retest propre pour SL/TP.", why: "Cale l'entrée et l'invalidation sans se faire sortir par le bruit intraday." },
+        SHORT: { look: "Absence de mèche basse rachetée ; retest sous pivot pour SL/TP.", why: "Cale l'entrée et l'invalidation avant un rachat éclair." }
       }
     ];
 
     const defaultTickerData = () => ({
-      direction: "long",
-      trend: "bull",
-      rsi: 55,
-      emaPrice: "",
-      earningsDays: 30,
-      chkStructure: true,
-      chkVolume: false,
-      entryPrice: "",
-      stopPrice: "",
-      tp1Price: "",
-      tp2Price: "",
-      feesEur: 2.0
+      direction: "long", trend: "bull", rsi: 55, emaPrice: "", earningsDays: 30,
+      chkStructure: true, chkVolume: false, entryPrice: "", stopPrice: "",
+      tp1Price: "", tp2Price: "", feesEur: 2.0
     });
 
     const state = {
-      balanceEur: 500,
-      weeklyPnlEur: 0,
-      weeklyStopEur: -30,
-      consecutiveLosses: 0,
-      fxRate: 0.93,
-      selectedSymbol: "RIVN",
-      assetData: {},
-      openPositions: [],
-      journal: []
+      balanceEur: 500, weeklyPnlEur: 0, weeklyStopEur: -30, consecutiveLosses: 0,
+      fxRate: 0.93, selectedSymbol: "RIVN", assetData: {}, openPositions: [], journal: []
     };
 
     let cloudLoaded = false;
 
     function saveLocal() {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      } catch {}
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {}
     }
 
     function loadLocal() {
@@ -1422,6 +1393,7 @@
       document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
 
       lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur };
+      renderPredictionBadge(asset.symbol, 1.5);
     }
 
     function renderWatchlist() {
@@ -1622,9 +1594,7 @@
       }).join("");
 
       grid.querySelectorAll(".memo-img-wrap img").forEach((img) => {
-        img.addEventListener("error", () => {
-          img.parentElement.classList.add("is-missing");
-        });
+        img.addEventListener("error", () => { img.parentElement.classList.add("is-missing"); });
       });
     }
 
