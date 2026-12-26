@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.7.1 Copilot CTO</title>
+  <title>Choc des Cours — V4.7.2 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -669,7 +669,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.7.1 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.7.2 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -867,9 +867,11 @@
           <div id="coherenceAlert" class="veto-box hidden"></div>
           <div id="autoSlTpInfo" class="info-pill hidden" style="justify-self:start;"></div>
           <div id="orderPlan" style="font-size:14px; line-height:1.6;"></div>
+          <div id="step2OverrideNote" class="warn-box hidden">Dérogation test active : ce n'est pas un signal vert normal. Risque plafonné pour test.</div>
           <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif. Vérifie ton setup avant d'ouvrir la position.</div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <button id="openTradeBtn" class="btn btn-green" type="button">Ouvrir la position dans le suivi</button>
+            <span id="openTradeHint" style="font-size:12px; color:var(--muted);"></span>
           </div>
         </div>
 
@@ -894,7 +896,7 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.7 &amp; Garde-fous CTO</strong>
+      <strong>Profils adaptatifs V4.7.2 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR, PFU indicatif de 31,4 % sur gains nets (à rapprocher de ton bilan annuel CTO).</li>
         <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
@@ -903,7 +905,7 @@
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
         <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO — indicateur historique distinct du score).</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.7.1 (verdict 1 ligne, différé 15 min, mémo par case, contrôle R:R net après frais, rappel TP1 → Break-Even horodaté).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.7.2 (verrouillage visuel du bouton d'ouverture sur incohérence SL/TP + rappel dérogation test).</li>
       </ul>
     </section>
 
@@ -1024,6 +1026,12 @@
     let vetoOverrideKey = "";
     let lastHistoricalVerdict = null;
 
+    function syncOverrideNote() {
+      const note = document.getElementById("step2OverrideNote");
+      if (!note) return;
+      note.classList.toggle("hidden", !vetoOverrideActive);
+    }
+
     function updateGlobalVerdict({ hardVetos = [], softVetos = [], rr1Net = 0, hasEntryStop = false, coherenceError = "" }) {
       const gv = document.getElementById("global-verdict");
       const gvLabel = document.getElementById("gv-label");
@@ -1096,6 +1104,7 @@
         banner.hidden = true;
         step2El?.classList.remove("step2-locked");
         if (confirmBtnEl) confirmBtnEl.disabled = false;
+        syncOverrideNote();
         return;
       }
 
@@ -1126,11 +1135,13 @@
 
       const shouldLock = cfg.lockStep2 && !vetoOverrideActive;
       step2El?.classList.toggle("step2-locked", shouldLock);
-      if (confirmBtnEl) confirmBtnEl.disabled = shouldLock;
+      if (confirmBtnEl && shouldLock) confirmBtnEl.disabled = true;
+      syncOverrideNote();
 
       overrideBtn.onclick = () => {
         vetoOverrideActive = !vetoOverrideActive;
         renderVetoBanner({ level, reason, actionOverride, key: vetoOverrideKey, maxRiskEur });
+        recompute(false);
       };
     }
 
@@ -1517,7 +1528,7 @@
 
       if (hardVetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.7.1 actif : ${hardVetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.7.2 actif : ${hardVetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
 
         let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
@@ -1552,7 +1563,7 @@
         });
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.1.";
+        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.2.";
         step2Warn.classList.add("hidden");
         renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
@@ -1572,7 +1583,6 @@
       const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
       const rr2 = stopDistCurrency > 0 ? reward2PerShare / stopDistCurrency : 0;
 
-      // R:R net après frais A/R estimés
       const riskWithFeesEur = shares > 0 ? (stopDistEur * shares + feesEur) : 0;
       const gain1AfterFeesEur = shares > 0 ? (reward1PerShare * shares * fx) - feesEur : 0;
       const gain2AfterFeesEur = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
@@ -1622,7 +1632,7 @@
       const verdictEl = document.getElementById("verdictBanner");
       if (hardVetos.length || coherenceError) {
         verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7.1";
+        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7.2";
       } else if (histUnfavorable) {
         verdictEl.className = "vs-verdict is-warn";
         verdictEl.textContent = "⚠ VIGILANCE — HISTORIQUE DÉFAVORABLE";
@@ -1654,9 +1664,19 @@
       updateGlobalVerdict(summaryArgs);
 
       const confirmBtnEl = document.getElementById("openTradeBtn");
-      if (confirmBtnEl && !hardVetos.length) {
-        confirmBtnEl.disabled = Boolean(coherenceError || (shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive));
+      const openHintEl = document.getElementById("openTradeHint");
+      const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
+      const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
+      const shouldDisableOpen = Boolean(hardLocked || coherenceError || rrBlocked);
+
+      if (confirmBtnEl) confirmBtnEl.disabled = shouldDisableOpen;
+      if (openHintEl) {
+        if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
+        else if (hardLocked) openHintEl.textContent = "Bouton bloqué : veto actif (ou dérogation test).";
+        else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
+        else openHintEl.textContent = "";
       }
+      syncOverrideNote();
 
       lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur, rr1Net, coherenceError, summaryArgs };
       renderPredictionBadge(asset.symbol, 1.5);
