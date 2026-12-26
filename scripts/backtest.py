@@ -9,14 +9,18 @@ from urllib.request import urlopen
 API_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
 OUT_PATH = Path("stats.json")
 
+# 18 actions de ta watchlist (USDEUR et EURUSD restent en repères visuels dans TradingView)
 TICKERS = [
-    "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "PLTR", "RIVN",
+    "RIVN", "SNAP", "PATH", "SOFI", "AAL", "INTC",
+    "NU", "SMCI", "PLTR", "SOUN", "IONQ", "HOOD",
+    "MARA", "NIO", "TTE", "KO", "PG", "JNJ",
 ]
 
 R_TARGET = 1.5
 ATR_PERIOD = 14
 ATR_MULT_SL = 1.5
 LOOKAHEAD_BARS = 40
+SLEEP_SECONDS = 9
 
 
 def fetch_series(symbol: str, interval: str = "1h", outputsize: int = 500):
@@ -112,6 +116,9 @@ def estimate_tp1_prob(bars):
 
 
 def main():
+    if not API_KEY:
+        raise RuntimeError("TWELVEDATA_API_KEY manquante : arrêt avant d'écraser stats.json")
+
     existing = {}
     if OUT_PATH.exists():
         try:
@@ -121,15 +128,20 @@ def main():
 
     tickers_out = dict(existing.get("tickers", {}))
 
-    for sym in TICKERS:
+    for idx, sym in enumerate(TICKERS):
         try:
             bars = fetch_series(sym, interval="1h", outputsize=500)
             res = estimate_tp1_prob(bars) if bars else None
             if res:
                 tickers_out[sym] = res
-        except Exception:
-            pass
-        time.sleep(9)
+                print(f"[OK] {sym}: prob_tp1={res['prob_tp1']} (n={res['n']})")
+            else:
+                print(f"[SKIP] {sym}: pas de données exploitables (ancien score conservé)")
+        except Exception as exc:
+            print(f"[ERR] {sym}: {exc} (ancien score conservé)")
+
+        if idx < len(TICKERS) - 1:
+            time.sleep(SLEEP_SECONDS)
 
     payload = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -142,4 +154,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
