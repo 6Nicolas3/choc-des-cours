@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.6 Copilot CTO</title>
+  <title>Choc des Cours — V4.7 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -148,6 +148,25 @@
     }
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
+    /* VERDICT SYNTHÈSE 1 LIGNE */
+    #global-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(13, 22, 38, 0.94);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    #global-verdict.gv-ok { border-color: rgba(34, 197, 94, 0.65); background: rgba(22, 163, 74, 0.16); color: #86efac; }
+    #global-verdict.gv-warn { border-color: rgba(245, 158, 11, 0.65); background: rgba(217, 119, 6, 0.18); color: #fde68a; }
+    #global-verdict.gv-stop { border-color: rgba(239, 68, 68, 0.72); background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+    .gv-reason { font-size: 12.5px; font-weight: 600; color: #f8fafc; opacity: 0.92; }
+
     /* BANDEAU VS STYLE HUD / NÉON */
     .banner-shell { display: grid; gap: 10px; }
     #vs-banner {
@@ -290,7 +309,7 @@
       color: #fcd34d;
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
     }
-    .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+    .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; text-align: center; }
 
     /* BANNIÈRE VETO DESIGN INTÉGRÉE */
     .veto-banner {
@@ -433,7 +452,7 @@
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
     .form-grid > label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; white-space: normal; }
     .form-grid > label > span, .asset-currency { white-space: nowrap; display: inline; }
@@ -447,6 +466,13 @@
       font-size: 13px;
       width: 100%;
     }
+    .field-help {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #7f95ba;
+      padding-left: 2px;
+    }
+    .field-help strong { color: #c7d7f2; font-weight: 600; }
     .check-row {
       display: flex;
       flex-wrap: wrap;
@@ -462,6 +488,7 @@
     .veto-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(220, 38, 38, 0.5); background: rgba(220, 38, 38, 0.14); font-size: 13px; color: #fecaca; }
     .ok-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(22, 163, 74, 0.5); background: rgba(22, 163, 74, 0.14); font-size: 13px; color: #bbf7d0; }
     .warn-box { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(217, 119, 6, 0.14); font-size: 12px; color: #fde68a; }
+    .info-box { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(37, 99, 235, 0.12); font-size: 12px; color: #bae6fd; line-height: 1.45; }
     .info-pill {
       display: inline-block;
       padding: 3px 8px;
@@ -472,6 +499,7 @@
       border: 1px solid var(--border);
       color: var(--muted);
     }
+    .info-pill.is-amber { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.15); }
     .watchlist-list { display: grid; gap: 7px; max-height: 760px; overflow: auto; }
     .watchlist-item {
       display: flex;
@@ -641,7 +669,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.6 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.7 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -662,6 +690,11 @@
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
+    <div id="global-verdict" class="gv-warn" role="status" aria-live="polite">
+      <span id="gv-label">EN ATTENTE D'ÉVALUATION</span>
+      <span id="gv-reason" class="gv-reason">Sélectionne un actif et complète l'Étape 1.</span>
+    </div>
+
     <section id="vs-banner" aria-label="Indicateur de biais HAUSSE vs BAISSE">
       <div class="vs-side">
         <img src="./bull-vs.png" alt="Hausse" class="vs-animal" />
@@ -681,7 +714,7 @@
           <div id="vsCursor" class="vs-cursor"></div>
         </div>
         <div id="verdictBanner" class="vs-verdict">EN ATTENTE D'ÉVALUATION</div>
-        <div id="convictionLabel" class="vs-conviction">Conviction : -- / RSI --</div>
+        <div id="convictionLabel" class="vs-conviction">Qualité du relevé (confluence) : --/100 · RSI --</div>
 
         <div id="veto-banner" class="veto-banner vs-veto-inline veto-none" role="alert" aria-live="polite" hidden>
           <div class="veto-top">
@@ -724,6 +757,7 @@
             <div>
               <strong>Graphique TradingView</strong>
               <span class="info-pill" id="chartSymbolBadge">NASDAQ:RIVN</span>
+              <span class="info-pill is-amber">Différé 15 min possible</span>
             </div>
             <a id="openTvLink" class="btn btn-ghost btn-sm" href="https://www.tradingview.com/chart/?symbol=NASDAQ:RIVN" target="_blank" rel="noopener noreferrer">
               Ouvrir dans TradingView ↗
@@ -734,7 +768,10 @@
 
         <div class="card">
           <div class="card-header">
-            <strong>Étape 1 — Filtrage &amp; Score objectif (<span id="step1Ticker">RIVN</span>)</strong>
+            <div>
+              <strong>Étape 1 — Filtrage &amp; Score objectif (<span id="step1Ticker">RIVN</span>)</strong>
+              <span class="info-pill is-amber">Contexte · différé 15 min accepté</span>
+            </div>
             <button id="resetAssetBtn" class="btn btn-ghost btn-sm" type="button">Réinitialiser l'actif</button>
           </div>
           <div class="form-grid">
@@ -743,6 +780,7 @@
                 <option value="long">LONG (Achat)</option>
                 <option value="short">SHORT (Vente)</option>
               </select>
+              <span class="field-help"><strong>LONG</strong> = tu mises sur la hausse · <strong>SHORT</strong> = sur la baisse.</span>
             </label>
             <label>Tendance (1D)
               <select id="trend">
@@ -750,24 +788,31 @@
                 <option value="bear">Baisse</option>
                 <option value="range">Range</option>
               </select>
+              <span class="field-help">Direction générale sur le graphique <strong>1D (Journalier)</strong>.</span>
             </label>
             <label>RSI (14) — informatif (1D)
               <input id="rsi" type="number" value="56" min="1" max="99" />
+              <span class="field-help">Zone saine : <strong>45–68</strong>. Au-dessus de 70 = suracheté.</span>
             </label>
             <label><span>EMA 20 (<span class="asset-currency">USD</span> · 1D)</span>
               <input id="emaPrice" type="number" step="0.01" placeholder="ex. 12.90" />
+              <span class="field-help">Moyenne mobile 20 jours (1D). Sert au calcul d'extension.</span>
             </label>
             <label>Extension vs EMA (%) (auto)
               <input id="emaExt" type="number" step="0.01" value="0" readonly />
+              <span class="field-help">Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>.</span>
             </label>
             <label>Jours avant résultats
               <input id="earningsDays" type="number" value="30" min="0" />
+              <span class="field-help">Prochaine publication financière. <strong>&lt; 7 j = veto</strong>.</span>
             </label>
             <label>FX USD/EUR (global)
               <input id="fxRate" type="number" value="0.93" step="0.005" />
+              <span class="field-help">Taux de conversion dollar → euro (ex. <code>0,93</code>).</span>
             </label>
             <label>Score objectif (/100) (auto)
               <input id="signalScore" type="number" value="0" readonly />
+              <span class="field-help">Qualité du relevé (pas une certitude). <strong>Min : 65/100</strong>.</span>
             </label>
           </div>
           <div class="check-row">
@@ -776,11 +821,17 @@
           </div>
           <div id="rsiAlert" class="warn-box hidden"></div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
+          <div class="info-box">
+            <strong>Ce que l'appli ne voit pas :</strong> annonces macroéconomiques soudaines, gaps d'ouverture, écart acheteur/vendeur (spread) et liquidité du carnet d'ordres.
+          </div>
         </div>
 
         <div id="step-2" class="card">
           <div class="card-header">
-            <strong>Étape 2 — Plan d'ordre CTO (<span class="asset-currency">USD</span> → EUR / PFU 31,4 %)</strong>
+            <div>
+              <strong>Étape 2 — Plan d'ordre CTO (<span class="asset-currency">USD</span> → EUR / PFU 31,4 %)</strong>
+              <span class="info-pill" id="quoteTimeBadge">Vérifier le prix courtier avant clic</span>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <span class="info-pill" id="fxBadge">FX USD/EUR : 0,930</span>
               <button id="autoSlTpBtn" class="btn btn-amber btn-sm" type="button">Proposer SL / TP</button>
@@ -791,20 +842,26 @@
           <div class="form-grid">
             <label><span>Prix d'entrée (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="entryPrice" type="number" value="13.36" step="0.01" />
+              <span class="field-help">Prix actuel vu sur ton compte TradingView / courtier.</span>
             </label>
             <label><span>Stop Loss (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="stopPrice" type="number" value="12.70" step="0.01" />
+              <span class="field-help">Sortie de sécurité si le trade part dans le mauvais sens.</span>
             </label>
             <label><span>TP1 partiel (<span class="asset-currency">USD</span> · 1H/1D)</span>
               <input id="tp1Price" type="number" value="14.40" step="0.01" />
+              <span class="field-help">Objectif 1 recommandé à <strong>1,5R net</strong> minimum.</span>
             </label>
             <label><span>TP2 final (<span class="asset-currency">USD</span> · 1D)</span>
               <input id="tp2Price" type="number" value="15.10" step="0.01" />
+              <span class="field-help">Objectif final (souvent <strong>2,5R à 3,0R</strong>).</span>
             </label>
             <label>Frais A/R estimés (€)
               <input id="feesEur" type="number" value="2.00" step="0.5" />
+              <span class="field-help">Coût aller-retour courtier (inclus dans le calcul R:R net).</span>
             </label>
           </div>
+          <div id="coherenceAlert" class="veto-box hidden"></div>
           <div id="autoSlTpInfo" class="info-pill hidden" style="justify-self:start;"></div>
           <div id="orderPlan" style="font-size:14px; line-height:1.6;"></div>
           <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif. Vérifie ton setup avant d'ouvrir la position.</div>
@@ -816,7 +873,7 @@
         <div class="card">
           <strong>Étape 3 — Suivi rapide</strong>
           <div style="font-size:13px; color:var(--muted);">
-            Les clôtures et le Break-Even se gèrent position par position dans l'onglet <strong>Positions ouvertes</strong> (avec calcul réel sur le nombre de titres, la devise, le FX et les frais).
+            Les clôtures et le Break-Even se gèrent position par position dans l'onglet <strong>Positions ouvertes</strong> (avec calcul réel sur le nombre de titres, la devise, le FX et les frais). En cas de TP1 atteint, remonte d'abord ton stop sur le courtier puis clique sur <strong>TP1 → Break-Even</strong>.
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button id="goPositionsBtn" class="btn btn-amber" type="button">Voir les positions ouvertes</button>
@@ -834,15 +891,16 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.6 &amp; Garde-fous CTO</strong>
+      <strong>Profils adaptatifs V4.7 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR, PFU indicatif de 31,4 % sur gains nets (à rapprocher de ton bilan annuel CTO).</li>
         <li><strong>Proposition auto SL / TP :</strong> Stop à <strong>1,8 %</strong> (<code>low</code>), <strong>2,5 %</strong> (<code>mid</code>) ou <strong>3,5 %</strong> (<code>high</code>) de l'entrée ; TP1 à <strong>1,5R</strong> et TP2 à <strong>3R</strong>. Tous les niveaux restent modifiables librement.</li>
+        <li><strong>Garde-fou R:R net (après frais A/R) :</strong> <strong>&lt; 1,2R</strong> bloqué · <strong>1,2R–1,49R</strong> vigilance · <strong>≥ 1,5R</strong> validé.</li>
         <li><strong>Score signal objectif (/100) :</strong> Tendance alignée (25 pts) + Extension EMA 20 (25 pts) + RSI sain (20 pts) + Calendrier résultats (15 pts) + Structure/Volume (15 pts).</li>
-        <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %.</li>
-        <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO).</li>
+        <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
+        <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO — indicateur historique distinct du score).</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.6 (onglet Mémo graphique 1D → 1H, unités de temps indiquées sur chaque champ + mémoire par ticker + sync Firestore sécurisée).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.7 (verdict 1 ligne, différé 15 min, mémo par case, contrôle R:R net après frais, rappel TP1 → Break-Even horodaté).</li>
       </ul>
     </section>
 
@@ -961,6 +1019,56 @@
 
     let vetoOverrideActive = false;
     let vetoOverrideKey = "";
+    let lastHistoricalVerdict = null;
+
+    function updateGlobalVerdict({ hardVetos = [], softVetos = [], rr1Net = 0, hasEntryStop = false, coherenceError = "" }) {
+      const gv = document.getElementById("global-verdict");
+      const gvLabel = document.getElementById("gv-label");
+      const gvReason = document.getElementById("gv-reason");
+      if (!gv || !gvLabel || !gvReason) return;
+
+      gv.classList.remove("gv-ok", "gv-warn", "gv-stop");
+
+      if (hardVetos.length) {
+        gv.classList.add("gv-stop");
+        gvLabel.textContent = "⛔ À ÉVITER (BLOQUÉ)";
+        gvReason.textContent = hardVetos[0];
+        return;
+      }
+      if (coherenceError) {
+        gv.classList.add("gv-stop");
+        gvLabel.textContent = "⛔ À ÉVITER (INCOHÉRENCE)";
+        gvReason.textContent = coherenceError;
+        return;
+      }
+      if (hasEntryStop && rr1Net < 1.2) {
+        gv.classList.add("gv-stop");
+        gvLabel.textContent = "⛔ À ÉVITER (R:R NET < 1,2R)";
+        gvReason.textContent = `TP1 net à ${rr1Net.toFixed(2)}R après frais A/R — insuffisant.`;
+        return;
+      }
+      if (lastHistoricalVerdict && lastHistoricalVerdict.pct < 35) {
+        gv.classList.add("gv-warn");
+        gvLabel.textContent = "⚠ VIGILANCE (HISTORIQUE DÉFAVORABLE)";
+        gvReason.textContent = `Espérance historique ${Number(lastHistoricalVerdict.expectancyR) >= 0 ? "+" : ""}${lastHistoricalVerdict.expectancyR}R (${lastHistoricalVerdict.pct.toFixed(1)} %).`;
+        return;
+      }
+      if (softVetos.length) {
+        gv.classList.add("gv-warn");
+        gvLabel.textContent = "⚠ VIGILANCE (TAILLE RÉDUITE / CONTRÔLE)";
+        gvReason.textContent = softVetos.join(" · ");
+        return;
+      }
+      if (hasEntryStop && rr1Net >= 1.2 && rr1Net < 1.5) {
+        gv.classList.add("gv-warn");
+        gvLabel.textContent = "⚠ VIGILANCE (R:R NET 1,2R–1,49R)";
+        gvReason.textContent = `TP1 net à ${rr1Net.toFixed(2)}R — sous la cible recommandée de 1,5R.`;
+        return;
+      }
+      gv.classList.add("gv-ok");
+      gvLabel.textContent = "✅ TRADE POSSIBLE";
+      gvReason.textContent = "Contexte validé — vérifie le prix et le spread sur ton courtier avant de cliquer.";
+    }
 
     function renderVetoBanner({ level = "none", reason = "", actionOverride = "", key = "", maxRiskEur = 7.5 }) {
       const shell = document.getElementById("vs-banner");
@@ -1108,15 +1216,18 @@
 
       container.innerHTML = `
         <div class="tp1-verdict-top">
-          <strong>${symbol} — ${verdict}</strong>
+          <strong>Historique ${symbol} — ${verdict}</strong>
           <strong>${pct.toFixed(1)} %</strong>
         </div>
         <div class="tp1-verdict-sub">
-          Espérance : ${Number(expectancyR) >= 0 ? "+" : ""}${expectancyR}R · ${sourceLabel}${ctoLabel} · Seuil 1,5R : 40,0 %
+          Taux historique observé (non garanti) · Espérance : ${Number(expectancyR) >= 0 ? "+" : ""}${expectancyR}R · ${sourceLabel}${ctoLabel} · Seuil 1,5R : 40,0 %
         </div>
       `;
 
-      return { symbol, pct, expectancyR, verdict, tone };
+      const res = { symbol, pct, expectancyR, verdict, tone };
+      lastHistoricalVerdict = res;
+      if (lastCalc && lastCalc.summaryArgs) updateGlobalVerdict(lastCalc.summaryArgs);
+      return res;
     }
 
     const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
@@ -1304,6 +1415,11 @@
       info.textContent = `Proposition (${asset.profile}) : SL à ${(slPct * 100).toFixed(1)} % · TP1 1,5R · TP2 3R — modifiable librement`;
       info.classList.remove("hidden");
 
+      const badge = document.getElementById("quoteTimeBadge");
+      if (badge) {
+        badge.textContent = `Prix saisi à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} — vérifier courtier`;
+      }
+
       recompute(true);
     }
 
@@ -1365,6 +1481,19 @@
         rsiAlert.classList.add("hidden");
       }
 
+      let coherenceError = "";
+      if (entry > 0 && stop > 0) {
+        if (direction === "long" && stop >= entry) coherenceError = "Incohérence LONG : le Stop Loss doit être inférieur au Prix d'entrée.";
+        if (direction === "short" && stop <= entry) coherenceError = "Incohérence SHORT : le Stop Loss doit être supérieur au Prix d'entrée.";
+      }
+      const coherenceEl = document.getElementById("coherenceAlert");
+      if (coherenceError) {
+        coherenceEl.textContent = coherenceError;
+        coherenceEl.classList.remove("hidden");
+      } else {
+        coherenceEl.classList.add("hidden");
+      }
+
       const hardVetos = [];
       if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
       if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
@@ -1383,7 +1512,7 @@
 
       if (hardVetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.6 actif : ${hardVetos.join(" · ")}`;
+        vetoEl.textContent = `VETO V4.7 actif : ${hardVetos.join(" · ")}`;
         step2Warn.classList.remove("hidden");
 
         let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
@@ -1418,14 +1547,14 @@
         });
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.6.";
+        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.";
         step2Warn.classList.add("hidden");
         renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
 
       const stopDistCurrency = Math.abs(entry - stop);
       const stopDistEur = stopDistCurrency * fx;
-      const shares = (entry > 0 && stopDistEur > 0)
+      const shares = (entry > 0 && stopDistEur > 0 && !coherenceError)
         ? Math.floor(Math.max(0, riskEur - feesEur) / stopDistEur)
         : 0;
 
@@ -1438,18 +1567,28 @@
       const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
       const rr2 = stopDistCurrency > 0 ? reward2PerShare / stopDistCurrency : 0;
 
-      const grossGainTp2 = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
-      const netGainTp2 = grossGainTp2 > 0 ? grossGainTp2 * (1 - PFU_RATE) : grossGainTp2;
+      // R:R net après frais A/R estimés
+      const riskWithFeesEur = shares > 0 ? (stopDistEur * shares + feesEur) : 0;
+      const gain1AfterFeesEur = shares > 0 ? (reward1PerShare * shares * fx) - feesEur : 0;
+      const gain2AfterFeesEur = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
+      const rr1Net = riskWithFeesEur > 0 ? gain1AfterFeesEur / riskWithFeesEur : rr1;
+      const rr2Net = riskWithFeesEur > 0 ? gain2AfterFeesEur / riskWithFeesEur : rr2;
+
+      const netGainTp2 = gain2AfterFeesEur > 0 ? gain2AfterFeesEur * (1 - PFU_RATE) : gain2AfterFeesEur;
 
       document.getElementById("fxBadge").textContent = asset.currency === "EUR"
         ? "Devise : EUR (FX = 1)"
         : `FX USD/EUR : ${fx.toFixed(3)}`;
 
+      const rrStatusTag = (shares > 0 && tp1 > 0)
+        ? (rr1Net < 1.2 ? `<span style="color:#f87171;">(bloqué &lt; 1,2R)</span>` : rr1Net < 1.5 ? `<span style="color:#fcd34d;">(vigilance &lt; 1,5R)</span>` : `<span style="color:#4ade80;">(validé ≥ 1,5R)</span>`)
+        : "";
+
       document.getElementById("orderPlan").innerHTML =
         `Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde) · ` +
         `Risque max : <strong>${riskEur.toFixed(2)} €</strong> (série pertes : ${state.consecutiveLosses})<br>` +
-        `R:R TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R TP2 : <strong>${rr2.toFixed(2)}R</strong> · ` +
-        `Gain brut TP2 (après frais) : <strong>${grossGainTp2.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
+        `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
+        `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
 
       let longPct = 50;
       if (direction === "long") longPct = hardVetos.length ? Math.min(60, Math.max(35, score)) : Math.min(92, Math.max(55, score));
@@ -1461,12 +1600,12 @@
       document.getElementById("vsCursor").style.left = `${longPct}%`;
       document.getElementById("longPctLabel").textContent = `LONG ${longPct} %`;
       document.getElementById("shortPctLabel").textContent = `SHORT ${shortPct} %`;
-      document.getElementById("convictionLabel").textContent = `Conviction : ${score}/100 · RSI ${rsi}`;
+      document.getElementById("convictionLabel").textContent = `Qualité du relevé (confluence) : ${score}/100 · RSI ${rsi}`;
 
       const verdictEl = document.getElementById("verdictBanner");
-      if (hardVetos.length) {
+      if (hardVetos.length || coherenceError) {
         verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = "BLOQUÉ PAR VETO V4.6";
+        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7";
       } else if (score >= 80) {
         verdictEl.className = "vs-verdict";
         verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
@@ -1482,7 +1621,21 @@
       const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
       document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
 
-      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur };
+      const summaryArgs = {
+        hardVetos,
+        softVetos,
+        rr1Net,
+        hasEntryStop: shares > 0 && tp1 > 0,
+        coherenceError
+      };
+      updateGlobalVerdict(summaryArgs);
+
+      const confirmBtnEl = document.getElementById("openTradeBtn");
+      if (confirmBtnEl && !hardVetos.length) {
+        confirmBtnEl.disabled = Boolean(coherenceError || (shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive));
+      }
+
+      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur, rr1Net, coherenceError, summaryArgs };
       renderPredictionBadge(asset.symbol, 1.5);
       renderThemeGuard(asset.symbol, direction);
     }
@@ -1550,27 +1703,40 @@
       posEl.innerHTML = "";
       state.openPositions.forEach((p, idx) => {
         const theme = ASSET_THEMES[p.symbol] || "Autre";
+        const beHint = p.tp1Hit
+          ? `<span class="info-pill">TP1 atteint · Break-Even${p.beAt ? ` (${p.beAt})` : ""}</span>`
+          : `<span class="info-pill is-amber">En cours · Si TP1 atteint → déplacer SL sur courtier</span>`;
         const item = document.createElement("div");
         item.className = "pos-item";
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <strong>${p.symbol} · ${p.direction.toUpperCase()} (${p.shares} titres · ${p.currency})</strong>
-            <span class="info-pill">${theme} · ${p.tp1Hit ? "TP1 atteint · Break-Even" : "En cours"}</span>
+            <span style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="info-pill">${theme}</span>
+              ${beHint}
+            </span>
           </div>
           <div style="font-size:13px; color:var(--muted);">
             Entrée : <strong>${p.entry}</strong> · Stop : <strong>${p.stop}</strong> · TP1 : <strong>${p.tp1 || "-"}</strong> · TP2 : <strong>${p.tp2 || "-"}</strong> · FX : ${p.fx.toFixed(3)} · Risque : ${p.riskEur.toFixed(2)} €
           </div>
           <div class="pos-actions">
             <input type="number" step="0.01" class="exit-price-input" value="${p.tp2 || p.entry}" placeholder="Prix de sortie" style="width:125px;" />
-            <input type="text" class="exit-note-input" placeholder="Note / raison" style="flex:1; min-width:140px;" />
+            <input type="text" class="exit-note-input" placeholder="Note / raison" value="${p.beNote || ""}" style="flex:1; min-width:140px;" />
             <button class="btn btn-amber btn-sm btn-be" type="button">TP1 → Break-Even</button>
             <button class="btn btn-green btn-sm btn-close" type="button">Clôturer</button>
             <button class="btn btn-red btn-sm btn-del-pos" type="button">Retirer</button>
           </div>
         `;
         item.querySelector(".btn-be").addEventListener("click", () => {
+          const ok = confirm(
+            `Rappel (différé 15 min) : déplace d'abord ton Stop Loss sur ton courtier pour ${p.symbol}, en tenant compte des frais A/R (${(p.feesEur || 0).toFixed(2)} €).\n\nConfirmer le passage au Break-Even dans le suivi ?`
+          );
+          if (!ok) return;
+          const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
           state.openPositions[idx].stop = p.entry;
           state.openPositions[idx].tp1Hit = true;
+          state.openPositions[idx].beAt = nowStr;
+          state.openPositions[idx].beNote = `BE activé à ${nowStr}`;
           renderPositions();
           syncAll();
         });
@@ -1801,6 +1967,10 @@
 
     document.getElementById("openTradeBtn").addEventListener("click", () => {
       recompute(true);
+      if (lastCalc.coherenceError) {
+        alert(lastCalc.coherenceError);
+        return;
+      }
       if (!lastCalc.entry || !lastCalc.shares) {
         alert("Renseigne un prix d'entrée et un stop valides pour obtenir au moins 1 titre.");
         return;
