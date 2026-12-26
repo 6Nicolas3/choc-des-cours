@@ -713,7 +713,7 @@
       <aside class="card">
         <div class="card-header">
           <strong>Watchlist CTO</strong>
-          <span class="info-pill" id="watchlistCount">18 actifs</span>
+          <span class="info-pill" id="watchlistCount">25 actifs</span>
         </div>
         <div id="watchlist" class="watchlist-list"></div>
       </aside>
@@ -923,17 +923,24 @@
       SOUN: "IA / Quantique",
       PLTR: "IA / Quantique",
       SMCI: "IA / Quantique",
+      NVDA: "IA / Quantique",
       RIVN: "Mobilité / Conso",
-      NIO: "Mobilité / Conso",
-      AAL: "Mobilité / Conso",
+      NIO:  "Mobilité / Conso",
+      AAL:  "Mobilité / Conso",
+      TSLA: "Mobilité / Conso",
+      GOOGL: "Mega-Caps Tech",
+      MSFT:  "Mega-Caps Tech",
+      META:  "Mega-Caps Tech",
+      AAPL:  "Mega-Caps Tech",
+      AMZN:  "Mega-Caps Tech",
       SNAP: "Réseaux / Pub",
       PATH: "Logiciel / Cloud",
       SOFI: "Fintech / Crédit",
       INTC: "Semi-conducteurs",
-      TTE: "Énergie",
-      KO: "Défensif",
-      PG: "Défensif",
-      JNJ: "Défensif"
+      TTE:  "Énergie",
+      KO:   "Défensif",
+      PG:   "Défensif",
+      JNJ:  "Défensif"
     };
 
     const VETO_CONFIG = {
@@ -1114,30 +1121,39 @@
     const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
 
     const ASSETS = [
-      { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SNAP", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "PATH", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SOFI", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "AAL",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "INTC", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "NU",   currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "SMCI", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "PLTR", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SOUN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "IONQ", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "HOOD", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "MARA", currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "NIO",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "TTE",  currency: "EUR", profile: "low",  baseRiskPct: 0.015 },
-      { symbol: "KO",   currency: "USD", profile: "low",  baseRiskPct: 0.012 },
-      { symbol: "PG",   currency: "USD", profile: "low",  baseRiskPct: 0.012 },
-      { symbol: "JNJ",  currency: "USD", profile: "low",  baseRiskPct: 0.012 }
+      { symbol: "RIVN",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SNAP",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "PATH",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SOFI",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "AAL",   currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "INTC",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "NU",    currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "SMCI",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "PLTR",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "NVDA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "GOOGL", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "MSFT",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "META",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "AAPL",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "AMZN",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "TSLA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SOUN",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "IONQ",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "HOOD",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "MARA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "NIO",   currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "TTE",   currency: "EUR", profile: "low",  baseRiskPct: 0.015 },
+      { symbol: "KO",    currency: "USD", profile: "low",  baseRiskPct: 0.012 },
+      { symbol: "PG",    currency: "USD", profile: "low",  baseRiskPct: 0.012 },
+      { symbol: "JNJ",   currency: "USD", profile: "low",  baseRiskPct: 0.012 }
     ];
 
     const TV_SYMBOLS = {
       RIVN: "NASDAQ:RIVN", SNAP: "NYSE:SNAP", PATH: "NYSE:PATH", SOFI: "NASDAQ:SOFI",
       AAL:  "NASDAQ:AAL",  INTC: "NASDAQ:INTC", NU:   "NYSE:NU",   SMCI: "NASDAQ:SMCI",
-      PLTR: "NASDAQ:PLTR", SOUN: "NASDAQ:SOUN", IONQ: "NYSE:IONQ", HOOD: "NASDAQ:HOOD",
+      PLTR: "NASDAQ:PLTR", NVDA: "NASDAQ:NVDA", GOOGL: "NASDAQ:GOOGL", MSFT: "NASDAQ:MSFT",
+      META: "NASDAQ:META", AAPL: "NASDAQ:AAPL", AMZN: "NASDAQ:AMZN", TSLA: "NASDAQ:TSLA",
+      SOUN: "NASDAQ:SOUN", IONQ: "NYSE:IONQ", HOOD: "NASDAQ:HOOD",
       MARA: "NASDAQ:MARA", NIO:  "NYSE:NIO",  TTE:  "EURONEXT:TTE", KO: "NYSE:KO",
       PG:   "NYSE:PG",   JNJ:  "NYSE:JNJ"
     };
