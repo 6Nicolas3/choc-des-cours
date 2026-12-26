@@ -404,6 +404,32 @@
     }
     .tp1-verdict-sub { font-size: 12px; opacity: 0.9; }
 
+    /* REPÈRE THÈME */
+    .theme-guard {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(17, 30, 51, 0.78);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .theme-guard strong { color: var(--text); }
+    .theme-guard.is-warn {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(217, 119, 6, 0.14);
+      color: #fde68a;
+    }
+    .theme-guard.is-info {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(37, 99, 235, 0.12);
+      color: #bae6fd;
+    }
+
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -761,6 +787,7 @@
             </div>
           </div>
           <div id="tp1-verdict" aria-live="polite"></div>
+          <div id="theme-guard" class="theme-guard" aria-live="polite"></div>
           <div class="form-grid">
             <label><span>Prix d'entrée (<span class="asset-currency">USD</span> · 1H)</span>
               <input id="entryPrice" type="number" value="13.36" step="0.01" />
@@ -889,6 +916,26 @@
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
     const PFU_RATE = 0.314;
 
+    const ASSET_THEMES = {
+      MARA: "Crypto / Risque",
+      HOOD: "Crypto / Risque",
+      IONQ: "IA / Quantique",
+      SOUN: "IA / Quantique",
+      PLTR: "IA / Quantique",
+      SMCI: "IA / Quantique",
+      RIVN: "Mobilité / Conso",
+      NIO: "Mobilité / Conso",
+      AAL: "Mobilité / Conso",
+      SNAP: "Réseaux / Pub",
+      PATH: "Logiciel / Cloud",
+      SOFI: "Fintech / Crédit",
+      INTC: "Semi-conducteurs",
+      TTE: "Énergie",
+      KO: "Défensif",
+      PG: "Défensif",
+      JNJ: "Défensif"
+    };
+
     const VETO_CONFIG = {
       hard: {
         badge: "⚠ VETO ACTIF — ATTENTE REPLI",
@@ -966,6 +1013,32 @@
         vetoOverrideActive = !vetoOverrideActive;
         renderVetoBanner({ level, reason, actionOverride, key: vetoOverrideKey, maxRiskEur });
       };
+    }
+
+    function renderThemeGuard(symbol, direction) {
+      const el = document.getElementById("theme-guard");
+      if (!el) return;
+      const theme = ASSET_THEMES[symbol] || "Autre";
+      const peers = (state.openPositions || []).filter(
+        (pos) => pos.symbol !== symbol && (ASSET_THEMES[pos.symbol] || "Autre") === theme
+      );
+
+      el.classList.remove("is-warn", "is-info");
+      if (!peers.length) {
+        el.classList.add("is-info");
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>Aucun doublon ouvert</span>`;
+        return;
+      }
+
+      const sameDir = peers.filter((p) => p.direction === direction);
+      const labels = peers.map((p) => `${p.symbol} (${String(p.direction || "").toUpperCase()})`).join(", ");
+      if (sameDir.length) {
+        el.classList.add("is-warn");
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>⚠ Risque cumulé : déjà ${direction.toUpperCase()} via ${labels}</span>`;
+      } else {
+        el.classList.add("is-info");
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels}</span>`;
+      }
     }
 
     let statsCache = null;
@@ -1394,6 +1467,7 @@
 
       lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur };
       renderPredictionBadge(asset.symbol, 1.5);
+      renderThemeGuard(asset.symbol, direction);
     }
 
     function renderWatchlist() {
@@ -1401,9 +1475,10 @@
       el.innerHTML = "";
       document.getElementById("watchlistCount").textContent = `${ASSETS.length} actifs`;
       ASSETS.forEach((a) => {
+        const theme = ASSET_THEMES[a.symbol] || "Autre";
         const row = document.createElement("div");
         row.className = `watchlist-item ${a.symbol === state.selectedSymbol ? "active" : ""}`;
-        row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${a.currency} · ${a.profile}</div></div>`;
+        row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${theme}</div></div>`;
         row.addEventListener("click", () => {
           captureFieldsToTicker();
           state.selectedSymbol = a.symbol;
@@ -1457,12 +1532,13 @@
       }
       posEl.innerHTML = "";
       state.openPositions.forEach((p, idx) => {
+        const theme = ASSET_THEMES[p.symbol] || "Autre";
         const item = document.createElement("div");
         item.className = "pos-item";
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <strong>${p.symbol} · ${p.direction.toUpperCase()} (${p.shares} titres · ${p.currency})</strong>
-            <span class="info-pill">${p.tp1Hit ? "TP1 atteint · Break-Even" : "En cours"}</span>
+            <span class="info-pill">${theme} · ${p.tp1Hit ? "TP1 atteint · Break-Even" : "En cours"}</span>
           </div>
           <div style="font-size:13px; color:var(--muted);">
             Entrée : <strong>${p.entry}</strong> · Stop : <strong>${p.stop}</strong> · TP1 : <strong>${p.tp1 || "-"}</strong> · TP2 : <strong>${p.tp2 || "-"}</strong> · FX : ${p.fx.toFixed(3)} · Risque : ${p.riskEur.toFixed(2)} €
