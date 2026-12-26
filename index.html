@@ -869,6 +869,7 @@
           <div id="orderPlan" style="font-size:14px; line-height:1.6;"></div>
           <div id="step2OverrideNote" class="warn-box hidden">Dérogation test active : ce n'est pas un signal vert normal. Risque plafonné pour test.</div>
           <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif. Vérifie ton setup avant d'ouvrir la position.</div>
+          <div id="openGuardAlert" class="warn-box hidden"></div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <button id="openTradeBtn" class="btn btn-green" type="button">Ouvrir la position dans le suivi</button>
             <span id="openTradeHint" style="font-size:12px; color:var(--muted);"></span>
@@ -1510,6 +1511,16 @@
         coherenceEl.classList.add("hidden");
       }
 
+      let targetError = "";
+      if (entry > 0 && tp1 > 0) {
+        if (direction === "long" && tp1 <= entry) targetError = "TP1 doit être supérieur au prix d'entrée en LONG.";
+        if (direction === "short" && tp1 >= entry) targetError = "TP1 doit être inférieur au prix d'entrée en SHORT.";
+      }
+      if (!targetError && tp1 > 0 && tp2 > 0) {
+        if (direction === "long" && tp2 < tp1) targetError = "TP2 doit être ≥ TP1 en LONG.";
+        if (direction === "short" && tp2 > tp1) targetError = "TP2 doit être ≤ TP1 en SHORT.";
+      }
+
       const hardVetos = [];
       if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
       if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
@@ -1663,22 +1674,42 @@
       };
       updateGlobalVerdict(summaryArgs);
 
-      const confirmBtnEl = document.getElementById("openTradeBtn");
-      const openHintEl = document.getElementById("openTradeHint");
+      const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
+      const balanceExceeded = investedEur > state.balanceEur && shares > 0;
       const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
       const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
-      const shouldDisableOpen = Boolean(hardLocked || coherenceError || rrBlocked);
+      const hasBlockingError = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
 
-      if (confirmBtnEl) confirmBtnEl.disabled = shouldDisableOpen;
+      const guardEl = document.getElementById("openGuardAlert");
+      const guardMessages = [];
+      if (targetError) guardMessages.push(targetError);
+      if (duplicateSymbol) guardMessages.push(`Position déjà ouverte sur ${asset.symbol}.`);
+      if (balanceExceeded) {
+        guardMessages.push(`Montant engagé (${investedEur.toFixed(2)} €) supérieur au solde (${state.balanceEur.toFixed(2)} €).`);
+      }
+      if (guardEl) {
+        guardEl.textContent = guardMessages.join(" · ");
+        guardEl.classList.toggle("hidden", guardMessages.length === 0);
+      }
+
+      const confirmBtnEl = document.getElementById("openTradeBtn");
+      const openHintEl = document.getElementById("openTradeHint");
+
+      if (confirmBtnEl) confirmBtnEl.disabled = hasBlockingError;
       if (openHintEl) {
         if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
+        else if (targetError) openHintEl.textContent = "Bouton bloqué : vérifie TP1 / TP2.";
+        else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
         else if (hardLocked) openHintEl.textContent = "Bouton bloqué : veto actif (ou dérogation test).";
         else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
         else openHintEl.textContent = "";
       }
       syncOverrideNote();
 
-      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur, rr1Net, coherenceError, summaryArgs };
+      lastCalc = {
+        asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur,
+        rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs
+      };
       renderPredictionBadge(asset.symbol, 1.5);
       renderThemeGuard(asset.symbol, direction);
     }
@@ -2016,8 +2047,16 @@
 
     document.getElementById("openTradeBtn").addEventListener("click", () => {
       recompute(true);
-      if (lastCalc.coherenceError) {
-        alert(lastCalc.coherenceError);
+      if (lastCalc.coherenceError || lastCalc.targetError) {
+        alert(lastCalc.coherenceError || lastCalc.targetError);
+        return;
+      }
+      if (lastCalc.duplicateSymbol) {
+        alert(`Une position ${lastCalc.asset.symbol} est déjà ouverte.`);
+        return;
+      }
+      if (lastCalc.hardLocked || lastCalc.rrBlocked) {
+        alert("Ouverture bloquée : veto actif ou R:R net TP1 < 1,2R.");
         return;
       }
       if (!lastCalc.entry || !lastCalc.shares) {
