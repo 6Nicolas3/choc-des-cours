@@ -922,7 +922,7 @@
       <div class="card-header">
         <div>
           <strong>Mémo graphique (1D → 1H)</strong>
-          <div style="font-size:12px; color:var(--muted);">Checklist express avant ouverture : quoi regarder, pourquoi ça compte et réflexe de tri.</div>
+          <div style="font-size:12px; color:var(--muted);">Checklist express avant ouverture : quoi regarder, pourquoi ça compte et repères visuels des cases Étape 1.</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div class="memo-mode" role="group" aria-label="Sens de lecture">
@@ -981,31 +981,14 @@
     const PFU_RATE = 0.314;
 
     const ASSET_THEMES = {
-      MARA: "Crypto / Risque",
-      HOOD: "Crypto / Risque",
-      IONQ: "IA / Quantique",
-      SOUN: "IA / Quantique",
-      PLTR: "IA / Quantique",
-      SMCI: "IA / Quantique",
-      NVDA: "IA / Quantique",
-      RIVN: "Mobilité / Conso",
-      NIO:  "Mobilité / Conso",
-      AAL:  "Mobilité / Conso",
-      TSLA: "Mobilité / Conso",
-      GOOGL: "Mega-Caps Tech",
-      MSFT:  "Mega-Caps Tech",
-      META:  "Mega-Caps Tech",
-      AAPL:  "Mega-Caps Tech",
-      AMZN:  "Mega-Caps Tech",
-      SNAP: "Réseaux / Pub",
-      PATH: "Logiciel / Cloud",
-      SOFI: "Fintech / Crédit",
-      NU:   "Fintech / Crédit",
-      INTC: "Semi-conducteurs",
-      TTE:  "Énergie",
-      KO:   "Défensif",
-      PG:   "Défensif",
-      JNJ:  "Défensif"
+      MARA: "Crypto / Risque", HOOD: "Crypto / Risque", IONQ: "IA / Quantique",
+      SOUN: "IA / Quantique", PLTR: "IA / Quantique", SMCI: "IA / Quantique",
+      NVDA: "IA / Quantique", RIVN: "Mobilité / Conso", NIO: "Mobilité / Conso",
+      AAL: "Mobilité / Conso", TSLA: "Mobilité / Conso", GOOGL: "Mega-Caps Tech",
+      MSFT: "Mega-Caps Tech", META: "Mega-Caps Tech", AAPL: "Mega-Caps Tech",
+      AMZN: "Mega-Caps Tech", SNAP: "Réseaux / Pub", PATH: "Logiciel / Cloud",
+      SOFI: "Fintech / Crédit", NU: "Fintech / Crédit", INTC: "Semi-conducteurs",
+      TTE: "Énergie", KO: "Défensif", PG: "Défensif", JNJ: "Défensif"
     };
 
     const VETO_CONFIG = {
@@ -1204,7 +1187,7 @@
 
       const data = await loadStatsJson();
       const entry = data && data.tickers ? data.tickers[symbol] : null;
-      const breakEvenProb = 1 / (1 + rTarget); // 0.40 pour 1.5R
+      const breakEvenProb = 1 / (1 + rTarget);
       const baseProb = (entry && typeof entry.prob_tp1 === "number") ? entry.prob_tp1 : breakEvenProb;
       const n = entry && typeof entry.n === "number" ? entry.n : null;
 
@@ -1250,31 +1233,31 @@
     const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
 
     const ASSETS = [
-      { symbol: "RIVN",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SNAP",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "PATH",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SOFI",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "AAL",   currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "INTC",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "NU",    currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "SMCI",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "PLTR",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "NVDA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "GOOGL", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "MSFT",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "META",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "AAPL",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "AMZN",  currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
-      { symbol: "TSLA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "SOUN",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "IONQ",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "HOOD",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "MARA",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "NIO",   currency: "USD", profile: "high", baseRiskPct: 0.015 },
-      { symbol: "TTE",   currency: "EUR", profile: "low",  baseRiskPct: 0.015 },
-      { symbol: "KO",    currency: "USD", profile: "low",  baseRiskPct: 0.012 },
-      { symbol: "PG",    currency: "USD", profile: "low",  baseRiskPct: 0.012 },
-      { symbol: "JNJ",   currency: "USD", profile: "low",  baseRiskPct: 0.012 }
+      { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SNAP", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "PATH", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SOFI", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "AAL",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "INTC", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "NU",   currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "SMCI", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "PLTR", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "NVDA", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "GOOGL",currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "MSFT", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "META", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "AAPL", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "AMZN", currency: "USD", profile: "mid",  baseRiskPct: 0.015 },
+      { symbol: "TSLA", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "SOUN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "IONQ", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "HOOD", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "MARA", currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "NIO",  currency: "USD", profile: "high", baseRiskPct: 0.015 },
+      { symbol: "TTE",  currency: "EUR", profile: "low",  baseRiskPct: 0.015 },
+      { symbol: "KO",   currency: "USD", profile: "low",  baseRiskPct: 0.012 },
+      { symbol: "PG",   currency: "USD", profile: "low",  baseRiskPct: 0.012 },
+      { symbol: "JNJ",  currency: "USD", profile: "low",  baseRiskPct: 0.012 }
     ];
 
     const TV_SYMBOLS = {
@@ -1319,6 +1302,22 @@
         checkLabel: "Pas de piège 1H",
         LONG: { look: "Absence de mèche rejetée réintégrant le range ; retest propre pour SL/TP.", why: "Cale l'entrée et l'invalidation sans se faire sortir par le bruit intraday." },
         SHORT: { look: "Absence de mèche basse rachetée ; retest sous pivot pour SL/TP.", why: "Cale l'entrée et l'invalidation avant un rachat éclair." }
+      },
+      {
+        id: "cassure-rebond-1d",
+        src: "./memo-cassure-rebond-1d.jpg",
+        title: "5. Cassure / Rebond net (1D) — +8 pts",
+        checkLabel: "Case Étape 1 : Cassure / Rebond net",
+        LONG: { look: "Clôture franche au-dessus d'une résistance ou rebond net sur EMA 20 / support.", why: "Valide un vrai signal de structure sans le cocher entre deux zones neutres." },
+        SHORT: { look: "Cassure nette sous support ou rejet franc sous EMA 20 en clôture 1D.", why: "Évite de cocher le bonus sur une mèche isolée ou un rebond sous résistance." }
+      },
+      {
+        id: "volume-moyenne-20",
+        src: "./memo-volume-moyenne.jpg",
+        title: "6. Volume > moyenne — +7 pts",
+        checkLabel: "Case Étape 1 : Volume > moyenne",
+        LONG: { look: "Barre de volume (1D clôturé ou 1H) nettement au-dessus de la moyenne 20.", why: "Ne pas cocher si la barre est collée à la moyenne ou en dessous." },
+        SHORT: { look: "Pic de volume vendeur nettement supérieur à la moyenne 20 sur cassure/rejet.", why: "Confirme l'engagement du marché et limite les faux départs sur CTO." }
       }
     ];
 
