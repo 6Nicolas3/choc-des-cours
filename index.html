@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.7.3 Copilot CTO</title>
+  <title>Choc des Cours — V4.7.4 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -407,6 +407,40 @@
     .theme-guard.is-warn { border-color: rgba(245, 158, 11, 0.6); background: rgba(217, 119, 6, 0.14); color: #fde68a; }
     .theme-guard.is-info { border-color: rgba(56, 189, 248, 0.45); background: rgba(37, 99, 235, 0.12); color: #bae6fd; }
 
+    /* SIZING AUTO / LIBRE + SUGGESTION */
+    .sizing-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .sizing-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .sizing-mode-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
+    .sizing-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      min-height: 40px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sizing-mode-btn.is-active { background: rgba(37, 99, 235, 0.32); color: var(--text); }
+    .sizing-suggestion {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -454,6 +488,7 @@
       color: var(--muted);
     }
     .info-pill.is-amber { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.15); }
+    .info-pill.is-green { border-color: rgba(34, 197, 94, 0.55); color: #86efac; background: rgba(22, 163, 74, 0.16); }
     .watchlist-list { display: grid; gap: 7px; max-height: 760px; overflow: auto; }
     .watchlist-item {
       display: flex;
@@ -528,7 +563,7 @@
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
       <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.7.3 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-meta">V4.7.4 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -702,6 +737,26 @@
           <div id="step2Body" style="display:grid; gap:12px;">
             <div id="tp1-verdict" aria-live="polite"></div>
             <div id="theme-guard" class="theme-guard" aria-live="polite"></div>
+
+            <!-- NOUVEAU : MODE AUTO / MONTANT LIBRE + MEILLEURE SOMME -->
+            <div class="sizing-bar" aria-label="Mode de dimensionnement du montant">
+              <div class="sizing-controls">
+                <div class="sizing-mode-toggle" role="group" aria-label="Mode de calcul">
+                  <button type="button" id="sizingModeAutoBtn" class="sizing-mode-btn is-active">Auto (Risque)</button>
+                  <button type="button" id="sizingModeFreeBtn" class="sizing-mode-btn">Montant libre (€)</button>
+                </div>
+                <label id="freeAmountWrap" class="hidden" style="min-width:155px; margin:0;">
+                  <span>Montant à investir (€)</span>
+                  <input id="freeAmountEur" type="number" min="0" step="10" placeholder="ex. 120" />
+                </label>
+              </div>
+              <div class="sizing-suggestion">
+                <span id="bestAmountSummary" class="info-pill">Meilleure somme : —</span>
+                <button type="button" id="applyBestAmountBtn" class="btn btn-ghost btn-sm" disabled>Appliquer</button>
+              </div>
+            </div>
+            <div id="freeRiskAlert" class="veto-box hidden"></div>
+
             <div class="form-grid">
               <label>Sens de l'ordre (Étape 2)
                 <select id="direction">
@@ -766,9 +821,10 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.7.3 &amp; Garde-fous CTO</strong>
+      <strong>Profils adaptatifs V4.7.4 &amp; Garde-fous CTO</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
         <li><strong>Workflow strict :</strong> Étape 1 (GO / NO-GO contextuel) → Étape 2 (sens LONG/SHORT + titres, montants, SL/TP).</li>
+        <li><strong>Double mode de sizing :</strong> <code>Auto (Risque)</code> par défaut + <code>Montant libre (€)</code> avec alerte rouge si le risque réel dépasse le plafond.</li>
         <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR (500 € de base), PFU indicatif de 31,4 % sur gains nets.</li>
         <li><strong>Garde-fou R:R net (après frais A/R) :</strong> &lt; 1,2R bloqué · 1,2R–1,49R vigilance · ≥ 1,5R validé.</li>
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
@@ -876,6 +932,7 @@
     let vetoOverrideKey = "";
     let lastHistoricalVerdict = null;
     let lastCalc = {};
+    let bestSuggestedAmountEur = null;
 
     function syncOverrideNote() {
       const note = document.getElementById("step2OverrideNote");
@@ -1169,7 +1226,8 @@
     const defaultTickerData = () => ({
       direction: "long", trend: "bull", rsi: 55, emaPrice: "", earningsDays: 30,
       chkStructure: true, chkVolume: false, entryPrice: "", stopPrice: "",
-      tp1Price: "", tp2Price: "", feesEur: 2.0
+      tp1Price: "", tp2Price: "", feesEur: 2.0,
+      sizingMode: "auto", freeAmountEur: ""
     });
 
     const state = {
@@ -1208,6 +1266,13 @@
       return { ...defaultTickerData(), ...state.assetData[symbol] };
     }
 
+    function syncSizingModeUi(mode) {
+      const isFree = mode === "free";
+      document.getElementById("sizingModeAutoBtn")?.classList.toggle("is-active", !isFree);
+      document.getElementById("sizingModeFreeBtn")?.classList.toggle("is-active", isFree);
+      document.getElementById("freeAmountWrap")?.classList.toggle("hidden", !isFree);
+    }
+
     function loadFieldsFromTicker(symbol) {
       const d = getTickerData(symbol);
       const asset = currentAsset();
@@ -1226,6 +1291,8 @@
       document.getElementById("tp1Price").value = d.tp1Price;
       document.getElementById("tp2Price").value = d.tp2Price;
       document.getElementById("feesEur").value = d.feesEur;
+      document.getElementById("freeAmountEur").value = d.freeAmountEur ?? "";
+      syncSizingModeUi(d.sizingMode === "free" ? "free" : "auto");
       document.getElementById("autoSlTpInfo").classList.add("hidden");
 
       const tvSym = TV_SYMBOLS[symbol] || `NASDAQ:${symbol}`;
@@ -1234,6 +1301,7 @@
     }
 
     function captureFieldsToTicker() {
+      const prev = getTickerData(state.selectedSymbol);
       state.fxRate = Math.max(0.5, Number(document.getElementById("fxRate").value || 0.93));
       state.assetData[state.selectedSymbol] = {
         direction: document.getElementById("direction").value,
@@ -1247,7 +1315,9 @@
         stopPrice: document.getElementById("stopPrice").value,
         tp1Price: document.getElementById("tp1Price").value,
         tp2Price: document.getElementById("tp2Price").value,
-        feesEur: Number(document.getElementById("feesEur").value || 2)
+        feesEur: Number(document.getElementById("feesEur").value || 2),
+        sizingMode: prev.sizingMode === "free" ? "free" : "auto",
+        freeAmountEur: document.getElementById("freeAmountEur").value
       };
       saveLocal();
     }
@@ -1303,8 +1373,42 @@
       return Math.min(100, Math.max(0, score));
     }
 
+    function computeBestAmount({ entry, stop, tp1, fx, feesEur, riskEur, balanceEur, dirSign }) {
+      const unitEur = entry * fx;
+      const stopDistEur = Math.abs(entry - stop) * fx;
+      if (unitEur <= 0 || stopDistEur <= 0 || balanceEur <= 0) return null;
+
+      const maxSharesByBalance = Math.floor(balanceEur / unitEur);
+      if (maxSharesByBalance <= 0) return null;
+
+      let best = null;
+      for (let n = 1; n <= maxSharesByBalance; n++) {
+        const invested = n * unitEur;
+        const riskTotal = n * stopDistEur + feesEur;
+        const gain1 = tp1 > 0 ? Math.max(0, (tp1 - entry) * dirSign) * n * fx - feesEur : 0;
+        const rr1Net = riskTotal > 0 ? gain1 / riskTotal : 0;
+
+        if (tp1 > 0 && rr1Net < 1.2) continue;
+        if (riskTotal > riskEur) continue;
+
+        const feeRatio = gain1 > 0 ? feesEur / gain1 : 999;
+        const riskProximity = riskTotal / Math.max(0.01, riskEur);
+        const capBonus = invested <= balanceEur * 0.45 ? 0.15 : 0;
+        const score = riskProximity * 1.2 + capBonus - Math.min(1, feeRatio) * 0.6;
+
+        if (!best || score > best.score) {
+          best = { shares: n, investedEur: invested, riskTotalEur: riskTotal, rr1Net, score };
+        }
+      }
+      return best;
+    }
+
     function recompute(persist = true) {
       if (persist) captureFieldsToTicker();
+      const tickerData = getTickerData(state.selectedSymbol);
+      const sizingMode = tickerData.sizingMode === "free" ? "free" : "auto";
+      syncSizingModeUi(sizingMode);
+
       const asset = currentAsset();
       const direction = document.getElementById("direction").value;
       const trend = document.getElementById("trend").value;
@@ -1320,6 +1424,7 @@
       const tp1 = Number(document.getElementById("tp1Price").value || 0);
       const tp2 = Number(document.getElementById("tp2Price").value || 0);
       const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
+      const freeAmountEur = Math.max(0, Number(document.getElementById("freeAmountEur").value || 0));
 
       const emaExt = (emaPrice > 0 && entry > 0) ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
       document.getElementById("emaExt").value = emaPrice > 0 && entry > 0 ? emaExt.toFixed(2) : "";
@@ -1410,20 +1515,52 @@
         renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
 
+      const dirSign = direction === "short" ? -1 : 1;
       const stopDistCurrency = Math.abs(entry - stop);
       const stopDistEur = stopDistCurrency * fx;
       const budgetAfterFees = Math.max(0, riskEur - feesEur);
-      const shares = (entry > 0 && stopDistEur > 0 && !coherenceError)
+
+      const autoShares = (entry > 0 && stopDistEur > 0 && !coherenceError)
         ? Math.floor(budgetAfterFees / stopDistEur)
         : 0;
+
+      const freeShares = (entry > 0 && freeAmountEur > 0 && !coherenceError)
+        ? Math.floor(freeAmountEur / (entry * fx))
+        : 0;
+
+      const shares = sizingMode === "free" ? freeShares : autoShares;
+
+      // Calcul de la meilleure somme suggérée
+      const best = (!coherenceError && entry > 0 && stopDistEur > 0)
+        ? computeBestAmount({ entry, stop, tp1, fx, feesEur, riskEur, balanceEur: state.balanceEur, dirSign })
+        : null;
+      const bestPill = document.getElementById("bestAmountSummary");
+      const applyBestBtn = document.getElementById("applyBestAmountBtn");
+      if (best) {
+        bestSuggestedAmountEur = best.investedEur;
+        if (bestPill) {
+          bestPill.className = "info-pill is-green";
+          bestPill.textContent = `Meilleure somme : ${best.investedEur.toFixed(2)} € (${best.shares} titres · ${best.rr1Net.toFixed(2)}R net)`;
+        }
+        if (applyBestBtn) applyBestBtn.disabled = false;
+      } else {
+        bestSuggestedAmountEur = null;
+        if (bestPill) {
+          bestPill.className = "info-pill is-amber";
+          bestPill.textContent = "Meilleure somme : aucune (frais/stop trop lourds)";
+        }
+        if (applyBestBtn) applyBestBtn.disabled = true;
+      }
 
       const diagEl = document.getElementById("sizingDiagnostic");
       if (diagEl) {
         if (entry > 0 && stop > 0 && !coherenceError && shares === 0) {
           diagEl.classList.remove("hidden");
-          diagEl.textContent = budgetAfterFees <= 0
-            ? `0 titre : les frais A/R (${feesEur.toFixed(2)} €) consomment tout le budget risque (${riskEur.toFixed(2)} €).`
-            : `0 titre : stop trop large (${stopDistEur.toFixed(2)} €/titre) pour un budget restant de ${budgetAfterFees.toFixed(2)} € sur 500 € CTO.`;
+          diagEl.textContent = sizingMode === "free"
+            ? `0 titre : montant libre (${freeAmountEur.toFixed(2)} €) insuffisant pour 1 titre à ${(entry * fx).toFixed(2)} €.`
+            : budgetAfterFees <= 0
+              ? `0 titre : les frais A/R (${feesEur.toFixed(2)} €) consomment tout le budget risque (${riskEur.toFixed(2)} €).`
+              : `0 titre : stop trop large (${stopDistEur.toFixed(2)} €/titre) pour un budget restant de ${budgetAfterFees.toFixed(2)} € sur 500 € CTO.`;
         } else {
           diagEl.classList.add("hidden");
         }
@@ -1432,7 +1569,6 @@
       const investedEur = shares * entry * fx;
       const investedPct = state.balanceEur > 0 ? (investedEur / state.balanceEur) * 100 : 0;
 
-      const dirSign = direction === "short" ? -1 : 1;
       const reward1PerShare = tp1 > 0 && entry > 0 ? Math.max(0, (tp1 - entry) * dirSign) : 0;
       const reward2PerShare = tp2 > 0 && entry > 0 ? Math.max(0, (tp2 - entry) * dirSign) : 0;
       const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
@@ -1445,6 +1581,18 @@
       const rr2Net = riskWithFeesEur > 0 ? gain2AfterFeesEur / riskWithFeesEur : rr2;
       const netGainTp2 = gain2AfterFeesEur > 0 ? gain2AfterFeesEur * (1 - PFU_RATE) : gain2AfterFeesEur;
 
+      // Alerte rouge non bloquante en mode Montant libre si risque réel > risqueMaxEur
+      const freeRiskAlert = document.getElementById("freeRiskAlert");
+      const freeRiskExceeded = sizingMode === "free" && shares > 0 && riskWithFeesEur > riskEur + 0.005;
+      if (freeRiskAlert) {
+        if (freeRiskExceeded) {
+          freeRiskAlert.classList.remove("hidden");
+          freeRiskAlert.textContent = `⚠ Risque réel dépassé (${riskWithFeesEur.toFixed(2)} € > ${riskEur.toFixed(2)} € max) avec ${investedEur.toFixed(2)} € engagés. Ouverture non bloquée, mais hors garde-fou 1,5 %.`;
+        } else {
+          freeRiskAlert.classList.add("hidden");
+        }
+      }
+
       document.getElementById("fxBadge").textContent = asset.currency === "EUR"
         ? "Devise : EUR (FX = 1)"
         : `FX USD/EUR : ${fx.toFixed(3)}`;
@@ -1453,14 +1601,18 @@
         ? (rr1Net < 1.2 ? `<span style="color:#f87171;">(bloqué &lt; 1,2R)</span>` : rr1Net < 1.5 ? `<span style="color:#fcd34d;">(vigilance &lt; 1,5R)</span>` : `<span style="color:#4ade80;">(validé ≥ 1,5R)</span>`)
         : "";
 
+      const riskLineTag = freeRiskExceeded
+        ? `<span style="color:#f87171;">(dépasse ${riskEur.toFixed(2)} €)</span>`
+        : `(plafond ${riskEur.toFixed(2)} €)`;
+
       document.getElementById("orderPlan").innerHTML =
-        `Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde) · ` +
-        `Risque max : <strong>${riskEur.toFixed(2)} €</strong> (série pertes : ${state.consecutiveLosses})<br>` +
+        `Mode : <strong>${sizingMode === "free" ? "Montant libre" : "Auto (Risque)"}</strong> · Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde)<br>` +
+        `Risque réel (avec frais) : <strong>${riskWithFeesEur.toFixed(2)} €</strong> ${riskLineTag} · Série pertes : ${state.consecutiveLosses}<br>` +
         `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
         `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
 
       const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
-      const hasCaution = Boolean(softVetos.length || histUnfavorable || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
+      const hasCaution = Boolean(softVetos.length || histUnfavorable || freeRiskExceeded || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
 
       let longPct = 50;
       if (direction === "long") {
@@ -1492,7 +1644,9 @@
         verdictEl.textContent = "⚠ GO SÉLECTIF — HISTORIQUE FAIBLE";
       } else if (hasCaution) {
         verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = softVetos.length ? `⚠ GO PRUDENT — ${softVetos[0].toUpperCase()}` : "⚠ GO PRUDENT — R:R NET < 1,5R";
+        verdictEl.textContent = freeRiskExceeded
+          ? "⚠ RISQUE DÉPASSÉ (MONTANT LIBRE)"
+          : softVetos.length ? `⚠ GO PRUDENT — ${softVetos[0].toUpperCase()}` : "⚠ GO PRUDENT — R:R NET < 1,5R";
       } else {
         verdictEl.className = "vs-verdict";
         verdictEl.textContent = direction === "long" ? "✓ GO LONG — PRÊT" : "✓ GO SHORT — PRÊT";
@@ -1533,11 +1687,12 @@
         else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
         else if (hardLocked) openHintEl.textContent = "Bouton bloqué : NO-GO Étape 1 (ou dérogation test).";
         else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
+        else if (freeRiskExceeded) openHintEl.textContent = "Ouverture autorisée avec alerte de dépassement de risque.";
         else openHintEl.textContent = "";
       }
       syncOverrideNote();
 
-      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur, rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs };
+      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur: riskWithFeesEur, rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs };
       renderPredictionBadge(asset.symbol, 1.5);
       renderThemeGuard(asset.symbol, direction);
     }
@@ -1818,6 +1973,33 @@
     });
     document.getElementById("autoSlTpBtn").addEventListener("click", proposeSlTp);
 
+    document.getElementById("sizingModeAutoBtn")?.addEventListener("click", () => {
+      const d = getTickerData(state.selectedSymbol);
+      state.assetData[state.selectedSymbol] = { ...d, sizingMode: "auto" };
+      syncSizingModeUi("auto");
+      recompute(true);
+    });
+
+    document.getElementById("sizingModeFreeBtn")?.addEventListener("click", () => {
+      const d = getTickerData(state.selectedSymbol);
+      const currentInput = document.getElementById("freeAmountEur").value;
+      const fallbackAmount = currentInput || (lastCalc.shares && lastCalc.entry ? (lastCalc.shares * lastCalc.entry * lastCalc.fx).toFixed(0) : "120");
+      document.getElementById("freeAmountEur").value = fallbackAmount;
+      state.assetData[state.selectedSymbol] = { ...d, sizingMode: "free", freeAmountEur: fallbackAmount };
+      syncSizingModeUi("free");
+      recompute(true);
+    });
+
+    document.getElementById("applyBestAmountBtn")?.addEventListener("click", () => {
+      if (bestSuggestedAmountEur === null) return;
+      const d = getTickerData(state.selectedSymbol);
+      const val = bestSuggestedAmountEur.toFixed(2);
+      document.getElementById("freeAmountEur").value = val;
+      state.assetData[state.selectedSymbol] = { ...d, sizingMode: "free", freeAmountEur: val };
+      syncSizingModeUi("free");
+      recompute(true);
+    });
+
     document.getElementById("resetAssetBtn").addEventListener("click", () => {
       state.assetData[state.selectedSymbol] = defaultTickerData();
       loadFieldsFromTicker(state.selectedSymbol);
@@ -1844,7 +2026,7 @@
       switchTab("positions");
     });
 
-    ["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkStructure", "chkVolume", "entryPrice", "stopPrice", "tp1Price", "tp2Price", "feesEur"]
+    ["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkStructure", "chkVolume", "entryPrice", "stopPrice", "tp1Price", "tp2Price", "feesEur", "freeAmountEur"]
       .forEach((id) => {
         document.getElementById(id)?.addEventListener("input", () => recompute(true));
         document.getElementById(id)?.addEventListener("change", () => recompute(true));
