@@ -694,8 +694,8 @@
               <span class="field-help">Moyenne mobile 20j (1D) pour mesurer l'extension.</span>
             </label>
             <label>Extension vs EMA (%) (auto)
-              <input id="emaExt" type="number" step="0.01" value="0" readonly />
-              <span class="field-help"><strong>&gt; 6 % = veto bloquant</strong>.</span>
+              <input id="emaExt" type="text" value="" placeholder="Prix d'entrée requis" readonly />
+              <span id="emaExtHelp" class="field-help"><strong>&gt; 6 % = veto bloquant</strong> (sur prix d'entrée).</span>
             </label>
             <label>Jours avant résultats
               <input id="earningsDays" type="number" value="30" min="0" />
@@ -951,7 +951,7 @@
 
       gv.classList.remove("gv-ok", "gv-warn", "gv-stop");
 
-      if (hardVetos.length) {
+      if (hardVetos.length && !vetoOverrideActive) {
         gv.classList.add("gv-stop");
         gvLabel.textContent = "⛔ NO-GO (BLOQUÉ)";
         gvReason.textContent = hardVetos[0];
@@ -963,10 +963,16 @@
         gvReason.textContent = coherenceError;
         return;
       }
-      if (hasEntryStop && rr1Net < 1.2) {
+      if (hasEntryStop && rr1Net < 1.2 && !vetoOverrideActive) {
         gv.classList.add("gv-stop");
         gvLabel.textContent = "⛔ R:R NET < 1,2R";
         gvReason.textContent = `TP1 net à ${rr1Net.toFixed(2)}R après frais A/R — insuffisant.`;
+        return;
+      }
+      if (vetoOverrideActive) {
+        gv.classList.add("gv-warn");
+        gvLabel.textContent = "⚠ DÉROGATION TEST ACTIVE";
+        gvReason.textContent = hardVetos.length ? hardVetos.join(" · ") : "Exception manuelle active.";
         return;
       }
       if (lastHistoricalVerdict && lastHistoricalVerdict.pct < 35) {
@@ -1103,6 +1109,15 @@
       return statsFetchPromise;
     }
 
+    function getReferenceCloseFromEntry(entry) {
+      if (!entry || typeof entry !== "object") return 0;
+      const candidates = [entry.last_close_1d, entry.close_1d, entry.price];
+      for (const val of candidates) {
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
+      }
+      return 0;
+    }
+
     function mapRegimeToTrend(regime) {
       if (regime === "hausse") return "bull";
       if (regime === "baisse") return "bear";
@@ -1128,6 +1143,11 @@
       if (typeof entry.rsi_14_1d === "number") parts.push(`RSI 1D ${entry.rsi_14_1d.toFixed(1)}`);
       if (typeof entry.regime_1d === "string") parts.push(`régime ${entry.regime_1d}`);
       if (typeof entry.vol_ratio_1d === "number") parts.push(`vol x${entry.vol_ratio_1d.toFixed(2)}`);
+      const refClose = getReferenceCloseFromEntry(entry);
+      if (refClose > 0 && typeof entry.ema20_1d === "number" && entry.ema20_1d > 0) {
+        const indExt = ((refClose - entry.ema20_1d) / entry.ema20_1d) * 100;
+        parts.push(`ext. ind. ${indExt >= 0 ? "+" : ""}${indExt.toFixed(2)} %`);
+      }
       if (data.updated_at) parts.push(`MAJ ${String(data.updated_at).slice(0, 16).replace("T", " ")}Z`);
 
       el.textContent = `Stats 1D/1H : ${parts.join(" · ") || "disponibles"}`;
@@ -1151,7 +1171,7 @@
       if (typeof entry.vol_ratio_1d === "number") {
         document.getElementById("chkVolume").checked = entry.vol_ratio_1d >= 1.2;
       }
-      // Intentionnel : #fxRate reste manuel tant que fx_usd_eur n'est pas fiabilisé
+      // Intentionnel : #fxRate et #entryPrice restent intacts
       recompute(true);
     }
 
@@ -1483,8 +1503,35 @@
       const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
       const freeAmountEur = Math.max(0, Number(document.getElementById("freeAmountEur").value || 0));
 
-      const emaExt = (emaPrice > 0 && entry > 0) ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
-      document.getElementById("emaExt").value = emaPrice > 0 && entry > 0 ? emaExt.toFixed(2) : "";
+      const statsEntry = statsCache?.tickers?.[asset.symbol] || null;
+      const refClose = getReferenceCloseFromEntry(statsEntry);
+      const hasEntryExt = emaPrice > 0 && entry > 0;
+      const hasIndicativeExt = !hasEntryExt && emaPrice > 0 && refClose > 0;
+
+      const emaExt = hasEntryExt
+        ? Math.abs((entry - emaPrice) / emaPrice) * 100
+        : (hasIndicativeExt ? Math.abs((refClose - emaPrice) / emaPrice) * 100 : 0);
+
+      const emaExtEl = document.getElementById("emaExt");
+      const emaExtHelpEl = document.getElementById("emaExtHelp");
+      if (emaExtEl) {
+        if (hasEntryExt) {
+          emaExtEl.value = emaExt.toFixed(2);
+        } else if (hasIndicativeExt) {
+          emaExtEl.value = `${emaExt.toFixed(2)} (ind.)`;
+        } else {
+          emaExtEl.value = "";
+        }
+      }
+      if (emaExtHelpEl) {
+        if (hasEntryExt) {
+          emaExtHelpEl.innerHTML = "<strong>&gt; 6 % = veto bloquant</strong> (sur prix d'entrée).";
+        } else if (hasIndicativeExt) {
+          emaExtHelpEl.innerHTML = "Indicatif <code>stats.json</code> (pas de veto). Saisis le prix d'entrée pour le contrôle strict.";
+        } else {
+          emaExtHelpEl.innerHTML = "<strong>&gt; 6 % = veto bloquant</strong>. Prix d'entrée requis.";
+        }
+      }
 
       const score = computeContextScore({ trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
       document.getElementById("signalScore").value = score;
@@ -1523,7 +1570,7 @@
       if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
       if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
       if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
-      if (emaPrice > 0 && entry > 0 && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+      if (hasEntryExt && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
 
       const softVetos = [];
       if (trend === "range") softVetos.push("Marché en range 1D");
@@ -1671,14 +1718,14 @@
 
       let longPct = 50;
       if (direction === "long") {
-        if (hardVetos.length || coherenceError) longPct = Math.min(58, Math.max(35, score));
+        if ((hardVetos.length && !vetoOverrideActive) || coherenceError) longPct = Math.min(58, Math.max(35, score));
         else if (histUnfavorable) longPct = Math.min(60, Math.max(45, Math.round(score * 0.65)));
-        else if (softVetos.length) longPct = Math.min(72, Math.max(52, Math.round(score * 0.78)));
+        else if (softVetos.length || vetoOverrideActive) longPct = Math.min(72, Math.max(52, Math.round(score * 0.78)));
         else longPct = Math.min(92, Math.max(55, score));
       } else {
-        if (hardVetos.length || coherenceError) longPct = Math.max(42, Math.min(65, 100 - score));
+        if ((hardVetos.length && !vetoOverrideActive) || coherenceError) longPct = Math.max(42, Math.min(65, 100 - score));
         else if (histUnfavorable) longPct = Math.max(40, Math.min(55, 100 - Math.round(score * 0.65)));
-        else if (softVetos.length) longPct = Math.max(28, Math.min(48, 100 - Math.round(score * 0.78)));
+        else if (softVetos.length || vetoOverrideActive) longPct = Math.max(28, Math.min(48, 100 - Math.round(score * 0.78)));
         else longPct = Math.max(8, Math.min(45, 100 - score));
       }
       const shortPct = 100 - longPct;
@@ -1691,9 +1738,12 @@
       document.getElementById("convictionLabel").textContent = `Qualité contexte : ${score}/100 · RSI ${rsi}`;
 
       const verdictEl = document.getElementById("verdictBanner");
-      if (hardVetos.length || coherenceError) {
+      if ((hardVetos.length && !vetoOverrideActive) || coherenceError) {
         verdictEl.className = "vs-verdict is-veto";
         verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "NO-GO — BLOQUÉ PAR VETO";
+      } else if (vetoOverrideActive) {
+        verdictEl.className = "vs-verdict is-warn";
+        verdictEl.textContent = "⚠ DÉROGATION TEST ACTIVE";
       } else if (histUnfavorable) {
         verdictEl.className = "vs-verdict is-warn";
         verdictEl.textContent = "⚠ GO SÉLECTIF — HISTORIQUE FAIBLE";
@@ -2167,6 +2217,10 @@
       }
     });
 
+    loadStatsJson().then(() => {
+      renderStatsHint(state.selectedSymbol);
+      recompute(false);
+    });
     loadLocal();
     loadFieldsFromTicker(state.selectedSymbol);
     renderWatchlist();
