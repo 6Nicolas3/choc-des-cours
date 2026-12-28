@@ -468,6 +468,23 @@
       color: #bae6fd;
     }
 
+    /* ENCADRÉ DÉCISION CONSEILLÉE */
+    .decision-guide {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(17, 30, 51, 0.85);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .decision-guide.is-long { border-color: rgba(34, 197, 94, 0.55); background: rgba(22, 163, 74, 0.12); }
+    .decision-guide.is-short { border-color: rgba(239, 68, 68, 0.55); background: rgba(220, 38, 38, 0.12); }
+    .decision-guide.is-wait { border-color: rgba(245, 158, 11, 0.55); background: rgba(217, 119, 6, 0.12); }
+    .decision-guide-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .decision-guide-verdict { font-size: 15px; font-weight: 800; }
+    .decision-guide-why { font-size: 13px; color: var(--text); }
+    .decision-guide-action { font-size: 12.5px; color: var(--muted); }
+
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -814,6 +831,16 @@
               <button id="resetAssetBtn" class="btn btn-ghost btn-sm" type="button">Réinitialiser l'actif</button>
             </div>
           </div>
+
+          <div id="decisionGuide" class="decision-guide is-wait" role="region" aria-label="Décision conseillée">
+            <div class="decision-guide-top">
+              <span id="decisionGuideVerdict" class="decision-guide-verdict">Décision conseillée : attendre</span>
+              <span id="decisionGuideTag" class="info-pill is-amber">Aide simple</span>
+            </div>
+            <div id="decisionGuideWhy" class="decision-guide-why">En attente des statistiques de l'actif.</div>
+            <div id="decisionGuideAction" class="decision-guide-action">Action : vérifie ton graphique avant de valider.</div>
+          </div>
+
           <div class="form-grid">
             <label>
               <span class="label-row"><span>Sens envisagé</span><span id="srcDirection" class="src-tag">auto</span></span>
@@ -1202,6 +1229,75 @@
         el.classList.add("is-info");
         el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels}</span>`;
       }
+    }
+
+    function renderDecisionGuide({ symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos }) {
+      const box = document.getElementById("decisionGuide");
+      const verdictEl = document.getElementById("decisionGuideVerdict");
+      const tagEl = document.getElementById("decisionGuideTag");
+      const whyEl = document.getElementById("decisionGuideWhy");
+      const actionEl = document.getElementById("decisionGuideAction");
+      if (!box || !verdictEl || !tagEl || !whyEl || !actionEl) return;
+
+      const entry = statsCache?.tickers?.[symbol] || {};
+      const pLong = typeof entry.prob_tp1_long === "number" ? Math.round(entry.prob_tp1_long * 100) : null;
+      const pShort = typeof entry.prob_tp1_short === "number" ? Math.round(entry.prob_tp1_short * 100) : null;
+
+      box.classList.remove("is-long", "is-short", "is-wait");
+
+      if (hardVetos.length) {
+        box.classList.add("is-wait");
+        tagEl.className = "info-pill is-red";
+        tagEl.textContent = "Veto actif";
+        verdictEl.textContent = "Ne pas trader maintenant";
+        whyEl.textContent = `Blocage détecté : ${hardVetos.join(" · ")}.`;
+        actionEl.textContent = earningsDays < 7
+          ? "Action : attends la publication des résultats (> 7 jours)."
+          : hasStrictExt && emaExt > 6
+            ? "Action : attends un repli plus proche de l'EMA 20 (≤ 6 %)."
+            : "Action : reste en observation et ne force pas l'entrée.";
+        return;
+      }
+
+      if (pLong !== null && pShort !== null && trend === "range" && Math.abs(pShort - pLong) >= 8) {
+        const favored = pShort > pLong ? "SHORT" : "LONG";
+        box.classList.add("is-wait");
+        tagEl.className = "info-pill is-amber";
+        tagEl.textContent = `Range · ${favored} léger`;
+        verdictEl.textContent = `Prudence — avantage chiffres au ${favored}`;
+        whyEl.textContent = `Le graphique est en range, mais l'historique ${favored} est devant (${pShort} % SHORT vs ${pLong} % LONG).`;
+        actionEl.textContent = favored === "SHORT"
+          ? "Action : évite l'achat par défaut ; envisage un SHORT seulement sur rejet net en haut de range."
+          : "Action : évite la vente par défaut ; envisage un LONG seulement sur support clair en bas de range.";
+        return;
+      }
+
+      if (direction === "short" && trend === "bear") {
+        box.classList.add("is-short");
+        tagEl.className = "info-pill is-red";
+        tagEl.textContent = "SHORT aligné";
+        verdictEl.textContent = "Plutôt SHORT à surveiller";
+        whyEl.textContent = `La tendance 1D est baissière${pShort !== null ? ` et l'historique SHORT est à ${pShort} %` : ""}.`;
+        actionEl.textContent = "Action : confirme un rejet sous résistance ou une cassure franche avant d'entrer.";
+        return;
+      }
+
+      if (direction === "long" && trend === "bull" && rsi < 70) {
+        box.classList.add("is-long");
+        tagEl.className = "info-pill is-green";
+        tagEl.textContent = "LONG aligné";
+        verdictEl.textContent = "Plutôt LONG à surveiller";
+        whyEl.textContent = `La tendance 1D est haussière avec un RSI sain (${rsi})${pLong !== null ? ` et ${pLong} % LONG` : ""}.`;
+        actionEl.textContent = "Action : vérifie que le support tient et que ton stop est bien placé.";
+        return;
+      }
+
+      box.classList.add("is-wait");
+      tagEl.className = "info-pill is-amber";
+      tagEl.textContent = "À confirmer";
+      verdictEl.textContent = "Attendre / Ne pas forcer";
+      whyEl.textContent = `Les signaux ne sont pas tous alignés (${direction.toUpperCase()} / tendance ${trend} / RSI ${rsi}).`;
+      actionEl.textContent = "Action : attends une cassure ou un rejet clair sur ton graphique.";
     }
 
     async function loadStatsJson() {
@@ -1943,6 +2039,7 @@
       };
       renderPredictionBadge(asset.symbol, 1.5);
       renderThemeGuard(asset.symbol, direction);
+      renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos });
     }
 
     function renderWatchlist() {
