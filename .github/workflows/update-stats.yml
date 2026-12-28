@@ -1,4 +1,4 @@
-Name: Update Stats
+name: Update Stats
 
 on:
   schedule:
@@ -29,3 +29,4 @@ jobs:
             git commit -m "chore: update stats.json"
             git push
           fi
+
