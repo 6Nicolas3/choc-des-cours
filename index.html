@@ -484,7 +484,7 @@
     input, select, textarea {
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid #334a6e;
       border-radius: 8px;
       padding: 8px 10px;
       font-family: inherit;
@@ -682,13 +682,12 @@
   </style>
 </head>
 <body>
-  <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours">
+  <div id="splashScreen" aria-hidden="true">
     <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
       <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
       <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
         <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3000ms linear;"></div>
       </div>
-      <button id="enterAppBtn" type="button" class="btn btn-ghost btn-sm">Entrer</button>
     </div>
   </div>
 
@@ -961,9 +960,9 @@
           <input id="weeklyStopInput" type="number" step="5" max="0" value="-30" />
           <span class="field-help">Ex. <code>-30</code> bloque l'Étape 2 si la perte de la semaine atteint ce seuil.</span>
         </label>
-        <label>Solde de référence (€)
+        <label>Capital de référence (€)
           <input id="balanceInput" type="number" step="10" min="0" value="500" />
-          <span class="field-help">Synchronisé avec le journal et Firestore.</span>
+          <span class="field-help">Base avant P&amp;L du journal (le solde courant = base + P&amp;L net).</span>
         </label>
       </div>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
@@ -1028,7 +1027,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc
@@ -1043,10 +1042,20 @@
       appId: "1:241203952993:web:4fe010ae4a258f41b01920"
     };
 
-    const FIRESTORE_DOC_PATH = "apps_sync/choc_des_cours_v4_1";
+    const FIRESTORE_COLLECTION = "apps_sync";
+    const FIRESTORE_DOC = "choc_des_cours_v4_1";
     const LOCAL_KEY = "choc_des_cours_v44_state";
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
     const PFU_RATE = 0.314;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     const ASSET_THEMES = {
       MARA: "Crypto / Risque", HOOD: "Crypto / Risque", IONQ: "IA / Quantique",
@@ -1081,6 +1090,7 @@
     let statsFetchPromise = null;
     let lastCalc = {};
     let isRecomputing = false;
+    let tvInitializedSymbol = "";
 
     function syncOverrideNote() {
       const note = document.getElementById("step2OverrideNote");
@@ -1097,6 +1107,14 @@
       state.consecutiveLosses = streak;
     }
 
+    function getTotalJournalPnl(journal = state.journal) {
+      return journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
+    }
+
+    function getCurrentBalanceEur() {
+      return Math.max(0, (Number(state.baseBalanceEur) || 0) + getTotalJournalPnl(state.journal));
+    }
+
     function getWeeklyPnl(journal) {
       const now = new Date();
       const day = (now.getDay() + 6) % 7;
@@ -1111,7 +1129,7 @@
       const wInput = document.getElementById("weeklyStopInput");
       const bInput = document.getElementById("balanceInput");
       if (wInput) wInput.value = String(state.weeklyStopEur);
-      if (bInput) bInput.value = String(Number(state.balanceEur).toFixed(2));
+      if (bInput) bInput.value = String(Number(state.baseBalanceEur).toFixed(2));
     }
 
     function updateGlobalVerdict({ hardVetos = [], softVetos = [], rr1Net = 0, hasEntryStop = false, coherenceError = "", historicalVerdict = null }) {
@@ -1238,24 +1256,24 @@
       el.classList.remove("is-warn", "is-info");
       if (!peers.length) {
         el.classList.add("is-info");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>Aucun doublon ouvert</span>`;
+        el.innerHTML = `<span>Thème : <strong>${escapeHtml(theme)}</strong></span><span>Aucun doublon ouvert</span>`;
         return;
       }
 
       const peersRisk = peers.reduce((sum, p) => sum + (Number(p.riskEur) || 0), 0);
       const totalRisk = peersRisk + (Number(currentRiskEur) || 0);
       const sameDir = peers.filter((p) => p.direction === direction);
-      const labels = peers.map((p) => `${p.symbol} (${String(p.direction || "").toUpperCase()})`).join(", ");
+      const labels = peers.map((p) => `${escapeHtml(p.symbol)} (${escapeHtml(String(p.direction || "").toUpperCase())})`).join(", ");
       if (sameDir.length) {
         el.classList.add("is-warn");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>⚠ Risque cumulé : déjà ${direction.toUpperCase()} via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
+        el.innerHTML = `<span>Thème : <strong>${escapeHtml(theme)}</strong></span><span>⚠ Risque cumulé : déjà ${escapeHtml(direction.toUpperCase())} via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
       } else {
         el.classList.add("is-info");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
+        el.innerHTML = `<span>Thème : <strong>${escapeHtml(theme)}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
       }
     }
 
-    function renderDecisionGuide({ symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos }) {
+    function renderDecisionGuide({ symbol, direction, trend, rsi, emaExt, hasStrictExt, statsExt, earningsDays, hardVetos }) {
       const box = document.getElementById("decisionGuide");
       const verdictEl = document.getElementById("decisionGuideVerdict");
       const tagEl = document.getElementById("decisionGuideTag");
@@ -1280,6 +1298,16 @@
           : hasStrictExt && emaExt > 6
             ? "Action : attends un repli plus proche de l'EMA 20 (≤ 6 %)."
             : "Action : reste en observation et ne force pas l'entrée.";
+        return;
+      }
+
+      if (statsExt !== null && Math.abs(statsExt) > 6 && !hasStrictExt) {
+        box.classList.add("is-wait");
+        tagEl.className = "info-pill is-amber";
+        tagEl.textContent = "Extension 1D > 6 %";
+        verdictEl.textContent = "Prudence — extension élevée dans stats.json";
+        whyEl.textContent = `Repère stats.json : extension 1D à ${statsExt >= 0 ? "+" : ""}${statsExt.toFixed(2)} % (saisis un prix d'entrée pour activer le veto strict).`;
+        actionEl.textContent = "Action : vérifie la distance à l'EMA 20 sur le graphique avant de valider.";
         return;
       }
 
@@ -1455,7 +1483,7 @@
       chipsEl.innerHTML = [
         `<span class="info-pill ${direction === "long" ? pillClass : ""}">${stLong.available ? `LONG ${stLong.pct.toFixed(1)}% (n=${stLong.n})` : "LONG n/a"}</span>`,
         `<span class="info-pill ${direction === "short" ? pillClass : ""}">${stShort.available ? `SHORT ${stShort.pct.toFixed(1)}% (n=${stShort.n})` : "SHORT n/a"}</span>`,
-        `<span class="info-pill">Régime 1D : ${reg}</span>`,
+        `<span class="info-pill">Régime 1D : ${escapeHtml(reg)}</span>`,
         vol !== null ? `<span class="info-pill">Vol 1D : x${vol.toFixed(2)}</span>` : ""
       ].join("");
       subEl.textContent = notes.length
@@ -1561,11 +1589,11 @@
 
       container.innerHTML = `
         <div class="tp1-verdict-top">
-          <strong>Historique ${symbol} (${direction.toUpperCase()}) — ${hist.verdict}</strong>
+          <strong>Historique ${escapeHtml(symbol)} (${escapeHtml(direction.toUpperCase())}) — ${escapeHtml(hist.verdict)}</strong>
           <strong>${hist.pct.toFixed(1)} %</strong>
         </div>
         <div class="tp1-verdict-sub">
-          Taux historique observé (non garanti) · Espérance : ${Number(hist.expectancyR) >= 0 ? "+" : ""}${hist.expectancyR}R · ${sourceLabel}${ctoLabel} · Seuil 1,5R : 40,0 %
+          Taux historique observé (non garanti) · Espérance : ${Number(hist.expectancyR) >= 0 ? "+" : ""}${escapeHtml(hist.expectancyR)}R · ${escapeHtml(sourceLabel)}${escapeHtml(ctoLabel)} · Seuil 1,5R : 40,0 %
         </div>
       `;
       return hist;
@@ -1669,7 +1697,7 @@
     });
 
     const state = {
-      balanceEur: 500, weeklyPnlEur: 0, weeklyStopEur: -30, consecutiveLosses: 0,
+      baseBalanceEur: 500, balanceEur: 500, weeklyPnlEur: 0, weeklyStopEur: -30, consecutiveLosses: 0,
       fxRate: 0.93, selectedSymbol: "RIVN", assetData: {}, openPositions: [], journal: [],
       updatedAt: 0
     };
@@ -1686,7 +1714,13 @@
         const raw = localStorage.getItem(LOCAL_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (typeof parsed.balanceEur === "number") state.balanceEur = parsed.balanceEur;
+        if (Array.isArray(parsed.journal)) state.journal = parsed.journal;
+        if (typeof parsed.baseBalanceEur === "number") {
+          state.baseBalanceEur = parsed.baseBalanceEur;
+        } else if (typeof parsed.balanceEur === "number") {
+          state.baseBalanceEur = Math.max(0, parsed.balanceEur - getTotalJournalPnl(state.journal));
+        }
+        state.balanceEur = getCurrentBalanceEur();
         if (typeof parsed.weeklyStopEur === "number" && parsed.weeklyStopEur < 0) state.weeklyStopEur = parsed.weeklyStopEur;
         if (typeof parsed.weeklyPnlEur === "number") state.weeklyPnlEur = parsed.weeklyPnlEur;
         if (typeof parsed.consecutiveLosses === "number") state.consecutiveLosses = parsed.consecutiveLosses;
@@ -1695,7 +1729,6 @@
         if (parsed.selectedSymbol && TV_SYMBOLS[parsed.selectedSymbol]) state.selectedSymbol = parsed.selectedSymbol;
         if (parsed.assetData && typeof parsed.assetData === "object") state.assetData = parsed.assetData;
         if (Array.isArray(parsed.openPositions)) state.openPositions = parsed.openPositions;
-        if (Array.isArray(parsed.journal)) state.journal = parsed.journal;
         recomputeConsecutiveLosses();
         state.weeklyPnlEur = getWeeklyPnl(state.journal);
       } catch {}
@@ -1837,17 +1870,22 @@
         const tp2 = Number(document.getElementById("tp2Price").value || 0);
         const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
 
+        state.balanceEur = getCurrentBalanceEur();
         state.weeklyPnlEur = getWeeklyPnl(state.journal);
 
         renderPreDiagnosis(asset.symbol, direction);
         const hist = renderPredictionBadge(asset.symbol, direction, 1.5);
 
+        const statsEntry = statsCache?.tickers?.[asset.symbol] || null;
+        const statsExt = typeof statsEntry?.ema_ext_pct_1d === "number" ? statsEntry.ema_ext_pct_1d : null;
         const hasStrictExt = emaPrice > 0 && entry > 0;
         const emaExt = hasStrictExt ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
         document.getElementById("emaExt").value = hasStrictExt ? emaExt.toFixed(2) : "";
         document.getElementById("emaExtHelp").innerHTML = hasStrictExt
           ? "Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>."
-          : "Renseigne Prix d'entrée + EMA 20 pour le veto strict (&gt; 6 %).";
+          : statsExt !== null
+            ? `Repère stats.json : <strong>${statsExt >= 0 ? "+" : ""}${statsExt.toFixed(2)} %</strong> (saisis Prix d'entrée pour le veto strict).`
+            : "Renseigne Prix d'entrée + EMA 20 pour le veto strict (&gt; 6 %).";
 
         const score = computeScore({ direction, trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
         document.getElementById("signalScore").value = score;
@@ -1896,6 +1934,9 @@
         if (!chkStructure) softVetos.push("Structure 1D non validée");
         if (!chkVolume) softVetos.push("Volume ≤ moyenne");
         if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI extrême (${rsi})`);
+        if (!hasStrictExt && statsExt !== null && Math.abs(statsExt) > 6) {
+          softVetos.push(`Extension 1D stats.json ${statsExt >= 0 ? "+" : ""}${statsExt.toFixed(2)} %`);
+        }
 
         const vetoEl = document.getElementById("vetoStatus");
         const step2Warn = document.getElementById("step2VetoWarn");
@@ -2029,7 +2070,7 @@
         document.getElementById("statRisk").textContent = `${riskEur.toFixed(2)} €`;
         document.getElementById("statWeeklyStop").textContent = `${state.weeklyStopEur.toFixed(2)} € (reste ${weeklyRemaining.toFixed(2)} €)`;
         document.getElementById("statOpenCount").textContent = String(state.openPositions.length);
-        const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
+        const totalPnl = getTotalJournalPnl(state.journal);
         document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
 
         const summaryArgs = {
@@ -2046,7 +2087,7 @@
         const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
         const balanceExceeded = investedEur > state.balanceEur && shares > 0;
         const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
-        const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
+        const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2;
         const hasBlockingError = Boolean(zeroShares || coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked || feesExceedRisk);
 
         const guardEl = document.getElementById("openGuardAlert");
@@ -2083,7 +2124,7 @@
           rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, feesExceedRisk, summaryArgs
         };
         renderThemeGuard(asset.symbol, direction, riskEur);
-        renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos });
+        renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, statsExt, earningsDays, hardVetos });
       } finally {
         isRecomputing = false;
       }
@@ -2097,7 +2138,7 @@
         const theme = ASSET_THEMES[a.symbol] || "Autre";
         const row = document.createElement("div");
         row.className = `watchlist-item ${a.symbol === state.selectedSymbol ? "active" : ""}`;
-        row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${theme}</div></div>`;
+        row.innerHTML = `<div><strong>${escapeHtml(a.symbol)}</strong><div style="font-size:11px;color:var(--muted);">${escapeHtml(theme)}</div></div>`;
         row.addEventListener("click", async () => {
           captureFieldsToTicker();
           state.selectedSymbol = a.symbol;
@@ -2126,14 +2167,17 @@
       return tvScriptLoading;
     }
 
-    async function renderTradingView() {
+    async function renderTradingView(force = false) {
       await loadTradingViewScript();
       const el = document.getElementById("tvChart");
       if (!el || !window.TradingView) return;
+      const sym = TV_SYMBOLS[state.selectedSymbol] || `NASDAQ:${state.selectedSymbol}`;
+      if (!force && tvInitializedSymbol === sym && el.childElementCount > 0) return;
+      tvInitializedSymbol = sym;
       el.innerHTML = "";
       new window.TradingView.widget({
         autosize: true,
-        symbol: TV_SYMBOLS[state.selectedSymbol] || `NASDAQ:${state.selectedSymbol}`,
+        symbol: sym,
         interval: "60",
         timezone: "Europe/Paris",
         theme: "dark",
@@ -2154,24 +2198,24 @@
       state.openPositions.forEach((p, idx) => {
         const theme = ASSET_THEMES[p.symbol] || "Autre";
         const beHint = p.tp1Hit
-          ? `<span class="info-pill">TP1 atteint · Break-Even${p.beAt ? ` (${p.beAt})` : ""}</span>`
+          ? `<span class="info-pill">TP1 atteint · Break-Even${p.beAt ? ` (${escapeHtml(p.beAt)})` : ""}</span>`
           : `<span class="info-pill is-amber">En cours · Si TP1 atteint → déplacer SL sur courtier</span>`;
         const item = document.createElement("div");
         item.className = "pos-item";
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <strong>${p.symbol} · ${p.direction.toUpperCase()} (${p.shares} titres · ${p.currency})</strong>
+            <strong>${escapeHtml(p.symbol)} · ${escapeHtml(p.direction.toUpperCase())} (${Number(p.shares)} titres · ${escapeHtml(p.currency)})</strong>
             <span style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="info-pill">${theme}</span>
+              <span class="info-pill">${escapeHtml(theme)}</span>
               ${beHint}
             </span>
           </div>
           <div style="font-size:13px; color:var(--muted);">
-            Entrée : <strong>${p.entry}</strong> · Stop : <strong>${p.stop}</strong> · TP1 : <strong>${p.tp1 || "-"}</strong> · TP2 : <strong>${p.tp2 || "-"}</strong> · FX : ${p.fx.toFixed(3)} · Risque : ${p.riskEur.toFixed(2)} €
+            Entrée : <strong>${escapeHtml(p.entry)}</strong> · Stop : <strong>${escapeHtml(p.stop)}</strong> · TP1 : <strong>${escapeHtml(p.tp1 || "-")}</strong> · TP2 : <strong>${escapeHtml(p.tp2 || "-")}</strong> · FX : ${Number(p.fx).toFixed(3)} · Risque : ${Number(p.riskEur).toFixed(2)} €
           </div>
           <div class="pos-actions">
-            <input type="number" step="0.01" class="exit-price-input" value="${p.tp2 || p.entry}" placeholder="Prix de sortie" style="width:125px;" />
-            <input type="text" class="exit-note-input" placeholder="Note / raison" value="${p.beNote || ""}" style="flex:1; min-width:140px;" />
+            <input type="number" step="0.01" class="exit-price-input" value="${escapeHtml(p.tp2 || p.entry)}" placeholder="Prix de sortie" style="width:125px;" />
+            <input type="text" class="exit-note-input" placeholder="Note / raison" value="${escapeHtml(p.beNote || "")}" style="flex:1; min-width:140px;" />
             <button class="btn btn-amber btn-sm btn-be" type="button">TP1 → Break-Even</button>
             <button class="btn btn-green btn-sm btn-close" type="button">Clôturer</button>
             <button class="btn btn-red btn-sm btn-del-pos" type="button">Retirer</button>
@@ -2216,7 +2260,7 @@
             rMult,
             note
           });
-          state.balanceEur = Math.max(0, state.balanceEur + pnlEur);
+          state.balanceEur = getCurrentBalanceEur();
           state.weeklyPnlEur = getWeeklyPnl(state.journal);
           recomputeConsecutiveLosses();
           syncProfileInputs();
@@ -2247,16 +2291,16 @@
         item.className = "journal-item";
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
-            <strong>${t.symbol} · ${(t.direction || "long").toUpperCase()} — <span style="color:${pnl >= 0 ? "#4ade80" : "#f87171"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} € (${r})</span></strong>
+            <strong>${escapeHtml(t.symbol)} · ${escapeHtml((t.direction || "long").toUpperCase())} — <span style="color:${pnl >= 0 ? "#4ade80" : "#f87171"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} € (${escapeHtml(r)})</span></strong>
             <button class="btn btn-ghost btn-sm btn-del-j" type="button">Supprimer</button>
           </div>
           <div style="font-size:12px; color:var(--muted);">
-            ${dt} · ${t.shares ? `${t.shares} titres · ` : ""}${t.entry ? `Entrée ${t.entry} → Sortie ${t.exit}` : ""}${t.note ? ` · Note : ${t.note}` : ""}
+            ${escapeHtml(dt)} · ${t.shares ? `${Number(t.shares)} titres · ` : ""}${t.entry ? `Entrée ${escapeHtml(t.entry)} → Sortie ${escapeHtml(t.exit)}` : ""}${t.note ? ` · Note : ${escapeHtml(t.note)}` : ""}
           </div>
         `;
         item.querySelector(".btn-del-j").addEventListener("click", () => {
-          state.balanceEur = Math.max(0, state.balanceEur - pnl);
           state.journal.splice(idx, 1);
+          state.balanceEur = getCurrentBalanceEur();
           state.weeklyPnlEur = getWeeklyPnl(state.journal);
           recomputeConsecutiveLosses();
           syncProfileInputs();
@@ -2290,16 +2334,16 @@
         const checked = checks[card.id] ? "checked" : "";
         return `
           <article class="memo-card">
-            <div class="memo-img-wrap" data-src="${card.src}" data-title="${card.title} (${memoMode})">
-              <img src="${card.src}" alt="${card.title}" loading="lazy">
-              <div class="memo-fallback">Image manquante à la racine : ${card.src.replace("./", "")}</div>
+            <div class="memo-img-wrap" data-src="${escapeHtml(card.src)}" data-title="${escapeHtml(card.title)} (${escapeHtml(memoMode)})">
+              <img src="${escapeHtml(card.src)}" alt="${escapeHtml(card.title)}" loading="lazy">
+              <div class="memo-fallback">Image manquante à la racine : ${escapeHtml(card.src.replace("./", ""))}</div>
             </div>
-            <h3>${card.title}</h3>
-            <p><strong>Regarder :</strong> ${info.look}</p>
-            <p><strong>Intérêt :</strong> ${info.why}</p>
+            <h3>${escapeHtml(card.title)}</h3>
+            <p><strong>Regarder :</strong> ${escapeHtml(info.look)}</p>
+            <p><strong>Intérêt :</strong> ${escapeHtml(info.why)}</p>
             <label class="memo-check">
-              <input type="checkbox" data-memo-check="${card.id}" ${checked}>
-              <span>${card.checkLabel}</span>
+              <input type="checkbox" data-memo-check="${escapeHtml(card.id)}" ${checked}>
+              <span>${escapeHtml(card.checkLabel)}</span>
             </label>
           </article>
         `;
@@ -2393,7 +2437,8 @@
 
     const splash = document.getElementById("splashScreen");
     const hideSplash = () => {
-      if (!splash) return;
+      if (!splash || splash.dataset.dismissed) return;
+      splash.dataset.dismissed = "1";
       splash.classList.add("is-hidden");
       setTimeout(() => splash.remove(), 280);
     };
@@ -2401,10 +2446,9 @@
       const bar = document.getElementById("cdcSplashBar");
       if (bar) bar.style.width = "100%";
     }));
-    document.getElementById("enterAppBtn")?.addEventListener("click", hideSplash);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (document.getElementById("splashScreen")) hideSplash();
+        hideSplash();
         const lb = document.getElementById("memoLightbox");
         if (lb && !lb.hidden) lb.hidden = true;
       }
@@ -2416,7 +2460,7 @@
       ["calc", "positions", "profiles", "journal", "memo"].forEach((name) => {
         document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== target);
       });
-      if (target === "calc") renderTradingView();
+      if (target === "calc") renderTradingView(false);
     }
     document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.getElementById("goPositionsBtn").addEventListener("click", () => switchTab("positions"));
@@ -2445,8 +2489,9 @@
     });
     document.getElementById("balanceInput")?.addEventListener("change", (e) => {
       const val = Number(e.target.value);
-      state.balanceEur = Number.isFinite(val) && val >= 0 ? val : 500;
-      e.target.value = String(state.balanceEur);
+      state.baseBalanceEur = Number.isFinite(val) && val >= 0 ? val : 500;
+      state.balanceEur = getCurrentBalanceEur();
+      e.target.value = String(Number(state.baseBalanceEur).toFixed(2));
       recompute(false);
       syncAll();
     });
@@ -2512,14 +2557,15 @@
     let db = null;
     let currentUser = null;
     const statusEl = document.getElementById("syncStatus");
+    const authBtnEl = document.getElementById("authBtn");
 
     async function syncToFirestore() {
       if (!db || !currentUser || !cloudLoaded) return;
       try {
-        const [col, docId] = FIRESTORE_DOC_PATH.split("/");
         const nowTs = Date.now();
         state.updatedAt = nowTs;
-        await setDoc(doc(db, col, docId, "users", currentUser.uid), {
+        await setDoc(doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC, "users", currentUser.uid), {
+          baseBalanceEur: state.baseBalanceEur,
           balanceEur: state.balanceEur,
           weeklyStopEur: state.weeklyStopEur,
           weeklyPnlEur: state.weeklyPnlEur,
@@ -2546,7 +2592,11 @@
     db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    document.getElementById("authBtn").addEventListener("click", () => {
+    authBtnEl.addEventListener("click", () => {
+      if (currentUser) {
+        signOut(auth).catch((err) => alert("Erreur déconnexion : " + err.message));
+        return;
+      }
       signInWithPopup(auth, provider).catch((err) => alert("Erreur connexion : " + err.message));
     });
 
@@ -2554,25 +2604,31 @@
       currentUser = user;
       if (!user) {
         cloudLoaded = false;
+        authBtnEl.textContent = "Connexion Google";
         statusEl.textContent = "Firebase : mes-apps-sync (déconnecté)";
         return;
       }
+      authBtnEl.textContent = "Déconnexion";
       statusEl.textContent = `Firebase : chargement (${user.email || user.uid})...`;
       try {
-        const [col, docId] = FIRESTORE_DOC_PATH.split("/");
-        const snap = await getDoc(doc(db, col, docId, "users", user.uid));
+        const snap = await getDoc(doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC, "users", user.uid));
         const localUpdatedAt = Number(state.updatedAt) || 0;
         if (snap.exists()) {
           const data = snap.data();
           const remoteUpdatedAt = Number(data.updatedAt) || 0;
           if (remoteUpdatedAt >= localUpdatedAt) {
-            if (typeof data.balanceEur === "number") state.balanceEur = data.balanceEur;
+            if (Array.isArray(data.journal)) state.journal = data.journal;
+            if (typeof data.baseBalanceEur === "number") {
+              state.baseBalanceEur = data.baseBalanceEur;
+            } else if (typeof data.balanceEur === "number") {
+              state.baseBalanceEur = Math.max(0, data.balanceEur - getTotalJournalPnl(state.journal));
+            }
+            state.balanceEur = getCurrentBalanceEur();
             if (typeof data.weeklyStopEur === "number" && data.weeklyStopEur < 0) state.weeklyStopEur = data.weeklyStopEur;
             if (typeof data.consecutiveLosses === "number") state.consecutiveLosses = data.consecutiveLosses;
             if (typeof data.fxRate === "number") state.fxRate = data.fxRate;
             if (data.assetData && typeof data.assetData === "object") state.assetData = data.assetData;
             if (Array.isArray(data.openPositions)) state.openPositions = data.openPositions;
-            if (Array.isArray(data.journal)) state.journal = data.journal;
             state.updatedAt = remoteUpdatedAt;
             recomputeConsecutiveLosses();
             state.weeklyPnlEur = getWeeklyPnl(state.journal);
@@ -2603,7 +2659,7 @@
     renderJournal();
     initMemoTab();
     recompute(false);
-    renderTradingView();
+    renderTradingView(true);
     loadStatsJson().then(async () => {
       await applyStatsToStep1({ force: false });
       recompute(false);
