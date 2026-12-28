@@ -22,6 +22,7 @@ ATR_MULT_SL = 1.5
 RSI_PERIOD = 14
 EMA_PERIOD = 20
 LOOKAHEAD_BARS = 40
+STEP_BARS = 5
 SLEEP_SECONDS = 10
 
 
@@ -98,31 +99,50 @@ def compute_rsi(closes, period: int = RSI_PERIOD):
     return round(100.0 - (100.0 / (1.0 + rs)), 2)
 
 
-def estimate_tp1_prob(bars):
+def simulate_side(bars, side: str):
     wins = 0
     total = 0
     closes = [b["close"] for b in bars]
     start_idx = max(ATR_PERIOD, EMA_PERIOD)
 
-    for i in range(start_idx, len(bars) - LOOKAHEAD_BARS):
+    i = start_idx
+    while i < len(bars) - LOOKAHEAD_BARS:
         ema20 = compute_ema(closes[:i], EMA_PERIOD)
         entry = closes[i]
-        if ema20 is None or entry <= ema20:
+        if ema20 is None:
+            i += 1
+            continue
+
+        if side == "long" and entry <= ema20:
+            i += 1
+            continue
+        if side == "short" and entry >= ema20:
+            i += 1
             continue
 
         atr = compute_atr(bars, i, ATR_PERIOD)
         sl_dist = max(entry * 0.012, min(atr * ATR_MULT_SL, entry * 0.08))
         if sl_dist <= 0:
+            i += 1
             continue
 
-        sl = entry - sl_dist
-        tp1 = entry + sl_dist * R_TARGET
+        if side == "long":
+            sl = entry - sl_dist
+            tp1 = entry + sl_dist * R_TARGET
+        else:
+            sl = entry + sl_dist
+            tp1 = entry - sl_dist * R_TARGET
 
         outcome = None
         for b in bars[i + 1:i + 1 + LOOKAHEAD_BARS]:
-            hit_sl = b["low"] <= sl
-            hit_tp = b["high"] >= tp1
-            if hit_sl or (hit_sl and hit_tp):
+            if side == "long":
+                hit_sl = b["low"] <= sl
+                hit_tp = b["high"] >= tp1
+            else:
+                hit_sl = b["high"] >= sl
+                hit_tp = b["low"] <= tp1
+
+            if hit_sl:
                 outcome = "loss"
                 break
             if hit_tp:
@@ -133,16 +153,43 @@ def estimate_tp1_prob(bars):
             total += 1
             if outcome == "win":
                 wins += 1
+            i += STEP_BARS
+        else:
+            i += 1
 
     if total == 0:
         return None
-
-    prob = (4.0 + wins) / (10.0 + total)
     return {
         "n": total,
         "wins": wins,
-        "prob_tp1": round(prob, 4),
+        "prob_tp1": round(wins / total, 4),
     }
+
+
+def estimate_tp1_probs(bars):
+    long_res = simulate_side(bars, "long")
+    short_res = simulate_side(bars, "short")
+    if not long_res and not short_res:
+        return None
+
+    payload = {
+        "sample_mode": "long_short_step5",
+        "n_long": long_res["n"] if long_res else 0,
+        "wins_long": long_res["wins"] if long_res else 0,
+        "prob_tp1_long": long_res["prob_tp1"] if long_res else None,
+        "n_short": short_res["n"] if short_res else 0,
+        "wins_short": short_res["wins"] if short_res else 0,
+        "prob_tp1_short": short_res["prob_tp1"] if short_res else None,
+    }
+    if long_res:
+        payload["n"] = long_res["n"]
+        payload["wins"] = long_res["wins"]
+        payload["prob_tp1"] = long_res["prob_tp1"]
+    else:
+        payload["n"] = short_res["n"]
+        payload["wins"] = short_res["wins"]
+        payload["prob_tp1"] = short_res["prob_tp1"]
+    return payload
 
 
 def compute_1h_snapshot(bars):
@@ -174,8 +221,13 @@ def compute_1d_snapshot(bars_1d):
         elif last_close < ema20_1d and slope_down:
             regime_1d = "baisse"
 
-    avg_vol_20 = sum(vols[-21:-1]) / 20.0 if len(vols) >= 21 else 0.0
-    vol_ratio_1d = round(vols[-1] / avg_vol_20, 2) if avg_vol_20 > 0 else None
+    vol_ratio_1d = None
+    vol_is_closed_bar = False
+    if len(vols) >= 22:
+        avg_vol_20 = sum(vols[-22:-2]) / 20.0
+        if avg_vol_20 > 0:
+            vol_ratio_1d = round(vols[-2] / avg_vol_20, 2)
+            vol_is_closed_bar = True
 
     return {
         "last_close_1d": round(last_close, 4),
@@ -184,6 +236,7 @@ def compute_1d_snapshot(bars_1d):
         "rsi_14_1d": compute_rsi(closes, RSI_PERIOD),
         "regime_1d": regime_1d,
         "vol_ratio_1d": vol_ratio_1d,
+        "vol_is_closed_bar": vol_is_closed_bar,
     }
 
 
@@ -214,7 +267,7 @@ def main():
         try:
             min_1h = max(ATR_PERIOD, EMA_PERIOD, RSI_PERIOD + 1) + LOOKAHEAD_BARS + 5
             bars_1h = fetch_series(sym, "1h", 500, min_1h)
-            res = estimate_tp1_prob(bars_1h) if bars_1h else None
+            res = estimate_tp1_probs(bars_1h) if bars_1h else None
 
             if not res:
                 skip_count += 1
@@ -232,9 +285,9 @@ def main():
                 tickers_out[sym] = entry
                 ok_count += 1
                 print(
-                    f"[OK] {sym}: prob={entry['prob_tp1']} (n={entry['n']}) "
-                    f"1D_EMA20={entry.get('ema20_1d')} ext={entry.get('ema_ext_pct_1d')}% "
-                    f"RSI1D={entry.get('rsi_14_1d')} reg={entry.get('regime_1d')}"
+                    f"[OK] {sym}: L={entry.get('prob_tp1_long')}(n={entry.get('n_long')}) "
+                    f"S={entry.get('prob_tp1_short')}(n={entry.get('n_short')}) "
+                    f"reg={entry.get('regime_1d')}"
                 )
         except Exception as exc:
             err_count += 1
@@ -252,7 +305,7 @@ def main():
     payload = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "baseline_r": R_TARGET,
-        "model": "atr_1h_v1",
+        "model": "atr_1h_v2_raw_ls",
         "fx_usd_eur": fx_usd_eur if fx_usd_eur is not None else existing.get("fx_usd_eur"),
         "summary": {"ok": ok_count, "skip": skip_count, "err": err_count},
         "tickers": tickers_out,
