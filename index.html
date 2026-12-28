@@ -421,10 +421,6 @@
       gap: 8px;
       font-size: 13px;
     }
-    .tp1-verdict-top > strong:last-child {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     .tp1-verdict-sub { font-size: 12px; opacity: 0.9; }
 
     /* REPÈRE THÈME */
@@ -657,34 +653,14 @@
     .memo-lightbox-close { position: fixed; top: 14px; right: 14px; }
 
     @media (max-width: 960px) {
-      .topbar { padding: 12px; gap: 10px; }
-      .stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-      .stats-row .btn { grid-column: 1 / -1; }
-      .grid-main { grid-template-columns: 1fr; gap: 10px; }
-      .card { padding: 12px; gap: 10px; }
-      .watchlist-list {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(126px, 1fr);
-        grid-template-columns: none;
-        max-height: none;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding-bottom: 4px;
-      }
-      .tv-box { height: 290px; }
-      #vs-banner { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+      .topbar { padding: 14px; }
+      .grid-main { grid-template-columns: 1fr; }
+      .watchlist-list { max-height: 210px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+      .tv-box { height: 320px; }
+      #vs-banner { grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
       .vs-center { grid-column: 1 / -1; order: -1; }
-      .vs-animal { height: 84px; }
-      .vs-pct { font-size: 15px; white-space: nowrap; }
-      #tab-calc > div > .card:last-child {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      #tab-calc > div > .card:last-child > div:first-of-type { display: none; }
+      .vs-animal { height: 92px; }
+      .vs-pct { font-size: 16px; }
     }
   </style>
 </head>
