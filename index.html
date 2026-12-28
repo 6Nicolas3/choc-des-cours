@@ -1141,7 +1141,6 @@
         vetoOverrideKey = "";
         banner.hidden = true;
         step2El?.classList.remove("step2-locked");
-        if (confirmBtnEl) confirmBtnEl.disabled = false;
         syncOverrideNote();
         return;
       }
@@ -1183,7 +1182,7 @@
       };
     }
 
-    function renderThemeGuard(symbol, direction) {
+    function renderThemeGuard(symbol, direction, currentRiskEur = 0) {
       const el = document.getElementById("theme-guard");
       if (!el) return;
       const theme = ASSET_THEMES[symbol] || "Autre";
@@ -1198,14 +1197,16 @@
         return;
       }
 
+      const peersRisk = peers.reduce((sum, p) => sum + (Number(p.riskEur) || 0), 0);
+      const totalRisk = peersRisk + (Number(currentRiskEur) || 0);
       const sameDir = peers.filter((p) => p.direction === direction);
       const labels = peers.map((p) => `${p.symbol} (${String(p.direction || "").toUpperCase()})`).join(", ");
       if (sameDir.length) {
         el.classList.add("is-warn");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>⚠ Risque cumulé : déjà ${direction.toUpperCase()} via ${labels}</span>`;
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>⚠ Risque cumulé : déjà ${direction.toUpperCase()} via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
       } else {
         el.classList.add("is-info");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels}</span>`;
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels} · Cumul ~${totalRisk.toFixed(2)} €</span>`;
       }
     }
 
@@ -1966,9 +1967,11 @@
           verdictEl.textContent = "SETUP ÉLIGIBLE — À VALIDER";
         }
 
+        const weeklyLossUsed = Math.min(0, Number(state.weeklyPnlEur) || 0);
+        const weeklyRemaining = Math.max(0, Math.abs(state.weeklyStopEur) + weeklyLossUsed);
         document.getElementById("statBalance").textContent = `${state.balanceEur.toFixed(2)} €`;
         document.getElementById("statRisk").textContent = `${riskEur.toFixed(2)} €`;
-        document.getElementById("statWeeklyStop").textContent = `${state.weeklyStopEur.toFixed(2)} €`;
+        document.getElementById("statWeeklyStop").textContent = `${state.weeklyStopEur.toFixed(2)} € (reste ${weeklyRemaining.toFixed(2)} €)`;
         document.getElementById("statOpenCount").textContent = String(state.openPositions.length);
         const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
         document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
@@ -1982,11 +1985,12 @@
         };
         updateGlobalVerdict(summaryArgs);
 
+        const zeroShares = !(shares > 0 && entry > 0 && stop > 0);
         const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
         const balanceExceeded = investedEur > state.balanceEur && shares > 0;
         const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
         const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
-        const hasBlockingError = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
+        const hasBlockingError = Boolean(zeroShares || coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
 
         const guardEl = document.getElementById("openGuardAlert");
         const guardMessages = [];
@@ -2005,7 +2009,8 @@
 
         if (confirmBtnEl) confirmBtnEl.disabled = hasBlockingError;
         if (openHintEl) {
-          if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
+          if (zeroShares) openHintEl.textContent = "Bouton bloqué : Titres = 0 (renseigne entrée et SL/TP valides).";
+          else if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
           else if (targetError) openHintEl.textContent = "Bouton bloqué : vérifie TP1 / TP2.";
           else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
           else if (hardLocked) openHintEl.textContent = "Bouton bloqué : veto actif (ou dérogation test).";
@@ -2019,7 +2024,7 @@
           rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs
         };
         renderPredictionBadge(asset.symbol, 1.5);
-        renderThemeGuard(asset.symbol, direction);
+        renderThemeGuard(asset.symbol, direction, riskEur);
         renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos });
       } finally {
         isRecomputing = false;
