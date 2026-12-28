@@ -421,6 +421,10 @@
       gap: 8px;
       font-size: 13px;
     }
+    .tp1-verdict-top > strong:last-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .tp1-verdict-sub { font-size: 12px; opacity: 0.9; }
 
     /* REPÈRE THÈME */
@@ -653,14 +657,27 @@
     .memo-lightbox-close { position: fixed; top: 14px; right: 14px; }
 
     @media (max-width: 960px) {
-      .topbar { padding: 14px; }
-      .grid-main { grid-template-columns: 1fr; }
-      .watchlist-list { max-height: 210px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
-      .tv-box { height: 320px; }
-      #vs-banner { grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
+      .topbar { padding: 12px; gap: 10px; }
+      .stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .stats-row .btn { grid-column: 1 / -1; }
+      .grid-main { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 12px; gap: 10px; }
+      .watchlist-list {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(126px, 1fr);
+        grid-template-columns: none;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+      }
+      .tv-box { height: 290px; }
+      #vs-banner { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
       .vs-center { grid-column: 1 / -1; order: -1; }
-      .vs-animal { height: 92px; }
-      .vs-pct { font-size: 16px; }
+      .vs-animal { height: 84px; }
+      .vs-pct { font-size: 15px; white-space: nowrap; }
+      .step3-summary { display: none; }
     }
   </style>
 </head>
@@ -917,9 +934,9 @@
           </div>
         </div>
 
-        <div class="card">
+        <div id="step-3" class="card">
           <strong>Étape 3 — Suivi rapide</strong>
-          <div style="font-size:13px; color:var(--muted);">
+          <div class="step3-summary" style="font-size:13px; color:var(--muted);">
             Les clôtures et le Break-Even se gèrent position par position dans l'onglet <strong>Positions ouvertes</strong> (avec calcul réel sur le nombre de titres, la devise, le FX et les frais). En cas de TP1 atteint, remonte d'abord ton stop sur le courtier puis clique sur <strong>TP1 → Break-Even</strong>.
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -1082,7 +1099,7 @@
 
     function getWeeklyPnl(journal) {
       const now = new Date();
-      const day = (now.getDay() + 6) % 7; // 0 = lundi
+      const day = (now.getDay() + 6) % 7;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
       return journal.reduce((sum, t) => {
         const ts = t.date ? new Date(t.date).getTime() : 0;
@@ -1930,8 +1947,9 @@
         const stopDistCurrency = Math.abs(entry - stop);
         const stopDistEur = stopDistCurrency * fx;
         const feesExceedRisk = feesEur >= riskEur && riskEur > 0;
+        const netRiskBudgetEur = Math.max(0, riskEur - feesEur);
         const shares = (entry > 0 && stopDistEur > 0 && !coherenceError && !feesExceedRisk)
-          ? Math.floor(Math.max(0, riskEur - feesEur) / stopDistEur)
+          ? Math.floor(netRiskBudgetEur / stopDistEur)
           : 0;
 
         const investedEur = shares * entry * fx;
@@ -2029,7 +2047,7 @@
         const balanceExceeded = investedEur > state.balanceEur && shares > 0;
         const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
         const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
-        const hasBlockingError = Boolean(zeroShares || coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
+        const hasBlockingError = Boolean(zeroShares || coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked || feesExceedRisk);
 
         const guardEl = document.getElementById("openGuardAlert");
         const guardMessages = [];
