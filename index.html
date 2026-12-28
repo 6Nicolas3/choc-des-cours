@@ -32,33 +32,15 @@
     #splashScreen {
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at top, #12233d, #050911 70%);
-      padding: 20px;
-      transition: opacity 0.25s ease;
+      z-index: 99999;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 24px 56px;
+      background: #07101c url('./splash-vs.jpg') center/cover no-repeat;
+      transition: opacity 0.28s ease;
     }
     #splashScreen.is-hidden { opacity: 0; pointer-events: none; }
-    .splash-card {
-      width: 100%;
-      max-width: 520px;
-      background: rgba(13, 22, 38, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: grid;
-      gap: 14px;
-      text-align: center;
-    }
-    .splash-card img {
-      width: 100%;
-      max-height: 62vh;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #070d17;
-    }
     .btn {
       border: 0;
       border-radius: 10px;
@@ -187,7 +169,6 @@
     .gv-reason { font-size: 12.5px; font-weight: 600; color: #f8fafc; opacity: 0.92; }
 
     /* BANDEAU VS STYLE HUD / NÉON */
-    .banner-shell { display: grid; gap: 10px; }
     #vs-banner {
       display: grid;
       grid-template-columns: 220px 1fr 220px;
@@ -684,28 +665,15 @@
   </style>
 </head>
 <body>
-  <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 56px;background:#07101c url('./splash-vs.jpg') center/cover no-repeat;transition:opacity 0.28s ease;">
+  <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours">
     <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
       <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
       <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
-        <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3200ms linear;"></div>
+        <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 3000ms linear;"></div>
       </div>
       <button id="enterAppBtn" type="button" style="display:none;">Entrer</button>
     </div>
   </div>
-
-  <script>
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const bar = document.getElementById("cdcSplashBar");
-      if (bar) bar.style.width = "100%";
-    }));
-    setTimeout(() => {
-      const splash = document.getElementById("splashScreen");
-      if (!splash) return;
-      splash.style.opacity = "0";
-      setTimeout(() => splash.remove(), 280);
-    }, 3200);
-  </script>
 
   <header class="topbar">
     <div class="brand-hero">
@@ -1085,11 +1053,21 @@
     let statsCache = null;
     let statsFetchPromise = null;
     let lastCalc = {};
+    let isRecomputing = false;
 
     function syncOverrideNote() {
       const note = document.getElementById("step2OverrideNote");
       if (!note) return;
       note.classList.toggle("hidden", !vetoOverrideActive);
+    }
+
+    function recomputeConsecutiveLosses() {
+      let streak = 0;
+      for (const t of state.journal) {
+        if ((Number(t.pnlEur) || 0) < 0) streak += 1;
+        else break;
+      }
+      state.consecutiveLosses = streak;
     }
 
     function updateGlobalVerdict({ hardVetos = [], softVetos = [], rr1Net = 0, hasEntryStop = false, coherenceError = "" }) {
@@ -1543,7 +1521,7 @@
       const prevPct = lastHistoricalVerdict ? lastHistoricalVerdict.pct : null;
       lastHistoricalVerdict = res;
       if (lastCalc && lastCalc.summaryArgs) updateGlobalVerdict(lastCalc.summaryArgs);
-      if (prevPct !== pct && lastCalc && lastCalc.asset) recompute(false);
+      if (prevPct !== pct && !isRecomputing && lastCalc && lastCalc.asset) recompute(false);
       return res;
     }
 
@@ -1787,259 +1765,265 @@
     }
 
     function recompute(persist = true, editedFieldId = "") {
-      if (persist) captureFieldsToTicker(editedFieldId);
-      const asset = currentAsset();
-      const direction = document.getElementById("direction").value;
-      const trend = document.getElementById("trend").value;
-      const rsi = Number(document.getElementById("rsi").value || 50);
-      const emaPrice = Number(document.getElementById("emaPrice").value || 0);
-      const earningsDays = Number(document.getElementById("earningsDays").value || 30);
-      const chkStructure = document.getElementById("chkStructure").checked;
-      const chkVolume = document.getElementById("chkVolume").checked;
-      const fx = asset.currency === "EUR" ? 1 : Math.max(0.5, state.fxRate);
+      if (isRecomputing) return;
+      isRecomputing = true;
+      try {
+        if (persist) captureFieldsToTicker(editedFieldId);
+        const asset = currentAsset();
+        const direction = document.getElementById("direction").value;
+        const trend = document.getElementById("trend").value;
+        const rsi = Number(document.getElementById("rsi").value || 50);
+        const emaPrice = Number(document.getElementById("emaPrice").value || 0);
+        const earningsDays = Number(document.getElementById("earningsDays").value || 30);
+        const chkStructure = document.getElementById("chkStructure").checked;
+        const chkVolume = document.getElementById("chkVolume").checked;
+        const fx = asset.currency === "EUR" ? 1 : Math.max(0.5, state.fxRate);
 
-      const entry = Number(document.getElementById("entryPrice").value || 0);
-      const stop = Number(document.getElementById("stopPrice").value || 0);
-      const tp1 = Number(document.getElementById("tp1Price").value || 0);
-      const tp2 = Number(document.getElementById("tp2Price").value || 0);
-      const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
+        const entry = Number(document.getElementById("entryPrice").value || 0);
+        const stop = Number(document.getElementById("stopPrice").value || 0);
+        const tp1 = Number(document.getElementById("tp1Price").value || 0);
+        const tp2 = Number(document.getElementById("tp2Price").value || 0);
+        const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
 
-      renderPreDiagnosis(asset.symbol, direction);
+        renderPreDiagnosis(asset.symbol, direction);
 
-      const hasStrictExt = emaPrice > 0 && entry > 0;
-      const emaExt = hasStrictExt ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
-      document.getElementById("emaExt").value = hasStrictExt ? emaExt.toFixed(2) : "";
-      document.getElementById("emaExtHelp").innerHTML = hasStrictExt
-        ? "Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>."
-        : "Renseigne Prix d'entrée + EMA 20 pour le veto strict (&gt; 6 %).";
+        const hasStrictExt = emaPrice > 0 && entry > 0;
+        const emaExt = hasStrictExt ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
+        document.getElementById("emaExt").value = hasStrictExt ? emaExt.toFixed(2) : "";
+        document.getElementById("emaExtHelp").innerHTML = hasStrictExt
+          ? "Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>."
+          : "Renseigne Prix d'entrée + EMA 20 pour le veto strict (&gt; 6 %).";
 
-      const score = computeScore({ direction, trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
-      document.getElementById("signalScore").value = score;
+        const score = computeScore({ direction, trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
+        document.getElementById("signalScore").value = score;
 
-      const rsiAlert = document.getElementById("rsiAlert");
-      if (rsi >= 70) {
-        rsiAlert.classList.remove("hidden");
-        rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de surachat (> 70). Informatif — vérifie l'extension EMA avant d'entrer.`;
-      } else if (rsi <= 30) {
-        rsiAlert.classList.remove("hidden");
-        rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de survente (< 30). Informatif — surveille un signal de retournement.`;
-      } else {
-        rsiAlert.classList.add("hidden");
-      }
-
-      let coherenceError = "";
-      if (entry > 0 && stop > 0) {
-        if (direction === "long" && stop >= entry) coherenceError = "Incohérence LONG : le Stop Loss doit être inférieur au Prix d'entrée.";
-        if (direction === "short" && stop <= entry) coherenceError = "Incohérence SHORT : le Stop Loss doit être supérieur au Prix d'entrée.";
-      }
-      const coherenceEl = document.getElementById("coherenceAlert");
-      if (coherenceError) {
-        coherenceEl.textContent = coherenceError;
-        coherenceEl.classList.remove("hidden");
-      } else {
-        coherenceEl.classList.add("hidden");
-      }
-
-      let targetError = "";
-      if (entry > 0 && tp1 > 0) {
-        if (direction === "long" && tp1 <= entry) targetError = "TP1 doit être supérieur au prix d'entrée en LONG.";
-        if (direction === "short" && tp1 >= entry) targetError = "TP1 doit être inférieur au prix d'entrée en SHORT.";
-      }
-      if (!targetError && tp1 > 0 && tp2 > 0) {
-        if (direction === "long" && tp2 < tp1) targetError = "TP2 doit être ≥ TP1 en LONG.";
-        if (direction === "short" && tp2 > tp1) targetError = "TP2 doit être ≤ TP1 en SHORT.";
-      }
-
-      const hardVetos = [];
-      if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
-      if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
-      if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
-      if (hasStrictExt && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
-
-      const softVetos = [];
-      if (!chkStructure) softVetos.push("Structure 1D non validée");
-      if (!chkVolume) softVetos.push("Volume ≤ moyenne");
-      if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI extrême (${rsi})`);
-
-      const vetoEl = document.getElementById("vetoStatus");
-      const step2Warn = document.getElementById("step2VetoWarn");
-      const streakFactor = state.consecutiveLosses >= 2 ? 0.5 : 1;
-      const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * streakFactor);
-
-      if (hardVetos.length) {
-        vetoEl.className = "veto-box";
-        vetoEl.textContent = `VETO V4.7.2 actif : ${hardVetos.join(" · ")}`;
-        step2Warn.classList.remove("hidden");
-
-        let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
-        if (hasStrictExt && emaExt > 6) {
-          actionOverride = "Ne pas entrer en Étape 2 — attendre un repli vers l'EMA 20 (extension ≤ 6 %) ou une consolidation.";
-        } else if (earningsDays < 7) {
-          actionOverride = "Ne pas entrer en Étape 2 — attendre la publication des résultats (> 7 jours).";
-        } else if (state.weeklyPnlEur <= state.weeklyStopEur) {
-          actionOverride = "Stop hebdomadaire atteint — suspendre l'Étape 2 jusqu'à la prochaine semaine.";
-        } else if (score < 65) {
-          actionOverride = "Score insuffisant — attendre un alignement tendance/structure/volume ≥ 65/100.";
+        const rsiAlert = document.getElementById("rsiAlert");
+        if (rsi >= 70) {
+          rsiAlert.classList.remove("hidden");
+          rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de surachat (> 70). Informatif — vérifie l'extension EMA avant d'entrer.`;
+        } else if (rsi <= 30) {
+          rsiAlert.classList.remove("hidden");
+          rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de survente (< 30). Informatif — surveille un signal de retournement.`;
+        } else {
+          rsiAlert.classList.add("hidden");
         }
 
-        renderVetoBanner({
-          level: "hard",
-          reason: hardVetos.join(" · "),
-          actionOverride,
-          key: `${asset.symbol}|hard|${hardVetos.join(",")}`,
-          maxRiskEur: riskEur
-        });
-      } else if (softVetos.length) {
-        vetoEl.className = "ok-box";
-        vetoEl.textContent = `Aucun veto bloquant — Vigilance : ${softVetos.join(" · ")}.`;
-        step2Warn.classList.add("hidden");
+        let coherenceError = "";
+        if (entry > 0 && stop > 0) {
+          if (direction === "long" && stop >= entry) coherenceError = "Incohérence LONG : le Stop Loss doit être inférieur au Prix d'entrée.";
+          if (direction === "short" && stop <= entry) coherenceError = "Incohérence SHORT : le Stop Loss doit être supérieur au Prix d'entrée.";
+        }
+        const coherenceEl = document.getElementById("coherenceAlert");
+        if (coherenceError) {
+          coherenceEl.textContent = coherenceError;
+          coherenceEl.classList.remove("hidden");
+        } else {
+          coherenceEl.classList.add("hidden");
+        }
 
-        renderVetoBanner({
-          level: "soft",
-          reason: softVetos.join(" · "),
-          actionOverride: "Vérifier la bougie 1D/1H et le volume avant validation — garder le risque ≤ " + riskEur.toFixed(2).replace(".", ",") + " €.",
-          key: `${asset.symbol}|soft|${softVetos.join(",")}`,
-          maxRiskEur: riskEur
-        });
-      } else {
-        vetoEl.className = "ok-box";
-        vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.2.";
-        step2Warn.classList.add("hidden");
-        renderVetoBanner({ level: "none", maxRiskEur: riskEur });
+        let targetError = "";
+        if (entry > 0 && tp1 > 0) {
+          if (direction === "long" && tp1 <= entry) targetError = "TP1 doit être supérieur au prix d'entrée en LONG.";
+          if (direction === "short" && tp1 >= entry) targetError = "TP1 doit être inférieur au prix d'entrée en SHORT.";
+        }
+        if (!targetError && tp1 > 0 && tp2 > 0) {
+          if (direction === "long" && tp2 < tp1) targetError = "TP2 doit être ≥ TP1 en LONG.";
+          if (direction === "short" && tp2 > tp1) targetError = "TP2 doit être ≤ TP1 en SHORT.";
+        }
+
+        const hardVetos = [];
+        if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
+        if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
+        if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
+        if (hasStrictExt && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+
+        const softVetos = [];
+        if (!chkStructure) softVetos.push("Structure 1D non validée");
+        if (!chkVolume) softVetos.push("Volume ≤ moyenne");
+        if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI extrême (${rsi})`);
+
+        const vetoEl = document.getElementById("vetoStatus");
+        const step2Warn = document.getElementById("step2VetoWarn");
+        const streakFactor = state.consecutiveLosses >= 2 ? 0.5 : 1;
+        const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * streakFactor);
+
+        if (hardVetos.length) {
+          vetoEl.className = "veto-box";
+          vetoEl.textContent = `VETO V4.7.2 actif : ${hardVetos.join(" · ")}`;
+          step2Warn.classList.remove("hidden");
+
+          let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
+          if (hasStrictExt && emaExt > 6) {
+            actionOverride = "Ne pas entrer en Étape 2 — attendre un repli vers l'EMA 20 (extension ≤ 6 %) ou une consolidation.";
+          } else if (earningsDays < 7) {
+            actionOverride = "Ne pas entrer en Étape 2 — attendre la publication des résultats (> 7 jours).";
+          } else if (state.weeklyPnlEur <= state.weeklyStopEur) {
+            actionOverride = "Stop hebdomadaire atteint — suspendre l'Étape 2 jusqu'à la prochaine semaine.";
+          } else if (score < 65) {
+            actionOverride = "Score insuffisant — attendre un alignement tendance/structure/volume ≥ 65/100.";
+          }
+
+          renderVetoBanner({
+            level: "hard",
+            reason: hardVetos.join(" · "),
+            actionOverride,
+            key: `${asset.symbol}|hard|${hardVetos.join(",")}`,
+            maxRiskEur: riskEur
+          });
+        } else if (softVetos.length) {
+          vetoEl.className = "ok-box";
+          vetoEl.textContent = `Aucun veto bloquant — Vigilance : ${softVetos.join(" · ")}.`;
+          step2Warn.classList.add("hidden");
+
+          renderVetoBanner({
+            level: "soft",
+            reason: softVetos.join(" · "),
+            actionOverride: "Vérifier la bougie 1D/1H et le volume avant validation — garder le risque ≤ " + riskEur.toFixed(2).replace(".", ",") + " €.",
+            key: `${asset.symbol}|soft|${softVetos.join(",")}`,
+            maxRiskEur: riskEur
+          });
+        } else {
+          vetoEl.className = "ok-box";
+          vetoEl.textContent = "Aucun veto actif — Setup éligible V4.7.2.";
+          step2Warn.classList.add("hidden");
+          renderVetoBanner({ level: "none", maxRiskEur: riskEur });
+        }
+
+        const stopDistCurrency = Math.abs(entry - stop);
+        const stopDistEur = stopDistCurrency * fx;
+        const shares = (entry > 0 && stopDistEur > 0 && !coherenceError)
+          ? Math.floor(Math.max(0, riskEur - feesEur) / stopDistEur)
+          : 0;
+
+        const investedEur = shares * entry * fx;
+        const investedPct = state.balanceEur > 0 ? (investedEur / state.balanceEur) * 100 : 0;
+
+        const dirSign = direction === "short" ? -1 : 1;
+        const reward1PerShare = tp1 > 0 && entry > 0 ? Math.max(0, (tp1 - entry) * dirSign) : 0;
+        const reward2PerShare = tp2 > 0 && entry > 0 ? Math.max(0, (tp2 - entry) * dirSign) : 0;
+        const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
+        const rr2 = stopDistCurrency > 0 ? reward2PerShare / stopDistCurrency : 0;
+
+        const riskWithFeesEur = shares > 0 ? (stopDistEur * shares + feesEur) : 0;
+        const gain1AfterFeesEur = shares > 0 ? (reward1PerShare * shares * fx) - feesEur : 0;
+        const gain2AfterFeesEur = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
+        const rr1Net = riskWithFeesEur > 0 ? gain1AfterFeesEur / riskWithFeesEur : rr1;
+        const rr2Net = riskWithFeesEur > 0 ? gain2AfterFeesEur / riskWithFeesEur : rr2;
+
+        const netGainTp2 = gain2AfterFeesEur > 0 ? gain2AfterFeesEur * (1 - PFU_RATE) : gain2AfterFeesEur;
+
+        document.getElementById("fxBadge").textContent = asset.currency === "EUR"
+          ? "Devise : EUR (FX = 1)"
+          : `FX USD/EUR : ${fx.toFixed(3)}`;
+
+        const rrStatusTag = (shares > 0 && tp1 > 0)
+          ? (rr1Net < 1.2 ? `<span style="color:#f87171;">(bloqué &lt; 1,2R)</span>` : rr1Net < 1.5 ? `<span style="color:#fcd34d;">(vigilance &lt; 1,5R)</span>` : `<span style="color:#4ade80;">(validé ≥ 1,5R)</span>`)
+          : "";
+
+        document.getElementById("orderPlan").innerHTML =
+          `Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde) · ` +
+          `Risque max : <strong>${riskEur.toFixed(2)} €</strong> (série pertes : ${state.consecutiveLosses})<br>` +
+          `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
+          `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
+
+        const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
+        const hasCaution = Boolean(softVetos.length || histUnfavorable || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
+
+        const stL = computeDirectionalStats(asset.symbol, "long", statsCache?.baseline_r || 1.5);
+        const stS = computeDirectionalStats(asset.symbol, "short", statsCache?.baseline_r || 1.5);
+        let longPct = 50;
+        if (stL.available && stS.available && (stL.pct + stS.pct) > 0) {
+          longPct = Math.round((stL.pct / (stL.pct + stS.pct)) * 100);
+        } else if (direction === "long") {
+          longPct = hardVetos.length || coherenceError ? 48 : Math.min(92, Math.max(55, score));
+        } else {
+          longPct = hardVetos.length || coherenceError ? 52 : Math.max(8, Math.min(45, 100 - score));
+        }
+        const shortPct = 100 - longPct;
+
+        document.getElementById("barLong").style.width = `${longPct}%`;
+        document.getElementById("barShort").style.width = `${shortPct}%`;
+        document.getElementById("vsCursor").style.left = `${longPct}%`;
+        document.getElementById("longPctLabel").textContent = `LONG ${longPct} %`;
+        document.getElementById("shortPctLabel").textContent = `SHORT ${shortPct} %`;
+        document.getElementById("convictionLabel").textContent = `Qualité du relevé (confluence) : ${score}/100 · RSI ${rsi}`;
+
+        const verdictEl = document.getElementById("verdictBanner");
+        if (hardVetos.length || coherenceError) {
+          verdictEl.className = "vs-verdict is-veto";
+          verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7.2";
+        } else if (histUnfavorable) {
+          verdictEl.className = "vs-verdict is-warn";
+          verdictEl.textContent = "⚠ VIGILANCE — HISTORIQUE DÉFAVORABLE";
+        } else if (hasCaution) {
+          verdictEl.className = "vs-verdict is-warn";
+          verdictEl.textContent = softVetos.length ? `⚠ VIGILANCE — ${softVetos[0].toUpperCase()}` : "⚠ VIGILANCE — R:R NET < 1,5R";
+        } else if (score >= 80) {
+          verdictEl.className = "vs-verdict";
+          verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
+        } else {
+          verdictEl.className = "vs-verdict is-warn";
+          verdictEl.textContent = "SETUP ÉLIGIBLE — À VALIDER";
+        }
+
+        document.getElementById("statBalance").textContent = `${state.balanceEur.toFixed(2)} €`;
+        document.getElementById("statRisk").textContent = `${riskEur.toFixed(2)} €`;
+        document.getElementById("statWeeklyStop").textContent = `${state.weeklyStopEur.toFixed(2)} €`;
+        document.getElementById("statOpenCount").textContent = String(state.openPositions.length);
+        const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
+        document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
+
+        const summaryArgs = {
+          hardVetos,
+          softVetos,
+          rr1Net,
+          hasEntryStop: shares > 0 && tp1 > 0,
+          coherenceError
+        };
+        updateGlobalVerdict(summaryArgs);
+
+        const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
+        const balanceExceeded = investedEur > state.balanceEur && shares > 0;
+        const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
+        const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
+        const hasBlockingError = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
+
+        const guardEl = document.getElementById("openGuardAlert");
+        const guardMessages = [];
+        if (targetError) guardMessages.push(targetError);
+        if (duplicateSymbol) guardMessages.push(`Position déjà ouverte sur ${asset.symbol}.`);
+        if (balanceExceeded) {
+          guardMessages.push(`Montant engagé (${investedEur.toFixed(2)} €) supérieur au solde (${state.balanceEur.toFixed(2)} €).`);
+        }
+        if (guardEl) {
+          guardEl.textContent = guardMessages.join(" · ");
+          guardEl.classList.toggle("hidden", guardMessages.length === 0);
+        }
+
+        const confirmBtnEl = document.getElementById("openTradeBtn");
+        const openHintEl = document.getElementById("openTradeHint");
+
+        if (confirmBtnEl) confirmBtnEl.disabled = hasBlockingError;
+        if (openHintEl) {
+          if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
+          else if (targetError) openHintEl.textContent = "Bouton bloqué : vérifie TP1 / TP2.";
+          else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
+          else if (hardLocked) openHintEl.textContent = "Bouton bloqué : veto actif (ou dérogation test).";
+          else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
+          else openHintEl.textContent = "";
+        }
+        syncOverrideNote();
+
+        lastCalc = {
+          asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur,
+          rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs
+        };
+        renderPredictionBadge(asset.symbol, 1.5);
+        renderThemeGuard(asset.symbol, direction);
+        renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos });
+      } finally {
+        isRecomputing = false;
       }
-
-      const stopDistCurrency = Math.abs(entry - stop);
-      const stopDistEur = stopDistCurrency * fx;
-      const shares = (entry > 0 && stopDistEur > 0 && !coherenceError)
-        ? Math.floor(Math.max(0, riskEur - feesEur) / stopDistEur)
-        : 0;
-
-      const investedEur = shares * entry * fx;
-      const investedPct = state.balanceEur > 0 ? (investedEur / state.balanceEur) * 100 : 0;
-
-      const dirSign = direction === "short" ? -1 : 1;
-      const reward1PerShare = tp1 > 0 && entry > 0 ? Math.max(0, (tp1 - entry) * dirSign) : 0;
-      const reward2PerShare = tp2 > 0 && entry > 0 ? Math.max(0, (tp2 - entry) * dirSign) : 0;
-      const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
-      const rr2 = stopDistCurrency > 0 ? reward2PerShare / stopDistCurrency : 0;
-
-      const riskWithFeesEur = shares > 0 ? (stopDistEur * shares + feesEur) : 0;
-      const gain1AfterFeesEur = shares > 0 ? (reward1PerShare * shares * fx) - feesEur : 0;
-      const gain2AfterFeesEur = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
-      const rr1Net = riskWithFeesEur > 0 ? gain1AfterFeesEur / riskWithFeesEur : rr1;
-      const rr2Net = riskWithFeesEur > 0 ? gain2AfterFeesEur / riskWithFeesEur : rr2;
-
-      const netGainTp2 = gain2AfterFeesEur > 0 ? gain2AfterFeesEur * (1 - PFU_RATE) : gain2AfterFeesEur;
-
-      document.getElementById("fxBadge").textContent = asset.currency === "EUR"
-        ? "Devise : EUR (FX = 1)"
-        : `FX USD/EUR : ${fx.toFixed(3)}`;
-
-      const rrStatusTag = (shares > 0 && tp1 > 0)
-        ? (rr1Net < 1.2 ? `<span style="color:#f87171;">(bloqué &lt; 1,2R)</span>` : rr1Net < 1.5 ? `<span style="color:#fcd34d;">(vigilance &lt; 1,5R)</span>` : `<span style="color:#4ade80;">(validé ≥ 1,5R)</span>`)
-        : "";
-
-      document.getElementById("orderPlan").innerHTML =
-        `Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde) · ` +
-        `Risque max : <strong>${riskEur.toFixed(2)} €</strong> (série pertes : ${state.consecutiveLosses})<br>` +
-        `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
-        `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
-
-      const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
-      const hasCaution = Boolean(softVetos.length || histUnfavorable || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
-
-      const stL = computeDirectionalStats(asset.symbol, "long", statsCache?.baseline_r || 1.5);
-      const stS = computeDirectionalStats(asset.symbol, "short", statsCache?.baseline_r || 1.5);
-      let longPct = 50;
-      if (stL.available && stS.available && (stL.pct + stS.pct) > 0) {
-        longPct = Math.round((stL.pct / (stL.pct + stS.pct)) * 100);
-      } else if (direction === "long") {
-        longPct = hardVetos.length || coherenceError ? 48 : Math.min(92, Math.max(55, score));
-      } else {
-        longPct = hardVetos.length || coherenceError ? 52 : Math.max(8, Math.min(45, 100 - score));
-      }
-      const shortPct = 100 - longPct;
-
-      document.getElementById("barLong").style.width = `${longPct}%`;
-      document.getElementById("barShort").style.width = `${shortPct}%`;
-      document.getElementById("vsCursor").style.left = `${longPct}%`;
-      document.getElementById("longPctLabel").textContent = `LONG ${longPct} %`;
-      document.getElementById("shortPctLabel").textContent = `SHORT ${shortPct} %`;
-      document.getElementById("convictionLabel").textContent = `Qualité du relevé (confluence) : ${score}/100 · RSI ${rsi}`;
-
-      const verdictEl = document.getElementById("verdictBanner");
-      if (hardVetos.length || coherenceError) {
-        verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "BLOQUÉ PAR VETO V4.7.2";
-      } else if (histUnfavorable) {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = "⚠ VIGILANCE — HISTORIQUE DÉFAVORABLE";
-      } else if (hasCaution) {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = softVetos.length ? `⚠ VIGILANCE — ${softVetos[0].toUpperCase()}` : "⚠ VIGILANCE — R:R NET < 1,5R";
-      } else if (score >= 80) {
-        verdictEl.className = "vs-verdict";
-        verdictEl.textContent = direction === "long" ? "✓ ENTRÉE LONGUE CONFIRMÉE" : "✓ ENTRÉE COURTE CONFIRMÉE";
-      } else {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = "SETUP ÉLIGIBLE — À VALIDER";
-      }
-
-      document.getElementById("statBalance").textContent = `${state.balanceEur.toFixed(2)} €`;
-      document.getElementById("statRisk").textContent = `${riskEur.toFixed(2)} €`;
-      document.getElementById("statWeeklyStop").textContent = `${state.weeklyStopEur.toFixed(2)} €`;
-      document.getElementById("statOpenCount").textContent = String(state.openPositions.length);
-      const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
-      document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
-
-      const summaryArgs = {
-        hardVetos,
-        softVetos,
-        rr1Net,
-        hasEntryStop: shares > 0 && tp1 > 0,
-        coherenceError
-      };
-      updateGlobalVerdict(summaryArgs);
-
-      const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
-      const balanceExceeded = investedEur > state.balanceEur && shares > 0;
-      const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
-      const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
-      const hasBlockingError = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
-
-      const guardEl = document.getElementById("openGuardAlert");
-      const guardMessages = [];
-      if (targetError) guardMessages.push(targetError);
-      if (duplicateSymbol) guardMessages.push(`Position déjà ouverte sur ${asset.symbol}.`);
-      if (balanceExceeded) {
-        guardMessages.push(`Montant engagé (${investedEur.toFixed(2)} €) supérieur au solde (${state.balanceEur.toFixed(2)} €).`);
-      }
-      if (guardEl) {
-        guardEl.textContent = guardMessages.join(" · ");
-        guardEl.classList.toggle("hidden", guardMessages.length === 0);
-      }
-
-      const confirmBtnEl = document.getElementById("openTradeBtn");
-      const openHintEl = document.getElementById("openTradeHint");
-
-      if (confirmBtnEl) confirmBtnEl.disabled = hasBlockingError;
-      if (openHintEl) {
-        if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
-        else if (targetError) openHintEl.textContent = "Bouton bloqué : vérifie TP1 / TP2.";
-        else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
-        else if (hardLocked) openHintEl.textContent = "Bouton bloqué : veto actif (ou dérogation test).";
-        else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
-        else openHintEl.textContent = "";
-      }
-      syncOverrideNote();
-
-      lastCalc = {
-        asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur,
-        rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs
-      };
-      renderPredictionBadge(asset.symbol, 1.5);
-      renderThemeGuard(asset.symbol, direction);
-      renderDecisionGuide({ symbol: asset.symbol, direction, trend, rsi, emaExt, hasStrictExt, earningsDays, hardVetos });
     }
 
     function renderWatchlist() {
@@ -2171,7 +2155,7 @@
           });
           state.balanceEur = Math.max(0, state.balanceEur + pnlEur);
           state.weeklyPnlEur += pnlEur;
-          state.consecutiveLosses = pnlEur < 0 ? state.consecutiveLosses + 1 : 0;
+          recomputeConsecutiveLosses();
           state.openPositions.splice(idx, 1);
 
           renderPositions();
@@ -2210,6 +2194,7 @@
           state.balanceEur = Math.max(0, state.balanceEur - pnl);
           state.weeklyPnlEur -= pnl;
           state.journal.splice(idx, 1);
+          recomputeConsecutiveLosses();
           renderJournal();
           recompute(false);
           syncAll();
@@ -2347,6 +2332,10 @@
       splash.classList.add("is-hidden");
       setTimeout(() => splash.remove(), 280);
     };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const bar = document.getElementById("cdcSplashBar");
+      if (bar) bar.style.width = "100%";
+    }));
     document.getElementById("enterAppBtn")?.addEventListener("click", hideSplash);
     setTimeout(hideSplash, 3000);
 
