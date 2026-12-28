@@ -148,6 +148,25 @@
     }
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
+    /* PRÉ-DIAGNOSTIC AVANT CONFIRMATION */
+    .pred-banner {
+      display: grid;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.14), rgba(13, 22, 38, 0.95));
+    }
+    .pred-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pred-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pred-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
     /* VERDICT SYNTHÈSE 1 LIGNE */
     #global-verdict {
       display: flex;
@@ -456,6 +475,10 @@
     label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
     .form-grid > label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; white-space: normal; }
     .form-grid > label > span, .asset-currency { white-space: nowrap; display: inline; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .src-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--panel); }
+    .src-tag.is-auto { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; background: rgba(37, 99, 235, 0.14); }
+    .src-tag.is-manual { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.14); }
     input, select, textarea {
       background: var(--panel-2);
       color: var(--text);
@@ -500,6 +523,8 @@
       color: var(--muted);
     }
     .info-pill.is-amber { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.15); }
+    .info-pill.is-green { border-color: rgba(34, 197, 94, 0.55); color: #86efac; background: rgba(22, 163, 74, 0.16); }
+    .info-pill.is-red { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(220, 38, 38, 0.16); }
     .watchlist-list { display: grid; gap: 7px; max-height: 760px; overflow: auto; }
     .watchlist-item {
       display: flex;
@@ -690,6 +715,14 @@
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
+    <section id="pre-diagnosis" class="pred-banner" aria-live="polite">
+      <div class="pred-top">
+        <strong id="preDiagTitle">Pré-diagnostic avant confirmation : chargement…</strong>
+        <div id="preDiagChips" class="pred-chips"></div>
+      </div>
+      <div id="preDiagSub" class="pred-sub">Lecture automatique de stats.json pour LONG et SHORT.</div>
+    </section>
+
     <div id="global-verdict" class="gv-warn" role="status" aria-live="polite">
       <span id="gv-label">EN ATTENTE D'ÉVALUATION</span>
       <span id="gv-reason" class="gv-reason">Sélectionne un actif et complète l'Étape 1.</span>
@@ -774,18 +807,24 @@
             <div>
               <strong>Étape 1 — Filtrage &amp; Score objectif (<span id="step1Ticker">RIVN</span>)</strong>
               <span class="info-pill is-amber">Contexte · différé 15 min accepté</span>
+              <span class="info-pill" id="statsMetaBadge">stats.json : en attente</span>
             </div>
-            <button id="resetAssetBtn" class="btn btn-ghost btn-sm" type="button">Réinitialiser l'actif</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="applyStatsBtn" class="btn btn-ghost btn-sm" type="button">Pré-remplir stats</button>
+              <button id="resetAssetBtn" class="btn btn-ghost btn-sm" type="button">Réinitialiser l'actif</button>
+            </div>
           </div>
           <div class="form-grid">
-            <label>Sens envisagé
+            <label>
+              <span class="label-row"><span>Sens envisagé</span><span id="srcDirection" class="src-tag">auto</span></span>
               <select id="direction">
                 <option value="long">LONG (Achat)</option>
                 <option value="short">SHORT (Vente)</option>
               </select>
-              <span class="field-help"><strong>LONG</strong> = tu mises sur la hausse · <strong>SHORT</strong> = sur la baisse.</span>
+              <span class="field-help"><strong>LONG</strong> = hausse · <strong>SHORT</strong> = baisse (modifiable).</span>
             </label>
-            <label>Tendance (1D)
+            <label>
+              <span class="label-row"><span>Tendance (1D)</span><span id="srcTrend" class="src-tag">auto</span></span>
               <select id="trend">
                 <option value="bull">Hausse</option>
                 <option value="bear">Baisse</option>
@@ -793,24 +832,31 @@
               </select>
               <span class="field-help">Direction générale sur le graphique <strong>1D (Journalier)</strong>.</span>
             </label>
-            <label>RSI (14) — informatif (1D)
+            <label>
+              <span class="label-row"><span>RSI (14) — informatif (1D)</span><span id="srcRsi" class="src-tag">auto</span></span>
               <input id="rsi" type="number" value="56" min="1" max="99" />
               <span class="field-help">Zone saine : <strong>45–68</strong>. Au-dessus de 70 = suracheté.</span>
             </label>
-            <label><span>EMA 20 (<span class="asset-currency">USD</span> · 1D)</span>
+            <label>
+              <span class="label-row"><span>EMA 20 (<span class="asset-currency">USD</span> · 1D)</span><span id="srcEma" class="src-tag">auto</span></span>
               <input id="emaPrice" type="number" step="0.01" placeholder="ex. 12.90" />
               <span class="field-help">Moyenne mobile 20 jours (1D). Sert au calcul d'extension.</span>
             </label>
             <label>Extension vs EMA (%) (auto)
               <input id="emaExt" type="number" step="0.01" value="0" readonly />
-              <span class="field-help">Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>.</span>
+              <span id="emaExtHelp" class="field-help">Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>.</span>
             </label>
-            <label>Jours avant résultats
+            <label>
+              <span class="label-row"><span>Jours avant résultats</span><span id="srcEarnings" class="src-tag is-manual">manuel</span></span>
               <input id="earningsDays" type="number" value="30" min="0" />
               <span class="field-help">Prochaine publication financière. <strong>&lt; 7 j = veto</strong>.</span>
             </label>
-            <label>FX USD/EUR (global)
-              <input id="fxRate" type="number" value="0.93" step="0.005" />
+            <label>
+              <span class="label-row"><span>FX USD/EUR (global)</span><span id="srcFx" class="src-tag">auto</span></span>
+              <div style="display:flex; gap:6px;">
+                <input id="fxRate" type="number" value="0.93" step="0.005" />
+                <button id="syncFxStatsBtn" class="btn btn-ghost btn-sm" type="button" title="Synchroniser le FX depuis stats.json">FX JSON</button>
+              </div>
               <span class="field-help">Taux de conversion dollar → euro (ex. <code>0,93</code>).</span>
             </label>
             <label>Score objectif (/100) (auto)
@@ -820,7 +866,7 @@
           </div>
           <div class="check-row">
             <label><input id="chkStructure" type="checkbox" checked /> Cassure / Rebond net (1D) (+8 pts)</label>
-            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (1D clôturé / 1H en séance) (+7 pts)</label>
+            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (1D clôturé / 1H en séance) (+7 pts) <span id="srcVolume" class="src-tag">auto</span></label>
           </div>
           <div id="rsiAlert" class="warn-box hidden"></div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
@@ -906,7 +952,7 @@
         <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
         <li><strong>Verdict TP1 (1,5R) :</strong> Vert ≥ 40,0 % · Orange 35,0–39,9 % · Rouge &lt; 35,0 % (lissé avec le Journal CTO — indicateur historique distinct du score).</li>
         <li><strong>Verrou anti-série :</strong> risque réduit de 50 % après 2 pertes consécutives.</li>
-        <li><strong>Version :</strong> Choc des Cours V4.7.2 (verrouillage visuel du bouton d'ouverture sur incohérence SL/TP + rappel dérogation test).</li>
+        <li><strong>Version :</strong> Choc des Cours V4.7.2 + Pré-diagnostic LONG/SHORT &amp; pré-remplissage auto <code>stats.json</code> modifiable.</li>
       </ul>
     </section>
 
@@ -1009,6 +1055,9 @@
     let vetoOverrideActive = false;
     let vetoOverrideKey = "";
     let lastHistoricalVerdict = null;
+    let statsCache = null;
+    let statsFetchPromise = null;
+    let lastCalc = {};
 
     function syncOverrideNote() {
       const note = document.getElementById("step2OverrideNote");
@@ -1155,9 +1204,6 @@
       }
     }
 
-    let statsCache = null;
-    let statsFetchPromise = null;
-
     async function loadStatsJson() {
       if (statsCache) return statsCache;
       if (statsFetchPromise) return statsFetchPromise;
@@ -1181,15 +1227,189 @@
       return { wins, total };
     }
 
+    function computeDirectionalStats(symbol, direction, rTarget = 1.5) {
+      const entry = statsCache && statsCache.tickers ? statsCache.tickers[symbol] : null;
+      if (!entry) return { available: false, pct: null, n: 0, wins: null, expectancyR: null, model: "stats.json" };
+
+      const isShort = direction === "short";
+      const n = isShort
+        ? (typeof entry.n_short === "number" ? entry.n_short : 0)
+        : (typeof entry.n_long === "number" ? entry.n_long : (typeof entry.n === "number" ? entry.n : 0));
+      const wins = isShort
+        ? (typeof entry.wins_short === "number" ? entry.wins_short : null)
+        : (typeof entry.wins_long === "number" ? entry.wins_long : (typeof entry.wins === "number" ? entry.wins : null));
+      const rawProb = (typeof wins === "number" && n > 0)
+        ? wins / n
+        : (isShort ? entry.prob_tp1_short : (entry.prob_tp1_long ?? entry.prob_tp1));
+
+      if (typeof rawProb !== "number" || !Number.isFinite(rawProb) || n <= 0) {
+        return { available: false, pct: null, n: 0, wins: null, expectancyR: null, model: statsCache?.model || "stats.json" };
+      }
+
+      const pct = Math.round(rawProb * 1000) / 10;
+      const expectancyR = rawProb * rTarget - (1 - rawProb);
+      return { available: true, pct, n, wins, expectancyR, model: statsCache?.model || "stats.json" };
+    }
+
+    function renderPreDiagnosis(symbol, direction) {
+      const titleEl = document.getElementById("preDiagTitle");
+      const chipsEl = document.getElementById("preDiagChips");
+      const subEl = document.getElementById("preDiagSub");
+      const metaBadge = document.getElementById("statsMetaBadge");
+      if (!titleEl || !chipsEl || !subEl) return;
+
+      const entry = statsCache && statsCache.tickers ? statsCache.tickers[symbol] : null;
+      const rTarget = statsCache?.baseline_r || 1.5;
+      const stLong = computeDirectionalStats(symbol, "long", rTarget);
+      const stShort = computeDirectionalStats(symbol, "short", rTarget);
+      const activeSt = direction === "short" ? stShort : stLong;
+
+      if (metaBadge) {
+        if (statsCache?.updated_at) {
+          const dt = new Date(statsCache.updated_at);
+          const lbl = Number.isNaN(dt.getTime()) ? statsCache.updated_at : dt.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          metaBadge.textContent = `stats.json : ${lbl}`;
+          metaBadge.className = "info-pill is-green";
+        } else {
+          metaBadge.textContent = "stats.json : indisponible";
+          metaBadge.className = "info-pill is-amber";
+        }
+      }
+
+      if (!entry) {
+        titleEl.textContent = `Pré-diagnostic ${symbol} (${direction.toUpperCase()}) : aucune donnée stats.json`;
+        chipsEl.innerHTML = `<span class="info-pill is-amber">Vérification graphique requise</span>`;
+        subEl.textContent = "Remplis ou corrige l'Étape 1 avec le graphique TradingView avant calibration.";
+        return;
+      }
+
+      const reg = entry.regime_1d || "neutre";
+      const ext = typeof entry.ema_ext_pct_1d === "number" ? entry.ema_ext_pct_1d : null;
+      const rsi1d = typeof entry.rsi_14_1d === "number" ? entry.rsi_14_1d : null;
+      const vol = typeof entry.vol_ratio_1d === "number" ? entry.vol_ratio_1d : null;
+      const aligned = (direction === "long" && reg === "hausse") || (direction === "short" && reg === "baisse");
+
+      const notes = [];
+      let label = "PRÉ-DIAGNOSTIC : NEUTRE";
+      let pillClass = "is-amber";
+
+      if (ext !== null && Math.abs(ext) > 6) {
+        notes.push(`extension 1D ${ext >= 0 ? "+" : ""}${ext}% (>6%)`);
+        label = "PRÉ-ALERTE : EXTENSION ÉLEVÉE";
+        pillClass = "is-red";
+      } else if (activeSt.available && activeSt.n >= 20 && activeSt.pct >= 42 && aligned) {
+        label = `PRÉ-SIGNAL ${direction.toUpperCase()} FAVORABLE (À CONFIRMER)`;
+        pillClass = "is-green";
+      } else if (activeSt.available && activeSt.pct < 32) {
+        notes.push(`fréquence ${direction.toUpperCase()} faible (${activeSt.pct.toFixed(1)}%)`);
+        label = "PRÉ-ALERTE : FRÉQUENCE FAIBLE";
+        pillClass = "is-red";
+      }
+      if (!aligned) notes.push(`régime 1D ${reg} vs ${direction.toUpperCase()}`);
+      if (rsi1d !== null && rsi1d >= 70) notes.push(`RSI 1D chaud (${rsi1d})`);
+      if (vol !== null && vol < 0.8) notes.push(`volume clôturé faible (x${vol})`);
+
+      titleEl.textContent = `${symbol} — ${label}`;
+      chipsEl.innerHTML = [
+        `<span class="info-pill ${direction === "long" ? pillClass : ""}">${stLong.available ? `LONG ${stLong.pct.toFixed(1)}% (n=${stLong.n})` : "LONG n/a"}</span>`,
+        `<span class="info-pill ${direction === "short" ? pillClass : ""}">${stShort.available ? `SHORT ${stShort.pct.toFixed(1)}% (n=${stShort.n})` : "SHORT n/a"}</span>`,
+        `<span class="info-pill">Régime 1D : ${reg}</span>`,
+        vol !== null ? `<span class="info-pill">Vol 1D : x${vol.toFixed(2)}</span>` : ""
+      ].join("");
+      subEl.textContent = notes.length
+        ? `Points d'attention avant Étape 1 : ${notes.join(" · ")}.`
+        : `Contexte ${direction.toUpperCase()} aligné dans stats.json — confirme avec le graphique en Étape 1.`;
+    }
+
+    function updateSourceTags(symbol) {
+      const manualMap = (state.assetData[symbol]?.manualFields) || {};
+      const hasEntry = statsCache?.tickers?.[symbol];
+      const setTag = (id, key, hasAuto) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (manualMap[key]) {
+          el.textContent = "modifié";
+          el.className = "src-tag is-manual";
+        } else if (hasAuto) {
+          el.textContent = "auto";
+          el.className = "src-tag is-auto";
+        } else {
+          el.textContent = "défaut";
+          el.className = "src-tag";
+        }
+      };
+      setTag("srcDirection", "direction", Boolean(hasEntry?.regime_1d));
+      setTag("srcTrend", "trend", Boolean(hasEntry?.regime_1d));
+      setTag("srcRsi", "rsi", typeof hasEntry?.rsi_14_1d === "number");
+      setTag("srcEma", "emaPrice", typeof hasEntry?.ema20_1d === "number");
+      setTag("srcVolume", "chkVolume", typeof hasEntry?.vol_ratio_1d === "number");
+      setTag("srcFx", "fxRate", typeof statsCache?.fx_usd_eur === "number");
+    }
+
+    function mapRegimeToTrend(regime) {
+      if (regime === "hausse") return "bull";
+      if (regime === "baisse") return "bear";
+      return "range";
+    }
+
+    async function applyStatsToStep1({ force = true } = {}) {
+      const data = await loadStatsJson();
+      const entry = data?.tickers?.[state.selectedSymbol];
+      if (!entry) return false;
+
+      const d = getTickerData(state.selectedSymbol);
+      const manual = { ...(d.manualFields || {}) };
+      let applied = false;
+
+      if (entry.regime_1d && (force || !manual.trend)) {
+        document.getElementById("trend").value = mapRegimeToTrend(entry.regime_1d);
+        applied = true;
+      }
+      if (entry.regime_1d && (force || !manual.direction)) {
+        if (entry.regime_1d === "baisse") {
+          document.getElementById("direction").value = "short";
+          applied = true;
+        } else if (entry.regime_1d === "hausse") {
+          document.getElementById("direction").value = "long";
+          applied = true;
+        }
+      }
+      if (typeof entry.rsi_14_1d === "number" && (force || !manual.rsi)) {
+        document.getElementById("rsi").value = Math.min(99, Math.max(1, Math.round(entry.rsi_14_1d)));
+        applied = true;
+      }
+      if (typeof entry.ema20_1d === "number" && (force || !manual.emaPrice)) {
+        document.getElementById("emaPrice").value = entry.ema20_1d.toFixed(2);
+        applied = true;
+      }
+      if (typeof entry.vol_ratio_1d === "number" && (force || !manual.chkVolume)) {
+        document.getElementById("chkVolume").checked = entry.vol_ratio_1d >= 1.2;
+        applied = true;
+      }
+      if (typeof data.fx_usd_eur === "number" && currentAsset().currency !== "EUR" && (force || !manual.fxRate)) {
+        state.fxRate = data.fx_usd_eur;
+        document.getElementById("fxRate").value = data.fx_usd_eur;
+        applied = true;
+      }
+
+      if (force) {
+        d.manualFields = {};
+        state.assetData[state.selectedSymbol] = d;
+      }
+      if (applied) recompute(true);
+      updateSourceTags(state.selectedSymbol);
+      return applied;
+    }
+
     async function renderPredictionBadge(symbol, rTarget = 1.5) {
       const container = document.getElementById("tp1-verdict");
       if (!container) return null;
 
-      const data = await loadStatsJson();
-      const entry = data && data.tickers ? data.tickers[symbol] : null;
+      await loadStatsJson();
+      const direction = document.getElementById("direction")?.value || "long";
+      const dirStats = computeDirectionalStats(symbol, direction, rTarget);
       const breakEvenProb = 1 / (1 + rTarget);
-      const baseProb = (entry && typeof entry.prob_tp1 === "number") ? entry.prob_tp1 : breakEvenProb;
-      const n = entry && typeof entry.n === "number" ? entry.n : null;
+      const baseProb = dirStats.available ? (dirStats.pct / 100) : breakEvenProb;
 
       const { wins: journalWins, total: journalTotal } = getJournalStatsForSymbol(symbol);
       const priorWeight = 10;
@@ -1208,13 +1428,14 @@
       }
 
       container.className = tone;
-      const modelLabel = data && data.model ? ` · ${data.model}` : "";
-      const sourceLabel = entry ? `${n !== null ? `n=${n}` : "stats.json"}${modelLabel}` : "neutre (hors stats.json)";
+      const sourceLabel = dirStats.available
+        ? `brut ${direction.toUpperCase()} n=${dirStats.n} · ${dirStats.model}`
+        : "neutre (hors stats.json)";
       const ctoLabel = journalTotal > 0 ? ` · CTO ${journalWins}/${journalTotal}` : "";
 
       container.innerHTML = `
         <div class="tp1-verdict-top">
-          <strong>Historique ${symbol} — ${verdict}</strong>
+          <strong>Historique ${symbol} (${direction.toUpperCase()}) — ${verdict}</strong>
           <strong>${pct.toFixed(1)} %</strong>
         </div>
         <div class="tp1-verdict-sub">
@@ -1324,7 +1545,7 @@
     const defaultTickerData = () => ({
       direction: "long", trend: "bull", rsi: 55, emaPrice: "", earningsDays: 30,
       chkStructure: true, chkVolume: false, entryPrice: "", stopPrice: "",
-      tp1Price: "", tp2Price: "", feesEur: 2.0
+      tp1Price: "", tp2Price: "", feesEur: 2.0, manualFields: {}
     });
 
     const state = {
@@ -1360,7 +1581,7 @@
 
     function getTickerData(symbol) {
       if (!state.assetData[symbol]) state.assetData[symbol] = defaultTickerData();
-      return { ...defaultTickerData(), ...state.assetData[symbol] };
+      return { ...defaultTickerData(), ...state.assetData[symbol], manualFields: { ...(state.assetData[symbol].manualFields || {}) } };
     }
 
     function loadFieldsFromTicker(symbol) {
@@ -1386,9 +1607,16 @@
       const tvSym = TV_SYMBOLS[symbol] || `NASDAQ:${symbol}`;
       document.getElementById("chartSymbolBadge").textContent = tvSym;
       document.getElementById("openTvLink").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`;
+      updateSourceTags(symbol);
     }
 
-    function captureFieldsToTicker() {
+    function captureFieldsToTicker(editedFieldId = "") {
+      const prev = getTickerData(state.selectedSymbol);
+      const manualFields = { ...(prev.manualFields || {}) };
+      const trackable = ["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkVolume"];
+      if (editedFieldId && trackable.includes(editedFieldId)) {
+        manualFields[editedFieldId] = true;
+      }
       state.fxRate = Math.max(0.5, Number(document.getElementById("fxRate").value || 0.93));
       state.assetData[state.selectedSymbol] = {
         direction: document.getElementById("direction").value,
@@ -1402,9 +1630,11 @@
         stopPrice: document.getElementById("stopPrice").value,
         tp1Price: document.getElementById("tp1Price").value,
         tp2Price: document.getElementById("tp2Price").value,
-        feesEur: Number(document.getElementById("feesEur").value || 2)
+        feesEur: Number(document.getElementById("feesEur").value || 2),
+        manualFields
       };
       saveLocal();
+      updateSourceTags(state.selectedSymbol);
     }
 
     function proposeSlTp() {
@@ -1460,10 +1690,8 @@
       return Math.min(100, Math.max(0, score));
     }
 
-    let lastCalc = {};
-
-    function recompute(persist = true) {
-      if (persist) captureFieldsToTicker();
+    function recompute(persist = true, editedFieldId = "") {
+      if (persist) captureFieldsToTicker(editedFieldId);
       const asset = currentAsset();
       const direction = document.getElementById("direction").value;
       const trend = document.getElementById("trend").value;
@@ -1480,8 +1708,14 @@
       const tp2 = Number(document.getElementById("tp2Price").value || 0);
       const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
 
-      const emaExt = (emaPrice > 0 && entry > 0) ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
-      document.getElementById("emaExt").value = emaPrice > 0 && entry > 0 ? emaExt.toFixed(2) : "";
+      renderPreDiagnosis(asset.symbol, direction);
+
+      const hasStrictExt = emaPrice > 0 && entry > 0;
+      const emaExt = hasStrictExt ? Math.abs((entry - emaPrice) / emaPrice) * 100 : 0;
+      document.getElementById("emaExt").value = hasStrictExt ? emaExt.toFixed(2) : "";
+      document.getElementById("emaExtHelp").innerHTML = hasStrictExt
+        ? "Écart prix / EMA 20. <strong>&gt; 6 % = veto bloquant</strong>."
+        : "Renseigne Prix d'entrée + EMA 20 pour le veto strict (&gt; 6 %).";
 
       const score = computeScore({ direction, trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
       document.getElementById("signalScore").value = score;
@@ -1524,7 +1758,7 @@
       if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
       if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
       if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
-      if (emaPrice > 0 && entry > 0 && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+      if (hasStrictExt && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
 
       const softVetos = [];
       if (!chkStructure) softVetos.push("Structure 1D non validée");
@@ -1542,7 +1776,7 @@
         step2Warn.classList.remove("hidden");
 
         let actionOverride = "Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.";
-        if (emaPrice > 0 && entry > 0 && emaExt > 6) {
+        if (hasStrictExt && emaExt > 6) {
           actionOverride = "Ne pas entrer en Étape 2 — attendre un repli vers l'EMA 20 (extension ≤ 6 %) ou une consolidation.";
         } else if (earningsDays < 7) {
           actionOverride = "Ne pas entrer en Étape 2 — attendre la publication des résultats (> 7 jours).";
@@ -1618,17 +1852,15 @@
       const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
       const hasCaution = Boolean(softVetos.length || histUnfavorable || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
 
+      const stL = computeDirectionalStats(asset.symbol, "long", statsCache?.baseline_r || 1.5);
+      const stS = computeDirectionalStats(asset.symbol, "short", statsCache?.baseline_r || 1.5);
       let longPct = 50;
-      if (direction === "long") {
-        if (hardVetos.length || coherenceError) longPct = Math.min(58, Math.max(35, score));
-        else if (histUnfavorable) longPct = Math.min(60, Math.max(45, Math.round(score * 0.65)));
-        else if (softVetos.length) longPct = Math.min(72, Math.max(52, Math.round(score * 0.78)));
-        else longPct = Math.min(92, Math.max(55, score));
+      if (stL.available && stS.available && (stL.pct + stS.pct) > 0) {
+        longPct = Math.round((stL.pct / (stL.pct + stS.pct)) * 100);
+      } else if (direction === "long") {
+        longPct = hardVetos.length || coherenceError ? 48 : Math.min(92, Math.max(55, score));
       } else {
-        if (hardVetos.length || coherenceError) longPct = Math.max(42, Math.min(65, 100 - score));
-        else if (histUnfavorable) longPct = Math.max(40, Math.min(55, 100 - Math.round(score * 0.65)));
-        else if (softVetos.length) longPct = Math.max(28, Math.min(48, 100 - Math.round(score * 0.78)));
-        else longPct = Math.max(8, Math.min(45, 100 - score));
+        longPct = hardVetos.length || coherenceError ? 52 : Math.max(8, Math.min(45, 100 - score));
       }
       const shortPct = 100 - longPct;
 
@@ -1722,10 +1954,11 @@
         const row = document.createElement("div");
         row.className = `watchlist-item ${a.symbol === state.selectedSymbol ? "active" : ""}`;
         row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${theme}</div></div>`;
-        row.addEventListener("click", () => {
+        row.addEventListener("click", async () => {
           captureFieldsToTicker();
           state.selectedSymbol = a.symbol;
           loadFieldsFromTicker(a.symbol);
+          await applyStatsToStep1({ force: false });
           recompute(false);
           renderWatchlist();
           renderTradingView();
@@ -1992,7 +2225,7 @@
         const emaVal = document.getElementById("memoEmaInput")?.value;
         if (emaVal) {
           document.getElementById("emaPrice").value = emaVal;
-          recompute(true);
+          recompute(true, "emaPrice");
         }
         switchTab("calc");
       });
@@ -2036,10 +2269,19 @@
       e.currentTarget.textContent = isHidden ? "Afficher" : "Masquer";
     });
     document.getElementById("autoSlTpBtn").addEventListener("click", proposeSlTp);
+    document.getElementById("applyStatsBtn").addEventListener("click", () => applyStatsToStep1({ force: true }));
+    document.getElementById("syncFxStatsBtn").addEventListener("click", async () => {
+      const data = await loadStatsJson();
+      if (typeof data?.fx_usd_eur === "number") {
+        document.getElementById("fxRate").value = data.fx_usd_eur;
+        recompute(true, "fxRate");
+      }
+    });
 
-    document.getElementById("resetAssetBtn").addEventListener("click", () => {
+    document.getElementById("resetAssetBtn").addEventListener("click", async () => {
       state.assetData[state.selectedSymbol] = defaultTickerData();
       loadFieldsFromTicker(state.selectedSymbol);
+      await applyStatsToStep1({ force: true });
       recompute(true);
       syncAll();
     });
@@ -2085,8 +2327,9 @@
 
     ["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkStructure", "chkVolume", "entryPrice", "stopPrice", "tp1Price", "tp2Price", "feesEur"]
       .forEach((id) => {
-        document.getElementById(id)?.addEventListener("input", () => recompute(true));
-        document.getElementById(id)?.addEventListener("change", () => recompute(true));
+        const handler = () => recompute(true, id);
+        document.getElementById(id)?.addEventListener("input", handler);
+        document.getElementById(id)?.addEventListener("change", handler);
       });
 
     let db = null;
@@ -2169,6 +2412,10 @@
     initMemoTab();
     recompute(false);
     renderTradingView();
+    loadStatsJson().then(async () => {
+      await applyStatsToStep1({ force: false });
+      recompute(false);
+    });
   </script>
 </body>
 </html>
