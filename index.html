@@ -177,13 +177,10 @@
     .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; text-align: center; }
 
     .veto-banner { padding: 13px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(13, 22, 38, 0.94); display: grid; gap: 7px; width: 100%; max-width: 680px; }
-    .veto-banner.veto-soft { border-color: rgba(245, 158, 11, 0.58); background: linear-gradient(90deg, rgba(120, 53, 15, 0.42), rgba(13, 22, 38, 0.96)); }
     .veto-banner.veto-hard { border-color: rgba(239, 68, 68, 0.68); background: linear-gradient(90deg, rgba(127, 29, 29, 0.48), rgba(13, 22, 38, 0.96)); }
     .veto-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .veto-badge { font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(239, 68, 68, 0.24); color: #fecaca; }
-    .veto-banner.veto-soft .veto-badge { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
     .veto-override-btn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.38); background: rgba(15, 23, 42, 0.85); color: #e2e8f0; cursor: pointer; }
-    .veto-override-btn.is-active { border-color: rgba(251, 191, 36, 0.85); background: rgba(217, 119, 6, 0.25); color: #fde68a; }
     .step2-locked { opacity: 0.55; pointer-events: none; filter: grayscale(0.3); }
 
     .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
@@ -206,8 +203,6 @@
     .warn-box { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(217, 119, 6, 0.14); font-size: 12px; color: #fde68a; }
     .info-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
     .info-pill.is-amber { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.15); }
-    .info-pill.is-green { border-color: rgba(34, 197, 94, 0.55); color: #86efac; background: rgba(22, 163, 74, 0.16); }
-    .info-pill.is-red { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(220, 38, 38, 0.16); }
     .watchlist-list { display: grid; gap: 7px; max-height: 760px; overflow: auto; }
     .watchlist-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; }
     .watchlist-item.active { border-color: #3b82f6; background: rgba(37, 99, 235, 0.14); }
@@ -303,7 +298,7 @@
         </div>
         <div id="verdictBanner" class="vs-verdict">EN ATTENTE</div>
         <div id="convictionLabel" class="vs-conviction">Score --/100 · RSI --</div>
-        <div id="veto-banner" class="veto-banner veto-none" hidden>
+        <div id="veto-banner" class="veto-banner veto-hard" hidden>
           <div class="veto-top">
             <span id="veto-badge" class="veto-badge">⚠ VETO</span>
             <span id="veto-reason" style="font-weight:700;font-size:13px;"></span>
@@ -354,14 +349,14 @@
 
           <div class="form-grid">
             <label>
-              <span class="label-row"><span>Sens envisagé</span><span id="srcDirection" class="src-tag">auto</span></span>
+              <span class="label-row"><span>Sens envisagé</span><span id="srcDirection" class="src-tag is-auto">auto</span></span>
               <select id="direction">
                 <option value="long">LONG (Achat)</option>
                 <option value="short">SHORT (Vente)</option>
               </select>
             </label>
             <label>
-              <span class="label-row"><span>Tendance (1D)</span><span id="srcTrend" class="src-tag">auto</span></span>
+              <span class="label-row"><span>Tendance (1D)</span><span id="srcTrend" class="src-tag is-auto">auto</span></span>
               <select id="trend">
                 <option value="bull">Hausse</option>
                 <option value="bear">Baisse</option>
@@ -369,11 +364,11 @@
               </select>
             </label>
             <label>
-              <span class="label-row"><span>RSI (14) 1D</span><span id="srcRsi" class="src-tag">auto</span></span>
+              <span class="label-row"><span>RSI (14) 1D</span><span id="srcRsi" class="src-tag is-auto">auto</span></span>
               <input id="rsi" type="number" value="56" min="1" max="99" />
             </label>
             <label>
-              <span class="label-row"><span>EMA 20 (<span class="asset-currency">USD</span>)</span><span id="srcEma" class="src-tag">auto</span></span>
+              <span class="label-row"><span>EMA 20 (<span class="asset-currency">USD</span>)</span><span id="srcEma" class="src-tag is-auto">auto</span></span>
               <input id="emaPrice" type="number" step="0.01" />
             </label>
             <label>Extension vs EMA (%)
@@ -385,7 +380,7 @@
               <input id="earningsDays" type="number" value="30" min="0" />
             </label>
             <label>
-              <span class="label-row"><span>FX USD/EUR</span><span id="srcFx" class="src-tag">auto</span></span>
+              <span class="label-row"><span>FX USD/EUR</span><span id="srcFx" class="src-tag is-auto">auto</span></span>
               <div class="fx-row">
                 <input id="fxRate" type="number" value="0.93" step="0.005" />
                 <button id="syncFxStatsBtn" class="btn btn-ghost btn-sm" type="button">FX JSON</button>
@@ -397,7 +392,7 @@
           </div>
           <div class="check-row">
             <label><input id="chkStructure" type="checkbox" checked /> Cassure / Rebond net (1D) (+8 pts)</label>
-            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (+7 pts) <span id="srcVolume" class="src-tag">auto</span></label>
+            <label><input id="chkVolume" type="checkbox" /> Volume &gt; moyenne (+7 pts) <span id="srcVolume" class="src-tag is-auto">auto</span></label>
           </div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
         </div>
@@ -415,10 +410,22 @@
           </div>
           <div id="tp1-verdict" class="warn-box"></div>
           <div class="form-grid">
-            <label><span>Prix d'entrée (<span class="asset-currency">USD</span>)</span><input id="entryPrice" type="number" step="0.01" /></label>
-            <label><span>Stop Loss (<span class="asset-currency">USD</span>)</span><input id="stopPrice" type="number" step="0.01" /></label>
-            <label><span>TP1 (<span class="asset-currency">USD</span>)</span><input id="tp1Price" type="number" step="0.01" /></label>
-            <label><span>TP2 (<span class="asset-currency">USD</span>)</span><input id="tp2Price" type="number" step="0.01" /></label>
+            <label>
+              <span class="label-row"><span>Prix d'entrée (<span class="asset-currency">USD</span>)</span><span id="srcEntryPrice" class="src-tag is-auto">auto</span></span>
+              <input id="entryPrice" type="number" step="0.01" />
+            </label>
+            <label>
+              <span class="label-row"><span>Stop Loss (<span class="asset-currency">USD</span>)</span><span id="srcStopPrice" class="src-tag is-auto">auto</span></span>
+              <input id="stopPrice" type="number" step="0.01" />
+            </label>
+            <label>
+              <span class="label-row"><span>TP1 (<span class="asset-currency">USD</span>)</span><span id="srcTp1Price" class="src-tag is-auto">auto</span></span>
+              <input id="tp1Price" type="number" step="0.01" />
+            </label>
+            <label>
+              <span class="label-row"><span>TP2 (<span class="asset-currency">USD</span>)</span><span id="srcTp2Price" class="src-tag is-auto">auto</span></span>
+              <input id="tp2Price" type="number" step="0.01" />
+            </label>
             <label><span>Frais A/R (€)</span><input id="feesEur" type="number" value="2.00" step="0.5" /></label>
           </div>
           <div id="autoSlTpInfo" class="info-pill hidden" style="justify-self:start;"></div>
@@ -599,14 +606,65 @@
     const currentAsset = () => ASSETS.find((a) => a.symbol === state.selectedSymbol) || ASSETS[0];
     const getTickerData = (sym) => ({ ...defaultTickerData(), ...(state.assetData[sym] || {}), manualFields: { ...((state.assetData[sym] || {}).manualFields || {}) } });
 
-    async function loadStatsJson() {
-      if (statsCache) return statsCache;
+    function deriveSide(entry) {
+      if (entry?.suggested_side === "short" || entry?.suggested_side === "long") return entry.suggested_side;
+      const pL = typeof entry?.prob_tp1_long === "number" ? entry.prob_tp1_long : 0.35;
+      const pS = typeof entry?.prob_tp1_short === "number" ? entry.prob_tp1_short : 0.35;
+      if (Math.abs(pL - pS) < 0.04) return entry?.regime_1d === "baisse" ? "short" : "long";
+      return pS > pL ? "short" : "long";
+    }
+
+    function deriveLevels(entry, asset) {
+      const ref = Number(entry?.suggested_entry || entry?.last_close_1h || entry?.last_close_1d || 0);
+      if (!ref) return null;
+      const side = deriveSide(entry);
+      const atrPct = Number(entry?.atr_pct_1h || 0);
+      const slDist = atrPct > 0
+        ? Math.max(ref * 0.012, Math.min(ref * (atrPct / 100) * 1.5, ref * 0.08))
+        : ref * ({ low: 0.018, mid: 0.025, high: 0.035 }[asset.profile] || 0.025);
+      const sign = side === "short" ? -1 : 1;
+      return {
+        side,
+        entry: Number(entry?.suggested_entry || ref),
+        sl: Number(entry?.suggested_sl || Math.max(0.01, ref - sign * slDist)),
+        tp1: Number(entry?.suggested_tp1 || Math.max(0.01, ref + sign * slDist * 1.5)),
+        tp2: Number(entry?.suggested_tp2 || Math.max(0.01, ref + sign * slDist * 3.0))
+      };
+    }
+
+    function formatStatsTimestamp(data) {
+      if (data?.updated_at_cet) return data.updated_at_cet;
+      if (!data?.updated_at) return "mode manuel";
+      const dt = new Date(data.updated_at);
+      if (Number.isNaN(dt.getTime())) return String(data.updated_at);
+      return dt.toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " CET";
+    }
+
+    async function loadStatsJson({ forceReload = false } = {}) {
+      if (statsCache && !forceReload) return statsCache;
       try {
-        const r = await fetch("./stats.json", { cache: "no-store" });
+        const url = forceReload ? `./stats.json?t=${Date.now()}` : "./stats.json";
+        const r = await fetch(url, { cache: "no-store" });
         if (!r.ok) return null;
         statsCache = await r.json();
         return statsCache;
       } catch { return null; }
+    }
+
+    function refreshSourceTags(sym) {
+      const manual = getTickerData(sym).manualFields || {};
+      const map = {
+        direction: "srcDirection", trend: "srcTrend", rsi: "srcRsi", emaPrice: "srcEma",
+        fxRate: "srcFx", chkVolume: "srcVolume", entryPrice: "srcEntryPrice",
+        stopPrice: "srcStopPrice", tp1Price: "srcTp1Price", tp2Price: "srcTp2Price"
+      };
+      Object.entries(map).forEach(([field, tagId]) => {
+        const el = document.getElementById(tagId);
+        if (!el) return;
+        const isManual = Boolean(manual[field]);
+        el.textContent = isManual ? "modifié" : "auto";
+        el.className = `src-tag ${isManual ? "is-manual" : "is-auto"}`;
+      });
     }
 
     function loadFieldsFromTicker(sym) {
@@ -621,6 +679,7 @@
       document.getElementById("fxRate").value = state.fxRate;
       document.getElementById("chkStructure").checked = Boolean(d.chkStructure);
       document.getElementById("chkVolume").checked = Boolean(d.chkVolume);
+      refreshSourceTags(sym);
       const tvSym = TV_SYMBOLS[sym] || `NASDAQ:${sym}`;
       document.getElementById("chartSymbolBadge").textContent = tvSym;
       document.getElementById("openTvLink").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`;
@@ -629,7 +688,9 @@
     function captureFieldsToTicker(editedId = "") {
       const prev = getTickerData(state.selectedSymbol);
       const manualFields = { ...prev.manualFields };
-      if (["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkVolume"].includes(editedId)) manualFields[editedId] = true;
+      if (["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkVolume", "entryPrice", "stopPrice", "tp1Price", "tp2Price"].includes(editedId)) {
+        manualFields[editedId] = true;
+      }
       state.fxRate = Math.max(0.5, Number(document.getElementById("fxRate").value || 0.93));
       state.assetData[state.selectedSymbol] = {
         direction: document.getElementById("direction").value,
@@ -646,67 +707,89 @@
         feesEur: Number(document.getElementById("feesEur").value || 2),
         manualFields
       };
+      refreshSourceTags(state.selectedSymbol);
       saveLocal();
     }
 
-    async function applyStatsToStep1({ force = true } = {}) {
-      const data = await loadStatsJson();
-      const entry = data?.tickers?.[state.selectedSymbol];
-      if (!entry) return recompute(false);
-      const d = getTickerData(state.selectedSymbol);
+    async function applyStatsToStep1({ force = false, forceReload = false } = {}) {
+      const data = await loadStatsJson({ forceReload });
+      const sym = state.selectedSymbol;
+      const entry = data?.tickers?.[sym];
+      if (!entry) {
+        refreshSourceTags(sym);
+        return recompute(false);
+      }
+      const d = getTickerData(sym);
       const manual = d.manualFields || {};
+
       if (entry.regime_1d && (force || !manual.trend)) {
         document.getElementById("trend").value = entry.regime_1d === "baisse" ? "bear" : entry.regime_1d === "hausse" ? "bull" : "range";
       }
-      if (entry.suggested_side && (force || !manual.direction)) {
-        document.getElementById("direction").value = entry.suggested_side === "short" ? "short" : "long";
-      }
+      const side = deriveSide(entry);
+      if (force || !manual.direction) document.getElementById("direction").value = side;
       if (typeof entry.rsi_14_1d === "number" && (force || !manual.rsi)) document.getElementById("rsi").value = Math.round(entry.rsi_14_1d);
-      if (typeof entry.ema20_1d === "number" && (force || !manual.emaPrice)) document.getElementById("emaPrice").value = entry.ema20_1d.toFixed(2);
+      if (typeof entry.ema20_1d === "number" && (force || !manual.emaPrice)) document.getElementById("emaPrice").value = Number(entry.ema20_1d).toFixed(2);
       if (typeof entry.vol_ratio_1d === "number" && (force || !manual.chkVolume)) document.getElementById("chkVolume").checked = entry.vol_ratio_1d >= 1.2;
       if (typeof data.fx_usd_eur === "number" && currentAsset().currency !== "EUR" && (force || !manual.fxRate)) {
         state.fxRate = data.fx_usd_eur;
         document.getElementById("fxRate").value = data.fx_usd_eur;
       }
+
+      const levels = deriveLevels(entry, currentAsset());
+      if (levels) {
+        if (force || (!manual.entryPrice && !document.getElementById("entryPrice").value)) document.getElementById("entryPrice").value = levels.entry.toFixed(2);
+        if (force || (!manual.stopPrice && !document.getElementById("stopPrice").value)) document.getElementById("stopPrice").value = levels.sl.toFixed(2);
+        if (force || (!manual.tp1Price && !document.getElementById("tp1Price").value)) document.getElementById("tp1Price").value = levels.tp1.toFixed(2);
+        if (force || (!manual.tp2Price && !document.getElementById("tp2Price").value)) document.getElementById("tp2Price").value = levels.tp2.toFixed(2);
+      }
+
       if (force) {
         d.manualFields = {};
-        state.assetData[state.selectedSymbol] = d;
+        state.assetData[sym] = d;
       }
+      refreshSourceTags(sym);
       recompute(true);
     }
 
     function applyPredictionToPlan() {
       const entry = statsCache?.tickers?.[state.selectedSymbol];
-      if (!entry) return;
-      const side = entry.suggested_side === "short" ? "short" : "long";
-      document.getElementById("direction").value = side;
-      if (entry.suggested_entry) document.getElementById("entryPrice").value = Number(entry.suggested_entry).toFixed(2);
-      if (entry.suggested_sl) document.getElementById("stopPrice").value = Number(entry.suggested_sl).toFixed(2);
-      if (entry.suggested_tp1) document.getElementById("tp1Price").value = Number(entry.suggested_tp1).toFixed(2);
-      if (entry.suggested_tp2) document.getElementById("tp2Price").value = Number(entry.suggested_tp2).toFixed(2);
+      const levels = deriveLevels(entry, currentAsset());
+      if (!levels) return;
+      document.getElementById("direction").value = levels.side;
+      document.getElementById("entryPrice").value = levels.entry.toFixed(2);
+      document.getElementById("stopPrice").value = levels.sl.toFixed(2);
+      document.getElementById("tp1Price").value = levels.tp1.toFixed(2);
+      document.getElementById("tp2Price").value = levels.tp2.toFixed(2);
+      const d = getTickerData(state.selectedSymbol);
+      d.manualFields = {};
+      state.assetData[state.selectedSymbol] = d;
       const info = document.getElementById("autoSlTpInfo");
-      info.textContent = `Moteur prédictif (${side.toUpperCase()}) : SL/TP1/TP2 appliqués depuis stats.json (indicatif, vérifier courtier)`;
+      info.textContent = `Prédiction (${levels.side.toUpperCase()}) : SL/TP1/TP2 appliqués (indicatif, ajustable)`;
       info.classList.remove("hidden");
-      recompute(true, "direction");
+      refreshSourceTags(state.selectedSymbol);
+      recompute(true);
     }
 
     function proposeSlTp() {
       const entry = statsCache?.tickers?.[state.selectedSymbol];
-      const inputEntry = Number(document.getElementById("entryPrice").value || entry?.suggested_entry || 0);
+      const levels = deriveLevels(entry, currentAsset());
+      const inputEntry = Number(document.getElementById("entryPrice").value || levels?.entry || 0);
       if (!inputEntry) return alert("Saisis un prix d'entrée ou clique sur 'Prix repère stats.json'.");
       const asset = currentAsset();
       const side = document.getElementById("direction").value;
-      const atr = entry?.atr_14_1h || entry?.atr_14_1d;
-      const slDist = atr ? Math.max(inputEntry * 0.012, Math.min(atr * 1.5, inputEntry * 0.08)) : inputEntry * ({ low: 0.018, mid: 0.025, high: 0.035 }[asset.profile] || 0.025);
+      const atrPct = Number(entry?.atr_pct_1h || 0);
+      const slDist = atrPct > 0
+        ? Math.max(inputEntry * 0.012, Math.min(inputEntry * (atrPct / 100) * 1.5, inputEntry * 0.08))
+        : inputEntry * ({ low: 0.018, mid: 0.025, high: 0.035 }[asset.profile] || 0.025);
       const sign = side === "short" ? -1 : 1;
       document.getElementById("entryPrice").value = inputEntry.toFixed(2);
       document.getElementById("stopPrice").value = Math.max(0.01, inputEntry - sign * slDist).toFixed(2);
       document.getElementById("tp1Price").value = Math.max(0.01, inputEntry + sign * slDist * 1.5).toFixed(2);
       document.getElementById("tp2Price").value = Math.max(0.01, inputEntry + sign * slDist * 3.0).toFixed(2);
       const info = document.getElementById("autoSlTpInfo");
-      info.textContent = atr ? "Proposition ATR 14 × 1,5 (TP1 1,5R · TP2 3R)" : "Proposition profil (TP1 1,5R · TP2 3R)";
+      info.textContent = atrPct > 0 ? "Proposition ATR 1H × 1,5 (TP1 1,5R · TP2 3R)" : "Proposition profil (TP1 1,5R · TP2 3R)";
       info.classList.remove("hidden");
-      recompute(true);
+      recompute(true, "stopPrice");
     }
 
     function recompute(persist = true, editedId = "") {
@@ -731,8 +814,7 @@
       state.balanceEur = getCurrentBalanceEur();
       state.weeklyPnlEur = getWeeklyPnl(state.journal);
 
-      const metaBadge = document.getElementById("statsMetaBadge");
-      metaBadge.textContent = statsCache?.updated_at_cet ? `stats.json : ${statsCache.updated_at_cet}` : "stats.json : mode manuel";
+      document.getElementById("statsMetaBadge").textContent = `stats.json : ${formatStatsTimestamp(statsCache)}`;
 
       const statsExt = typeof statsEntry?.ema_ext_pct_1d === "number" ? statsEntry.ema_ext_pct_1d : null;
       const hasStrictExt = emaPrice > 0 && entry > 0;
@@ -752,13 +834,14 @@
 
       const pLong = typeof statsEntry?.prob_tp1_long === "number" ? statsEntry.prob_tp1_long : null;
       const pShort = typeof statsEntry?.prob_tp1_short === "number" ? statsEntry.prob_tp1_short : null;
-      const sideSug = (statsEntry?.suggested_side || direction).toUpperCase();
+      const levels = deriveLevels(statsEntry, asset);
+      const sideSug = (levels?.side || direction).toUpperCase();
 
-      document.getElementById("preDiagTitle").textContent = `${sym} — Sens conseillé : ${sideSug} (${statsEntry?.prediction_confidence || "n/a"})`;
+      document.getElementById("preDiagTitle").textContent = `${sym} — Sens conseillé : ${sideSug}`;
       document.getElementById("preDiagChips").innerHTML = [
         pLong !== null ? `<span class="info-pill">LONG ${(pLong * 100).toFixed(1)}% (n=${statsEntry.n_long || 0})</span>` : "",
         pShort !== null ? `<span class="info-pill">SHORT ${(pShort * 100).toFixed(1)}% (n=${statsEntry.n_short || 0})</span>` : "",
-        statsEntry?.suggested_sl ? `<span class="info-pill is-amber">SL ${statsEntry.suggested_sl} · TP1 ${statsEntry.suggested_tp1} · TP2 ${statsEntry.suggested_tp2}</span>` : ""
+        levels ? `<span class="info-pill is-amber">SL ${levels.sl.toFixed(2)} · TP1 ${levels.tp1.toFixed(2)} · TP2 ${levels.tp2.toFixed(2)}</span>` : ""
       ].join("");
       document.getElementById("preDiagSub").textContent = statsEntry
         ? `Régime 1D : ${statsEntry.regime_1d || "neutre"} · Vol 1D : x${statsEntry.vol_ratio_1d ?? "-"} · Extension 1D : ${statsExt ?? "-"}% (estimation statistique, non garantie).`
@@ -774,7 +857,6 @@
       const step2El = document.getElementById("step-2");
       if (hardVetos.length) {
         vetoBanner.hidden = false;
-        vetoBanner.className = "veto-banner veto-hard";
         document.getElementById("veto-reason").textContent = hardVetos.join(" · ");
         document.getElementById("veto-action").textContent = vetoOverrideActive ? "Dérogation test active." : "Bloqué : attendre repli ≤ 6% ou dérogation test.";
         step2El.classList.toggle("step2-locked", !vetoOverrideActive);
@@ -809,8 +891,7 @@
         `Gain TP2 net frais : <strong>${fmtEur(gain2)}</strong> · Indicatif après PFU 31,4 % : <strong>${fmtEur(gain2 > 0 ? gain2 * (1 - PFU_RATE) : gain2)}</strong>`;
 
       const probActive = direction === "short" ? pShort : pLong;
-      const tp1Box = document.getElementById("tp1-verdict");
-      tp1Box.textContent = probActive !== null
+      document.getElementById("tp1-verdict").textContent = probActive !== null
         ? `Historique ${sym} (${direction.toUpperCase()}) : ${(probActive * 100).toFixed(1)}% sur TP1 (1,5R) — non garanti.`
         : "Historique indisponible pour ce sens.";
 
@@ -872,7 +953,7 @@
           captureFieldsToTicker();
           state.selectedSymbol = a.symbol;
           loadFieldsFromTicker(a.symbol);
-          await applyStatsToStep1({ force: false });
+          await applyStatsToStep1({ force: false, forceReload: false });
           renderWatchlist();
           renderTradingView(true);
         };
@@ -952,16 +1033,16 @@
     document.getElementById("applyPredictionBtn").onclick = applyPredictionToPlan;
     document.getElementById("autoSlTpBtn").onclick = proposeSlTp;
     document.getElementById("useRefPriceBtn").onclick = () => {
-      const p = statsCache?.tickers?.[state.selectedSymbol]?.suggested_entry;
-      if (p) { document.getElementById("entryPrice").value = Number(p).toFixed(2); recompute(true); }
+      const levels = deriveLevels(statsCache?.tickers?.[state.selectedSymbol], currentAsset());
+      if (levels?.entry) { document.getElementById("entryPrice").value = levels.entry.toFixed(2); recompute(true, "entryPrice"); }
     };
-    document.getElementById("applyStatsBtn").onclick = () => applyStatsToStep1({ force: true });
+    document.getElementById("applyStatsBtn").onclick = () => applyStatsToStep1({ force: true, forceReload: true });
     document.getElementById("syncFxStatsBtn").onclick = async () => {
-      const d = await loadStatsJson();
+      const d = await loadStatsJson({ forceReload: true });
       if (typeof d?.fx_usd_eur === "number") { document.getElementById("fxRate").value = d.fx_usd_eur; recompute(true, "fxRate"); }
     };
     document.getElementById("veto-override-btn").onclick = () => { vetoOverrideActive = !vetoOverrideActive; recompute(false); };
-    document.getElementById("resetAssetBtn").onclick = async () => { state.assetData[state.selectedSymbol] = defaultTickerData(); loadFieldsFromTicker(state.selectedSymbol); await applyStatsToStep1({ force: true }); };
+    document.getElementById("resetAssetBtn").onclick = async () => { state.assetData[state.selectedSymbol] = defaultTickerData(); loadFieldsFromTicker(state.selectedSymbol); await applyStatsToStep1({ force: true, forceReload: true }); };
     document.getElementById("weeklyStopInput").onchange = (e) => { const v = Number(e.target.value); state.weeklyStopEur = Number.isFinite(v) && v < 0 ? v : -30; recompute(false); syncAll(); };
     document.getElementById("balanceInput").onchange = (e) => { const v = Number(e.target.value); state.baseBalanceEur = Number.isFinite(v) && v >= 0 ? v : 500; recompute(false); syncAll(); };
 
@@ -1029,7 +1110,7 @@
     document.getElementById("balanceInput").value = state.baseBalanceEur.toFixed(2);
     loadFieldsFromTicker(state.selectedSymbol);
     renderWatchlist(); renderPositions(); renderJournal(); renderMemo(); recompute(false);
-    loadStatsJson().then(() => applyStatsToStep1({ force: false }));
+    loadStatsJson({ forceReload: true }).then(() => applyStatsToStep1({ force: false, forceReload: false }));
   </script>
 </body>
 </html>
