@@ -29,4 +29,3 @@ jobs:
             git commit -m "chore: update stats.json"
             git push
           fi
-
