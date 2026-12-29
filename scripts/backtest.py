@@ -1,10 +1,11 @@
-Import json
+import json
 import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
+from zoneinfo import ZoneInfo
 
 API_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
 OUT_PATH = Path("stats.json")
@@ -17,6 +18,7 @@ TICKERS = [
 ]
 
 R_TARGET = 1.5
+R_TARGET_2 = 3.0
 ATR_PERIOD = 14
 ATR_MULT_SL = 1.5
 RSI_PERIOD = 14
@@ -24,6 +26,7 @@ EMA_PERIOD = 20
 LOOKAHEAD_BARS = 40
 STEP_BARS = 5
 SLEEP_SECONDS = 10
+PARIS_TZ = ZoneInfo("Europe/Paris")
 
 
 def fetch_json(url: str):
@@ -72,6 +75,8 @@ def compute_ema(values, period: int = EMA_PERIOD):
 
 
 def compute_atr(bars, idx: int, period: int = ATR_PERIOD):
+    if idx < period:
+        return 0.0
     trs = []
     for j in range(idx - period + 1, idx + 1):
         high = bars[j]["high"]
@@ -195,9 +200,11 @@ def estimate_tp1_probs(bars):
 def compute_1h_snapshot(bars):
     closes = [b["close"] for b in bars]
     last_close = closes[-1]
-    atr_pct = (compute_atr(bars, len(bars) - 1, ATR_PERIOD) / last_close) * 100.0 if last_close else 0.0
+    atr_1h = compute_atr(bars, len(bars) - 1, ATR_PERIOD)
+    atr_pct = (atr_1h / last_close) * 100.0 if last_close else 0.0
     return {
         "last_close_1h": round(last_close, 4),
+        "atr_14_1h": round(atr_1h, 4),
         "atr_pct_1h": round(atr_pct, 2),
         "rsi_14_1h": compute_rsi(closes, RSI_PERIOD),
     }
@@ -209,6 +216,11 @@ def compute_1d_snapshot(bars_1d):
     last_close = closes[-1]
     ema20_1d = compute_ema(closes, EMA_PERIOD)
     ema20_prev = compute_ema(closes[:-5], EMA_PERIOD) if len(closes) > EMA_PERIOD + 5 else ema20_1d
+    atr_1d = compute_atr(bars_1d, len(bars_1d) - 1, ATR_PERIOD)
+
+    window_20 = bars_1d[-20:] if len(bars_1d) >= 20 else bars_1d
+    support_1d = min(b["low"] for b in window_20)
+    resistance_1d = max(b["high"] for b in window_20)
 
     ema_ext_pct_1d = None
     regime_1d = "neutre"
@@ -233,10 +245,60 @@ def compute_1d_snapshot(bars_1d):
         "last_close_1d": round(last_close, 4),
         "ema20_1d": round(ema20_1d, 4) if ema20_1d is not None else None,
         "ema_ext_pct_1d": ema_ext_pct_1d,
+        "atr_14_1d": round(atr_1d, 4),
+        "support_1d": round(support_1d, 4),
+        "resistance_1d": round(resistance_1d, 4),
         "rsi_14_1d": compute_rsi(closes, RSI_PERIOD),
         "regime_1d": regime_1d,
         "vol_ratio_1d": vol_ratio_1d,
         "vol_is_closed_bar": vol_is_closed_bar,
+    }
+
+
+def build_prediction_levels(entry: dict):
+    ref_price = entry.get("last_close_1h") or entry.get("last_close_1d")
+    if not ref_price or ref_price <= 0:
+        return {}
+
+    p_long = entry.get("prob_tp1_long")
+    p_short = entry.get("prob_tp1_short")
+    regime = entry.get("regime_1d", "neutre")
+
+    score_long = (p_long * 100 if isinstance(p_long, (int, float)) else 35) + (12 if regime == "hausse" else 0)
+    score_short = (p_short * 100 if isinstance(p_short, (int, float)) else 35) + (12 if regime == "baisse" else 0)
+
+    if abs(score_long - score_short) < 5:
+        side = "short" if regime == "baisse" else "long"
+    else:
+        side = "long" if score_long >= score_short else "short"
+
+    atr = entry.get("atr_14_1h") or entry.get("atr_14_1d") or (ref_price * 0.025)
+    sl_dist = max(ref_price * 0.012, min(atr * ATR_MULT_SL, ref_price * 0.08))
+
+    if side == "long":
+        sl = ref_price - sl_dist
+        tp1 = ref_price + sl_dist * R_TARGET
+        tp2 = ref_price + sl_dist * R_TARGET_2
+    else:
+        sl = ref_price + sl_dist
+        tp1 = ref_price - sl_dist * R_TARGET
+        tp2 = ref_price - sl_dist * R_TARGET_2
+
+    chosen_prob = p_short if side == "short" else p_long
+    confidence = "faible"
+    if isinstance(chosen_prob, (int, float)):
+        if chosen_prob >= 0.45:
+            confidence = "eleve"
+        elif chosen_prob >= 0.36:
+            confidence = "moyen"
+
+    return {
+        "suggested_side": side,
+        "suggested_entry": round(ref_price, 4),
+        "suggested_sl": round(max(0.01, sl), 4),
+        "suggested_tp1": round(max(0.01, tp1), 4),
+        "suggested_tp2": round(max(0.01, tp2), 4),
+        "prediction_confidence": confidence,
     }
 
 
@@ -282,10 +344,12 @@ def main():
                 if bars_1d:
                     entry.update(compute_1d_snapshot(bars_1d))
 
+                entry.update(build_prediction_levels(entry))
                 tickers_out[sym] = entry
                 ok_count += 1
                 print(
-                    f"[OK] {sym}: L={entry.get('prob_tp1_long')}(n={entry.get('n_long')}) "
+                    f"[OK] {sym}: side={entry.get('suggested_side')} "
+                    f"L={entry.get('prob_tp1_long')}(n={entry.get('n_long')}) "
                     f"S={entry.get('prob_tp1_short')}(n={entry.get('n_short')}) "
                     f"reg={entry.get('regime_1d')}"
                 )
@@ -302,8 +366,12 @@ def main():
     except Exception as exc:
         print(f"[WARN] FX USD/EUR indisponible: {exc}")
 
+    now_utc = datetime.now(timezone.utc)
+    now_paris = now_utc.astimezone(PARIS_TZ)
+
     payload = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": now_utc.isoformat(),
+        "updated_at_cet": now_paris.strftime("%d/%m/%Y %H:%M %Z"),
         "baseline_r": R_TARGET,
         "model": "atr_1h_v2_raw_ls",
         "fx_usd_eur": fx_usd_eur if fx_usd_eur is not None else existing.get("fx_usd_eur"),
