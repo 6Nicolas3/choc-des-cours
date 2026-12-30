@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choc des Cours — V4.7.4 Copilot CTO</title>
+  <title>Choc des Cours — V5 Copilot CTO</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -21,6 +21,7 @@
       --red-neon: #ef4444;
       --blue: #2563eb;
       --amber: #d97706;
+      --orange: #f97316;
     }
     * { box-sizing: border-box; }
     body {
@@ -66,7 +67,6 @@
     .btn-amber { background: var(--amber); color: #09101a; }
     .btn-sm { padding: 7px 11px; min-height: 36px; font-size: 12px; border-radius: 8px; }
 
-    /* HEADER STYLE BANNIÈRE DORÉE */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -95,18 +95,8 @@
       color: transparent;
       filter: drop-shadow(0 2px 10px rgba(212, 163, 89, 0.32));
     }
-    .brand-subtitle {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: #f4dfba;
-    }
-    .brand-meta {
-      font-size: 11px;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-    }
+    .brand-subtitle { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: #f4dfba; }
+    .brand-meta { font-size: 11px; letter-spacing: 0.8px; color: var(--muted); }
 
     .stats-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .stat {
@@ -118,396 +108,142 @@
     }
     .stat small { display: block; color: var(--muted); font-size: 10px; }
     .stat strong { font-size: 13px; }
+
     .container { max-width: 1380px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab {
-      padding: 9px 14px;
-      min-height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
+      padding: 9px 14px; min-height: 40px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+      cursor: pointer; font-weight: 600; font-size: 13px;
     }
     .tab.active { background: var(--panel-2); color: var(--text); border-color: #3b82f6; }
 
-    /* VERDICT SYNTHÈSE 1 LIGNE */
+    /* Cockpit V2 strip */
+    .v2-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel);
+    }
+    .v2-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .v2-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .filter-chip {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .filter-chip.is-active { border-color: var(--orange); color: #fed7aa; background: rgba(249, 115, 22, 0.16); }
+
     #global-verdict {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(13, 22, 38, 0.94);
-      font-size: 14px;
-      font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(13, 22, 38, 0.94); font-size: 14px; font-weight: 700;
     }
     #global-verdict.gv-ok { border-color: rgba(34, 197, 94, 0.65); background: rgba(22, 163, 74, 0.16); color: #86efac; }
     #global-verdict.gv-warn { border-color: rgba(245, 158, 11, 0.65); background: rgba(217, 119, 6, 0.18); color: #fde68a; }
     #global-verdict.gv-stop { border-color: rgba(239, 68, 68, 0.72); background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
     .gv-reason { font-size: 12.5px; font-weight: 600; color: #f8fafc; opacity: 0.92; }
 
-    /* BANDEAU VS STYLE HUD / NÉON */
     #vs-banner {
-      display: grid;
-      grid-template-columns: 220px 1fr 220px;
-      align-items: center;
-      gap: 20px;
-      padding: 18px 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid; grid-template-columns: 220px 1fr 220px; align-items: center; gap: 20px;
+      padding: 18px 20px; border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.25);
       background:
         radial-gradient(circle at 12% 50%, rgba(22, 163, 74, 0.30), transparent 45%),
         radial-gradient(circle at 88% 50%, rgba(220, 38, 38, 0.30), transparent 45%),
         linear-gradient(90deg, #061b14 0%, #0a1220 50%, #22090d 100%);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
     }
-    #vs-banner.has-veto-hard {
-      border-color: rgba(239, 68, 68, 0.65);
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(239, 68, 68, 0.2);
-    }
-    #vs-banner.has-veto-soft {
-      border-color: rgba(245, 158, 11, 0.58);
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 158, 11, 0.16);
-    }
-    .veto-banner.vs-veto-inline {
-      width: 100%;
-      max-width: 680px;
-      margin-top: 2px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: rgba(8, 14, 24, 0.78);
-    }
+    #vs-banner.has-veto-hard { border-color: rgba(239, 68, 68, 0.65); }
+    #vs-banner.has-veto-soft { border-color: rgba(245, 158, 11, 0.58); }
+    .veto-banner.vs-veto-inline { width: 100%; max-width: 680px; padding: 11px 14px; border-radius: 12px; background: rgba(8, 14, 24, 0.78); }
     .vs-side { display: grid; justify-items: center; gap: 8px; text-align: center; }
-    .vs-animal {
-      height: 132px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
-    }
+    .vs-animal { height: 132px; width: auto; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
     .vs-pct { font-size: 20px; font-weight: 800; letter-spacing: 0.8px; }
-    .vs-pct.long { color: #4ade80; text-shadow: 0 0 12px rgba(34, 197, 94, 0.45); }
-    .vs-pct.short { color: #f87171; text-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
-
+    .vs-pct.long { color: #4ade80; }
+    .vs-pct.short { color: #f87171; }
     .vs-center { display: grid; gap: 12px; justify-items: center; }
-    .vs-emblem {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 900;
-      font-size: 28px;
-      letter-spacing: 2px;
-      font-style: italic;
-      color: #f8fafc;
-      text-shadow: -2px 0 12px rgba(34, 197, 94, 0.75), 2px 0 12px rgba(239, 68, 68, 0.75);
-    }
-    .vs-wing-left {
-      width: 64px;
-      height: 3px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, transparent, #22c55e);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
-    }
-    .vs-wing-right {
-      width: 64px;
-      height: 3px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #ef4444, transparent);
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
-    }
-    .vs-gauge-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 560px;
-      height: 24px;
-      border-radius: 8px;
-      background: #0d1624;
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      overflow: hidden;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.22), inset 0 2px 8px rgba(0, 0, 0, 0.75);
-    }
-    .vs-gauge-fill-long {
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 50%;
-      background: linear-gradient(90deg, #047857, #22c55e);
-      transition: width 0.25s ease;
-    }
-    .vs-gauge-fill-short {
-      position: absolute;
-      right: 0; top: 0; bottom: 0;
-      width: 50%;
-      background: linear-gradient(90deg, #ef4444, #991b1b);
-      transition: width 0.25s ease;
-    }
-    .vs-ticks {
-      position: absolute;
-      inset: 0;
-      background-image: repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent calc(10% - 1px),
-        rgba(255, 255, 255, 0.25) calc(10% - 1px),
-        rgba(255, 255, 255, 0.25) 10%
-      );
-      pointer-events: none;
-    }
-    .vs-cursor {
-      position: absolute;
-      top: -3px;
-      bottom: -3px;
-      width: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #ecfdf5;
-      border-radius: 99px;
-      box-shadow: 0 0 12px #4ade80, 0 0 6px #fff;
-      transition: left 0.25s ease;
-    }
-    .vs-verdict {
-      padding: 8px 20px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.5px;
-      border: 1px solid #22c55e;
-      background: rgba(22, 163, 74, 0.18);
-      color: #86efac;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.22);
-      text-align: center;
-    }
-    .vs-verdict.is-veto {
-      border-color: #ef4444;
-      background: rgba(220, 38, 38, 0.2);
-      color: #fca5a5;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.22);
-    }
-    .vs-verdict.is-warn {
-      border-color: #f59e0b;
-      background: rgba(217, 119, 6, 0.2);
-      color: #fcd34d;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
-    }
+    .vs-emblem { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 28px; letter-spacing: 2px; font-style: italic; }
+    .vs-wing-left { width: 64px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #22c55e); }
+    .vs-wing-right { width: 64px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, #ef4444, transparent); }
+    .vs-gauge-wrap { position: relative; width: 100%; max-width: 560px; height: 24px; border-radius: 8px; background: #0d1624; border: 1px solid rgba(56, 189, 248, 0.42); overflow: hidden; }
+    .vs-gauge-fill-long { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #047857, #22c55e); transition: width 0.25s ease; }
+    .vs-gauge-fill-short { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #ef4444, #991b1b); transition: width 0.25s ease; }
+    .vs-ticks { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent, transparent calc(10% - 1px), rgba(255,255,255,0.25) calc(10% - 1px), rgba(255,255,255,0.25) 10%); pointer-events: none; }
+    .vs-cursor { position: absolute; top: -3px; bottom: -3px; width: 4px; left: 50%; transform: translateX(-50%); background: #ecfdf5; border-radius: 99px; transition: left 0.25s ease; }
+    .vs-verdict { padding: 8px 20px; border-radius: 12px; font-weight: 800; font-size: 13px; border: 1px solid #22c55e; background: rgba(22, 163, 74, 0.18); color: #86efac; }
+    .vs-verdict.is-veto { border-color: #ef4444; background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+    .vs-verdict.is-warn { border-color: #f59e0b; background: rgba(217, 119, 6, 0.2); color: #fcd34d; }
     .vs-conviction { font-size: 14px; font-weight: 700; color: #f1f5f9; text-align: center; }
 
-    /* BANNIÈRE VETO */
-    .veto-banner {
-      padding: 13px 18px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(13, 22, 38, 0.94);
-      display: grid;
-      gap: 7px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-    }
-    .veto-banner.veto-soft {
-      border-color: rgba(245, 158, 11, 0.58);
-      background: linear-gradient(90deg, rgba(120, 53, 15, 0.42), rgba(13, 22, 38, 0.96));
-    }
-    .veto-banner.veto-hard {
-      border-color: rgba(239, 68, 68, 0.68);
-      background: linear-gradient(90deg, rgba(127, 29, 29, 0.48), rgba(13, 22, 38, 0.96));
-    }
+    .veto-banner { padding: 13px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(13, 22, 38, 0.94); display: grid; gap: 7px; }
+    .veto-banner.veto-soft { border-color: rgba(245, 158, 11, 0.58); background: linear-gradient(90deg, rgba(120, 53, 15, 0.42), rgba(13, 22, 38, 0.96)); }
+    .veto-banner.veto-hard { border-color: rgba(239, 68, 68, 0.68); background: linear-gradient(90deg, rgba(127, 29, 29, 0.48), rgba(13, 22, 38, 0.96)); }
     .veto-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .veto-top-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .veto-badge {
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.24);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.5);
-    }
-    .veto-banner.veto-soft .veto-badge {
-      background: rgba(245, 158, 11, 0.24);
-      color: #fde68a;
-      border-color: rgba(251, 191, 36, 0.5);
-    }
-    .veto-level-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.7);
-    }
+    .veto-badge { font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; background: rgba(239, 68, 68, 0.24); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.5); }
+    .veto-banner.veto-soft .veto-badge { background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.5); }
+    .veto-level-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0; background: rgba(15, 23, 42, 0.7); }
     .veto-reason { font-size: 13px; color: #f8fafc; font-weight: 700; }
     .veto-action { margin: 0; font-size: 13px; line-height: 1.45; color: #e2e8f0; }
     .veto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .veto-override-btn {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 11px;
-      min-height: 36px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.38);
-      background: rgba(15, 23, 42, 0.85);
-      color: #e2e8f0;
-      cursor: pointer;
-    }
-    .veto-override-btn.is-active {
-      border-color: rgba(251, 191, 36, 0.85);
-      background: rgba(217, 119, 6, 0.25);
-      color: #fde68a;
-    }
+    .veto-override-btn { font-size: 12px; font-weight: 700; padding: 6px 11px; min-height: 36px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.38); background: rgba(15, 23, 42, 0.85); color: #e2e8f0; cursor: pointer; }
+    .veto-override-btn.is-active { border-color: rgba(251, 191, 36, 0.85); background: rgba(217, 119, 6, 0.25); color: #fde68a; }
     .veto-override-state { font-size: 12px; color: #fbbf24; font-weight: 700; }
 
-    /* VERROU STRICT ÉTAPE 2 */
     .step2-locked-body { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }
-    .step-gate-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+    .step-gate-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
     .step-gate-pill.is-go { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.55); }
     .step-gate-pill.is-nogo { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.6); }
 
-    /* VERDICT TP1 */
-    #tp1-verdict {
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.78);
-      display: grid;
-      gap: 4px;
-    }
+    #tp1-verdict { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.78); display: grid; gap: 4px; }
     #tp1-verdict.tone-green { border-color: #22c55e; background: rgba(34, 197, 94, 0.14); color: #86efac; }
     #tp1-verdict.tone-orange { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
     #tp1-verdict.tone-red { border-color: #ef4444; background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
     .tp1-verdict-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
     .tp1-verdict-sub { font-size: 12px; opacity: 0.9; }
 
-    /* REPÈRE THÈME */
-    .theme-guard {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(17, 30, 51, 0.78);
-      font-size: 12.5px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      align-items: center;
-    }
+    .theme-guard { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(17, 30, 51, 0.78); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
     .theme-guard strong { color: var(--text); }
     .theme-guard.is-warn { border-color: rgba(245, 158, 11, 0.6); background: rgba(217, 119, 6, 0.14); color: #fde68a; }
     .theme-guard.is-info { border-color: rgba(56, 189, 248, 0.45); background: rgba(37, 99, 235, 0.12); color: #bae6fd; }
 
-    /* SIZING AUTO / LIBRE + SUGGESTION */
-    .sizing-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: end;
-      justify-content: space-between;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-    }
+    .sizing-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); }
     .sizing-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
     .sizing-mode-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
-    .sizing-mode-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 12px;
-      min-height: 40px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .sizing-mode-btn { border: 0; background: transparent; color: var(--muted); padding: 8px 12px; min-height: 40px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .sizing-mode-btn.is-active { background: rgba(37, 99, 235, 0.32); color: var(--text); }
-    .sizing-suggestion {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      font-size: 12.5px;
-      color: var(--text);
-    }
+    .sizing-suggestion { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12.5px; }
 
-    .grid-main { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
+    .grid-main { display: grid; grid-template-columns: 245px 1fr; gap: 14px; align-items: start; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
     .form-grid > label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
-    .form-grid > label > span, .asset-currency { white-space: nowrap; display: inline; }
-    input, select, textarea {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      min-height: 40px;
-      font-family: inherit;
-      font-size: 13px;
-      width: 100%;
-    }
+    input, select, textarea { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; min-height: 40px; font-family: inherit; font-size: 13px; width: 100%; }
     .field-help { font-size: 11px; line-height: 1.35; color: #7f95ba; padding-left: 2px; }
-    .field-help strong { color: #c7d7f2; font-weight: 600; }
-    .check-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
+    .check-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); font-size: 13px; }
     .check-row label { display: flex; align-items: center; gap: 7px; color: var(--text); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; min-height: 18px; }
     .veto-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(220, 38, 38, 0.5); background: rgba(220, 38, 38, 0.14); font-size: 13px; color: #fecaca; }
     .ok-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(22, 163, 74, 0.5); background: rgba(22, 163, 74, 0.14); font-size: 13px; color: #bbf7d0; }
     .warn-box { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(217, 119, 6, 0.14); font-size: 12px; color: #fde68a; }
     .info-box { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(37, 99, 235, 0.12); font-size: 12px; color: #bae6fd; line-height: 1.45; }
-    .info-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
+    .info-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
     .info-pill.is-amber { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(217, 119, 6, 0.15); }
     .info-pill.is-green { border-color: rgba(34, 197, 94, 0.55); color: #86efac; background: rgba(22, 163, 74, 0.16); }
-    .watchlist-list { display: grid; gap: 7px; max-height: 760px; overflow: auto; }
-    .watchlist-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 11px;
-      min-height: 44px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      cursor: pointer;
-    }
+    .info-pill.is-red { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(220, 38, 38, 0.16); }
+
+    .watchlist-list { display: grid; gap: 7px; max-height: 780px; overflow: auto; }
+    .watchlist-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; }
     .watchlist-item.active { border-color: #3b82f6; background: rgba(37, 99, 235, 0.14); }
+    .sig-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+    .sig-trade { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .sig-watch { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .sig-no_trade { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; }
+
     .tv-box { height: 420px; border-radius: 10px; overflow: hidden; background: #070d17; border: 1px solid var(--border); }
     .pos-item, .journal-item { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); }
     .pos-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .hidden { display: none !important; }
 
-    /* MÉMO GRAPHIQUE */
     .memo-mode { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
     .memo-mode-btn { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; min-height: 36px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .memo-mode-btn.is-active { background: rgba(37, 99, 235, 0.28); color: var(--text); }
@@ -526,9 +262,6 @@
     .memo-img-wrap.is-missing { cursor: default; }
     .memo-img-wrap.is-missing img { display: none; }
     .memo-img-wrap.is-missing .memo-fallback { display: flex; }
-    .memo-card h3 { margin: 0; font-size: 14px; }
-    .memo-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-    .memo-card p strong { color: var(--text); }
     .memo-check { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
     .memo-check input[type="checkbox"] { width: auto; }
     .memo-lightbox { position: fixed; inset: 0; z-index: 100000; background: rgba(2, 6, 23, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; }
@@ -536,10 +269,12 @@
     .memo-lightbox img { max-width: 96vw; max-height: 78vh; border-radius: 12px; border: 1px solid var(--border); }
     .memo-lightbox-close { position: fixed; top: 14px; right: 14px; }
 
+    .toast { position: fixed; right: 16px; bottom: 16px; background: #1e293b; border: 1px solid var(--orange); color: var(--text); padding: 9px 13px; border-radius: 10px; font-size: 12.5px; z-index: 10000; }
+
     @media (max-width: 960px) {
       .topbar { padding: 14px; }
       .grid-main { grid-template-columns: 1fr; }
-      .watchlist-list { max-height: 210px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+      .watchlist-list { max-height: 220px; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
       .tv-box { height: 320px; }
       #vs-banner { grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
       .vs-center { grid-column: 1 / -1; order: -1; }
@@ -552,9 +287,9 @@
 <body>
   <div id="splashScreen" role="dialog" aria-modal="true" aria-label="Écran d'accueil Choc des Cours">
     <div style="width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;">
-      <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS</div>
+      <div style="color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 10px rgba(0,0,0,.8);">CHOC DES COURS V5</div>
       <div style="width:100%;height:4px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;">
-        <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 2400ms linear;"></div>
+        <div id="cdcSplashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width 2000ms linear;"></div>
       </div>
     </div>
   </div>
@@ -562,8 +297,8 @@
   <header class="topbar">
     <div class="brand-hero">
       <h1 class="brand-title">Choc des Cours</h1>
-      <div class="brand-subtitle">Prédiction &amp; Signaux Boursiers</div>
-      <div class="brand-meta">V4.7.4 Copilot &amp; Journal CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
+      <div class="brand-subtitle">V5 Copilot CTO · Fusion V2 + V4.7.4</div>
+      <div class="brand-meta">PFU 31,4 % · Garde-fous CTO · <span id="syncStatus">Firebase : mes-apps-sync (déconnecté)</span></div>
     </div>
     <div class="stats-row">
       <div class="stat"><small>Solde (EUR)</small><strong id="statBalance">500,00 €</strong></div>
@@ -576,11 +311,30 @@
   </header>
 
   <main class="container">
+    <section class="v2-strip" aria-label="Cockpit V2">
+      <div class="v2-pills">
+        <span class="info-pill" id="v2FreshPill">Fraîcheur V2 : —</span>
+        <span class="info-pill" id="v2RegimePill">SPY : —</span>
+        <span class="info-pill" id="v2CreditsPill">API : —</span>
+        <span class="info-pill" id="v2LedgerPill">Ledger V2 : —</span>
+      </div>
+      <div class="v2-filters">
+        <button type="button" class="filter-chip is-active" data-status-filter="all">Tous</button>
+        <button type="button" class="filter-chip" data-status-filter="trade">TRADE</button>
+        <button type="button" class="filter-chip" data-status-filter="watch">WATCH</button>
+        <button type="button" class="filter-chip" data-status-filter="no_trade">NO TRADE</button>
+        <label class="info-pill" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="hideShortCash" style="width:auto;min-height:auto;" />
+          Masquer SHORT cash
+        </label>
+      </div>
+    </section>
+
     <nav class="tabs" aria-label="Navigation principale">
       <button class="tab active" data-tab="calc">Calculateur &amp; Graphique</button>
       <button class="tab" data-tab="positions">Positions ouvertes</button>
       <button class="tab" data-tab="profiles">Profils &amp; Règles</button>
-      <button class="tab" data-tab="journal">Journal</button>
+      <button class="tab" data-tab="journal">Journal &amp; Ledger V2</button>
       <button class="tab" data-tab="memo">Mémo graphique</button>
     </nav>
 
@@ -618,15 +372,11 @@
               <span id="veto-reason" class="veto-reason">Extension EMA 20 &gt; 6 %</span>
             </div>
             <div class="veto-controls">
-              <button type="button" id="veto-override-btn" class="veto-override-btn">
-                Dérogation test (risque max 7,50 €)
-              </button>
+              <button type="button" id="veto-override-btn" class="veto-override-btn">Dérogation test</button>
               <span id="veto-override-state" class="veto-override-state"></span>
             </div>
           </div>
-          <p id="veto-action" class="veto-action">
-            Ne pas entrer en Étape 2 — attendre un retour ≤ 6 % ou une clôture propre.
-          </p>
+          <p id="veto-action" class="veto-action">Étape 2 verrouillée — attendre un retour ≤ 6 % ou activer une dérogation test.</p>
         </div>
       </div>
 
@@ -656,14 +406,21 @@
               <span class="info-pill" id="chartSymbolBadge">NASDAQ:RIVN</span>
               <span class="info-pill is-amber">Différé 15 min possible</span>
             </div>
-            <a id="openTvLink" class="btn btn-ghost btn-sm" href="https://www.tradingview.com/chart/?symbol=NASDAQ:RIVN" target="_blank" rel="noopener noreferrer">
-              Ouvrir dans TradingView ↗
-            </a>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="tvIntervalSelect" aria-label="Échelle TV" style="width:auto;min-height:36px;padding:5px 8px;font-size:12px;">
+                <option value="60" selected>1H (60)</option>
+                <option value="15">15m (15)</option>
+                <option value="D">1D (D)</option>
+              </select>
+              <button id="copyPlanBtn" class="btn btn-ghost btn-sm" type="button">Copier plan</button>
+              <a id="openTvLink" class="btn btn-ghost btn-sm" href="https://www.tradingview.com/chart/?symbol=NASDAQ:RIVN" target="_blank" rel="noopener noreferrer">
+                Ouvrir dans TradingView ↗
+              </a>
+            </div>
           </div>
           <div id="tvChart" class="tv-box"></div>
         </div>
 
-        <!-- ÉTAPE 1 : DÉCISION GO / NO-GO -->
         <div class="card">
           <div class="card-header">
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -676,6 +433,7 @@
             </div>
           </div>
           <div id="statsHint" class="info-pill" style="justify-self:start;">Stats 1D/1H : chargement...</div>
+          <div id="cacheWarn" class="warn-box hidden"></div>
           <div class="form-grid">
             <label>Régime / Tendance (1D)
               <select id="trend">
@@ -683,31 +441,26 @@
                 <option value="bear">Baisse nette</option>
                 <option value="range">Range (à filtrer)</option>
               </select>
-              <span class="field-help">Contexte 1D avant choix du sens en Étape 2.</span>
             </label>
             <label>RSI (14) — informatif (1D)
               <input id="rsi" type="number" value="56" min="1" max="99" />
-              <span class="field-help">Zone saine : <strong>45–68</strong>. &gt; 70 = suracheté.</span>
             </label>
             <label><span>EMA 20 (<span class="asset-currency">USD</span> · 1D)</span>
               <input id="emaPrice" type="number" step="0.01" placeholder="ex. 12.90" />
-              <span class="field-help">Moyenne mobile 20j (1D) pour mesurer l'extension.</span>
             </label>
             <label>Extension vs EMA (%) (auto)
               <input id="emaExt" type="text" value="" placeholder="Prix d'entrée requis" readonly />
-              <span id="emaExtHelp" class="field-help"><strong>&gt; 6 % = veto bloquant</strong> (sur prix d'entrée).</span>
+              <span id="emaExtHelp" class="field-help"><strong>&gt; 6 % = veto bloquant</strong>.</span>
             </label>
             <label>Jours avant résultats
               <input id="earningsDays" type="number" value="30" min="0" />
-              <span class="field-help"><strong>&lt; 7 j = veto bloquant</strong>.</span>
             </label>
             <label>FX USD/EUR (global)
               <input id="fxRate" type="number" value="0.93" step="0.005" />
-              <span class="field-help">Conversion dollar → euro (ex. <code>0,93</code> · manuel).</span>
+              <span id="fxSuggestedHint" class="field-help">Manuel · EUR/USD V2 : —</span>
             </label>
             <label>Score contexte (/100) (auto)
               <input id="signalScore" type="number" value="0" readonly />
-              <span class="field-help">Seuil d'ouverture Étape 2 : <strong>≥ 65/100</strong>.</span>
             </label>
           </div>
           <div class="check-row">
@@ -716,12 +469,8 @@
           </div>
           <div id="rsiAlert" class="warn-box hidden"></div>
           <div id="vetoStatus" class="ok-box">Aucun veto actif.</div>
-          <div class="info-box">
-            <strong>Ce que l'appli ne voit pas :</strong> annonces macroéconomiques soudaines, gaps d'ouverture, écart acheteur/vendeur (spread) et liquidité du carnet d'ordres.
-          </div>
         </div>
 
-        <!-- ÉTAPE 2 : SENS + MONTANTS & NIVEAUX -->
         <div id="step-2" class="card">
           <div class="card-header">
             <div>
@@ -730,20 +479,20 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <span class="info-pill" id="fxBadge">FX USD/EUR : 0,930</span>
+              <button id="importV2PlanBtn" class="btn btn-ghost btn-sm" type="button" disabled>Importer plan V2</button>
               <button id="autoSlTpBtn" class="btn btn-amber btn-sm" type="button">Proposer SL / TP</button>
             </div>
           </div>
 
           <div id="step2LockNotice" class="veto-box hidden">
-            Étape 2 verrouillée par l'Étape 1. Corrige le veto ou active une <strong>Dérogation test</strong> dans la bannière ci-dessus.
+            Étape 2 verrouillée par l'Étape 1. Corrige le veto ou active une <strong>Dérogation test</strong>.
           </div>
 
           <div id="step2Body" style="display:grid; gap:12px;">
             <div id="tp1-verdict" aria-live="polite"></div>
             <div id="theme-guard" class="theme-guard" aria-live="polite"></div>
 
-            <!-- MODE AUTO / MONTANT LIBRE + MEILLEURE SOMME -->
-            <div class="sizing-bar" aria-label="Mode de dimensionnement du montant">
+            <div class="sizing-bar">
               <div class="sizing-controls">
                 <div class="sizing-mode-toggle" role="group" aria-label="Mode de calcul">
                   <button type="button" id="sizingModeAutoBtn" class="sizing-mode-btn is-active">Auto (Risque)</button>
@@ -765,29 +514,23 @@
               <label>Sens de l'ordre (Étape 2)
                 <select id="direction">
                   <option value="long">LONG (Achat)</option>
-                  <option value="short">SHORT (Vente)</option>
+                  <option value="short">SHORT (Vente — repère hors CTO cash)</option>
                 </select>
-                <span class="field-help"><strong>LONG</strong> = hausse · <strong>SHORT</strong> = baisse.</span>
               </label>
               <label><span>Prix d'entrée (<span class="asset-currency">USD</span> · 1H)</span>
                 <input id="entryPrice" type="number" value="13.36" step="0.01" />
-                <span class="field-help">Prix actuel vérifié sur ton courtier.</span>
               </label>
               <label><span>Stop Loss (<span class="asset-currency">USD</span> · 1H)</span>
                 <input id="stopPrice" type="number" value="12.70" step="0.01" />
-                <span class="field-help">Sortie de sécurité si le trade s'invalide.</span>
               </label>
               <label><span>TP1 partiel (<span class="asset-currency">USD</span> · 1H/1D)</span>
                 <input id="tp1Price" type="number" value="14.40" step="0.01" />
-                <span class="field-help">Objectif 1 recommandé à <strong>1,5R net</strong>.</span>
               </label>
               <label><span>TP2 final (<span class="asset-currency">USD</span> · 1D)</span>
                 <input id="tp2Price" type="number" value="15.10" step="0.01" />
-                <span class="field-help">Objectif final (souvent <strong>2,5R à 3,0R</strong>).</span>
               </label>
               <label>Frais A/R estimés (€)
                 <input id="feesEur" type="number" value="2.00" step="0.5" />
-                <span class="field-help">Coût aller-retour inclus dans le calcul.</span>
               </label>
             </div>
             <div id="coherenceAlert" class="veto-box hidden"></div>
@@ -795,22 +538,12 @@
             <div id="autoSlTpInfo" class="info-pill hidden" style="justify-self:start;"></div>
             <div id="orderPlan" style="font-size:14px; line-height:1.6;"></div>
             <div id="step2OverrideNote" class="warn-box hidden">Dérogation test active : ce n'est pas un signal vert normal. Risque plafonné pour test.</div>
-            <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif. Vérifie ton setup avant d'ouvrir la position.</div>
+            <div id="step2VetoWarn" class="warn-box hidden">Attention : un veto de l'Étape 1 est actif.</div>
             <div id="openGuardAlert" class="warn-box hidden"></div>
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
               <button id="openTradeBtn" class="btn btn-green" type="button">Ouvrir la position dans le suivi</button>
               <span id="openTradeHint" style="font-size:12px; color:var(--muted);"></span>
             </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <strong>Étape 3 — Suivi rapide</strong>
-          <div style="font-size:13px; color:var(--muted);">
-            Les clôtures et le Break-Even se gèrent position par position dans l'onglet <strong>Positions ouvertes</strong>. En cas de TP1 atteint, remonte d'abord ton stop sur le courtier puis clique sur <strong>TP1 → Break-Even</strong>.
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button id="goPositionsBtn" class="btn btn-amber" type="button">Voir les positions ouvertes</button>
           </div>
         </div>
       </div>
@@ -825,14 +558,12 @@
     </section>
 
     <section id="tab-profiles" class="card hidden">
-      <strong>Profils adaptatifs V4.7.4 &amp; Garde-fous CTO</strong>
+      <strong>Profils &amp; Garde-fous V5 (Fusion V2 + V4.7.4)</strong>
       <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.8;">
-        <li><strong>Workflow strict :</strong> Étape 1 (GO / NO-GO contextuel) → Étape 2 (sens LONG/SHORT + titres, montants, SL/TP).</li>
-        <li><strong>Double mode de sizing :</strong> <code>Auto (Risque)</code> par défaut + <code>Montant libre (€)</code> avec alerte rouge si le risque réel dépasse le plafond.</li>
-        <li><strong>Capital &amp; Fiscalité :</strong> suivi en EUR (500 € de base), PFU indicatif de 31,4 % sur gains nets.</li>
-        <li><strong>Garde-fou R:R net (après frais A/R) :</strong> &lt; 1,2R bloqué · 1,2R–1,49R vigilance · ≥ 1,5R validé.</li>
-        <li><strong>Vetos bloquants :</strong> résultats &lt; 7 jours, stop hebdomadaire atteint, score &lt; 65, extension EMA 20 &gt; 6 %, incohérence SL/sens.</li>
-        <li><strong>Auth mobile :</strong> popup Google avec bascule automatique en redirection sur mobile si nécessaire.</li>
+        <li><strong>Données V2 :</strong> <code>stats.json</code> v2.0 (<code>assets[]</code>, <code>prob_tp1_*_adj</code>, <code>wilson_lb_*</code>, <code>expectancy_r_*</code>, <code>suggested_*</code>) + <code>predictions_ledger.json</code> en lecture seule.</li>
+        <li><strong>Risque &amp; Fiscalité V4 :</strong> PFU 31,4 %, vetos bloquants, dérogation test, <code>Auto (Risque)</code> / <code>Montant libre (€)</code>, <code>Meilleure somme</code>.</li>
+        <li><strong>Break-Even V5 :</strong> choix entre <code>TP1 → BE</code> et <code>BE net (frais)</code> intégrant les frais A/R.</li>
+        <li><strong>Persistence :</strong> LocalStorage + Firestore (<code>apps_sync/choc_des_cours_v4_1</code>).</li>
       </ul>
     </section>
 
@@ -842,13 +573,18 @@
         <span class="info-pill" id="journalCountBadge">0 trade</span>
       </div>
       <div id="journalList" style="display:grid; gap:10px; color:var(--muted);">Aucun trade enregistré.</div>
+      <div class="card-header" style="margin-top:8px;">
+        <strong>Suivi Modèle V2 (predictions_ledger.json — lecture seule)</strong>
+        <span class="info-pill" id="ledgerCountBadge">0 ouvert</span>
+      </div>
+      <div id="ledgerList" style="display:grid; gap:8px; color:var(--muted);">Aucun ledger chargé.</div>
     </section>
 
     <section id="tab-memo" class="card hidden">
       <div class="card-header">
         <div>
           <strong>Mémo graphique (1D → 1H)</strong>
-          <div style="font-size:12px; color:var(--muted);">Checklist express avant ouverture : quoi regarder, pourquoi ça compte et repères visuels des cases Étape 1.</div>
+          <div style="font-size:12px; color:var(--muted);">Checklist express avant ouverture.</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div class="memo-mode" role="group" aria-label="Sens de lecture">
@@ -862,17 +598,12 @@
 
       <div class="memo-ext-box">
         <div class="memo-ext-fields">
-          <label>EMA 20 (1D)
-            <input type="number" step="0.01" id="memoEmaInput" placeholder="ex. 12.90" />
-          </label>
-          <label>Prix (1H / 1D)
-            <input type="number" step="0.01" id="memoPriceInput" placeholder="ex. 13.36" />
-          </label>
+          <label>EMA 20 (1D)<input type="number" step="0.01" id="memoEmaInput" placeholder="ex. 12.90" /></label>
+          <label>Prix (1H / 1D)<input type="number" step="0.01" id="memoPriceInput" placeholder="ex. 13.36" /></label>
           <button type="button" id="memoApplyToCalcBtn" class="btn btn-ghost btn-sm">Envoyer EMA → Étape 1</button>
         </div>
         <div id="memoExtResult" class="memo-ext-result">Extension : — (repère veto : &gt; 6 %)</div>
       </div>
-
       <div id="memoGrid" class="memo-grid"></div>
     </section>
   </main>
@@ -882,15 +613,12 @@
     <img id="memoLightboxImg" alt="" />
     <div id="memoLightboxCaption" style="font-size:13px; color:var(--text);"></div>
   </div>
+  <div id="toast" class="toast hidden"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCQZ27mXY7qNlb5i0zUp-5MMBMitCPUHqg",
@@ -902,9 +630,11 @@
     };
 
     const FIRESTORE_DOC_PATH = "apps_sync/choc_des_cours_v4_1";
-    const LOCAL_KEY = "choc_des_cours_v44_state";
+    const LOCAL_KEY = "choc_des_cours_v5_state";
+    const LEGACY_V4_KEY = "choc_des_cours_v44_state";
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
     const V2_STATS_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours-v2/main/data/stats.json";
+    const V2_LEDGER_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours-v2/main/data/predictions_ledger.json";
     const PFU_RATE = 0.314;
 
     const ASSET_THEMES = {
@@ -917,344 +647,6 @@
       SOFI: "Fintech / Crédit", NU: "Fintech / Crédit", INTC: "Semi-conducteurs",
       TTE: "Énergie", KO: "Défensif", PG: "Défensif", JNJ: "Défensif"
     };
-
-    const VETO_CONFIG = {
-      hard: {
-        badge: "⚠ VETO ACTIF — ATTENTE REPLI",
-        levelPill: "Niveau 2 · Blocage strict",
-        action: "Étape 2 verrouillée — attendre un retour ≤ 6 % ou activer une dérogation test.",
-        lockStep2: true
-      },
-      soft: {
-        badge: "⚠ VETO DOUX — VIGILANCE",
-        levelPill: "Niveau 1 · Avertissement",
-        action: "Vérifier volume/bougie 1D avant validation — garder le risque ≤ 7,50 €.",
-        lockStep2: false
-      }
-    };
-
-    let vetoOverrideActive = false;
-    let vetoOverrideKey = "";
-    let lastHistoricalVerdict = null;
-    let lastCalc = {};
-    let bestSuggestedAmountEur = null;
-
-    function syncOverrideNote() {
-      const note = document.getElementById("step2OverrideNote");
-      if (note) note.classList.toggle("hidden", !vetoOverrideActive);
-    }
-
-    function updateGlobalVerdict({ hardVetos = [], softVetos = [], rr1Net = 0, hasEntryStop = false, coherenceError = "" }) {
-      const gv = document.getElementById("global-verdict");
-      const gvLabel = document.getElementById("gv-label");
-      const gvReason = document.getElementById("gv-reason");
-      if (!gv || !gvLabel || !gvReason) return;
-
-      gv.classList.remove("gv-ok", "gv-warn", "gv-stop");
-
-      if (hardVetos.length && !vetoOverrideActive) {
-        gv.classList.add("gv-stop");
-        gvLabel.textContent = "⛔ NO-GO (BLOQUÉ)";
-        gvReason.textContent = hardVetos[0];
-        return;
-      }
-      if (coherenceError) {
-        gv.classList.add("gv-stop");
-        gvLabel.textContent = "⛔ INCOHÉRENCE SL / SENS";
-        gvReason.textContent = coherenceError;
-        return;
-      }
-      if (hasEntryStop && rr1Net < 1.2 && !vetoOverrideActive) {
-        gv.classList.add("gv-stop");
-        gvLabel.textContent = "⛔ R:R NET < 1,2R";
-        gvReason.textContent = `TP1 net à ${rr1Net.toFixed(2)}R après frais A/R — insuffisant.`;
-        return;
-      }
-      if (vetoOverrideActive) {
-        gv.classList.add("gv-warn");
-        gvLabel.textContent = "⚠ DÉROGATION TEST ACTIVE";
-        gvReason.textContent = hardVetos.length ? hardVetos.join(" · ") : "Exception manuelle active.";
-        return;
-      }
-      if (lastHistoricalVerdict && lastHistoricalVerdict.pct < 35) {
-        gv.classList.add("gv-warn");
-        gvLabel.textContent = "⚠ GO SÉLECTIF (HISTORIQUE FAIBLE)";
-        gvReason.textContent = `Espérance historique ${Number(lastHistoricalVerdict.expectancyR) >= 0 ? "+" : ""}${lastHistoricalVerdict.expectancyR}R (${lastHistoricalVerdict.pct.toFixed(1)} %).`;
-        return;
-      }
-      if (softVetos.length) {
-        gv.classList.add("gv-warn");
-        gvLabel.textContent = "⚠ GO PRUDENT (CONTRÔLE)";
-        gvReason.textContent = softVetos.join(" · ");
-        return;
-      }
-      if (hasEntryStop && rr1Net >= 1.2 && rr1Net < 1.5) {
-        gv.classList.add("gv-warn");
-        gvLabel.textContent = "⚠ GO PRUDENT (R:R NET 1,2R–1,49R)";
-        gvReason.textContent = `TP1 net à ${rr1Net.toFixed(2)}R — sous la cible de 1,5R.`;
-        return;
-      }
-      gv.classList.add("gv-ok");
-      gvLabel.textContent = "✅ GO — ÉTAPE 2 DÉBLOQUÉE";
-      gvReason.textContent = "Contexte validé — règle le sens et les montants en Étape 2.";
-    }
-
-    function renderVetoBanner({ level = "none", reason = "", actionOverride = "", key = "", maxRiskEur = 7.5 }) {
-      const shell = document.getElementById("vs-banner");
-      const banner = document.getElementById("veto-banner");
-      const badge = document.getElementById("veto-badge");
-      const levelPill = document.getElementById("veto-level-pill");
-      const reasonEl = document.getElementById("veto-reason");
-      const actionEl = document.getElementById("veto-action");
-      const overrideBtn = document.getElementById("veto-override-btn");
-      const overrideState = document.getElementById("veto-override-state");
-      const step2Body = document.getElementById("step2Body");
-      const step2Notice = document.getElementById("step2LockNotice");
-      const confirmBtnEl = document.getElementById("openTradeBtn");
-
-      if (!banner) return;
-
-      shell?.classList.remove("has-veto-hard", "has-veto-soft");
-      banner.classList.remove("veto-none", "veto-soft", "veto-hard");
-
-      if (level === "none") {
-        vetoOverrideActive = false;
-        vetoOverrideKey = "";
-        banner.hidden = true;
-        step2Body?.classList.remove("step2-locked-body");
-        step2Notice?.classList.add("hidden");
-        if (confirmBtnEl) confirmBtnEl.disabled = false;
-        syncOverrideNote();
-        return;
-      }
-
-      if (key && key !== vetoOverrideKey) {
-        vetoOverrideActive = false;
-        vetoOverrideKey = key;
-      }
-
-      const cfg = VETO_CONFIG[level] || VETO_CONFIG.hard;
-      banner.hidden = false;
-      banner.classList.add(`veto-${level}`);
-      shell?.classList.add(`has-veto-${level}`);
-
-      badge.textContent = cfg.badge;
-      levelPill.textContent = cfg.levelPill;
-      reasonEl.textContent = reason;
-      overrideBtn.textContent = `Dérogation test (risque max ${maxRiskEur.toFixed(2).replace(".", ",")} €)`;
-
-      if (vetoOverrideActive) {
-        actionEl.textContent = `Dérogation active : exécution manuelle autorisée en test (plafond ${maxRiskEur.toFixed(2).replace(".", ",")} €).`;
-        overrideBtn.classList.add("is-active");
-        overrideState.textContent = "Exception reconnue";
-      } else {
-        actionEl.textContent = actionOverride || cfg.action;
-        overrideBtn.classList.remove("is-active");
-        overrideState.textContent = "";
-      }
-
-      const shouldLock = cfg.lockStep2 && !vetoOverrideActive;
-      step2Body?.classList.toggle("step2-locked-body", shouldLock);
-      step2Notice?.classList.toggle("hidden", !shouldLock);
-      if (confirmBtnEl && shouldLock) confirmBtnEl.disabled = true;
-      syncOverrideNote();
-
-      overrideBtn.onclick = () => {
-        vetoOverrideActive = !vetoOverrideActive;
-        renderVetoBanner({ level, reason, actionOverride, key: vetoOverrideKey, maxRiskEur });
-        recompute(false);
-      };
-    }
-
-    function renderThemeGuard(symbol, direction) {
-      const el = document.getElementById("theme-guard");
-      if (!el) return;
-      const theme = ASSET_THEMES[symbol] || "Autre";
-      const peers = (state.openPositions || []).filter(
-        (pos) => pos.symbol !== symbol && (ASSET_THEMES[pos.symbol] || "Autre") === theme
-      );
-
-      el.classList.remove("is-warn", "is-info");
-      if (!peers.length) {
-        el.classList.add("is-info");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>Aucun doublon ouvert</span>`;
-        return;
-      }
-      const sameDir = peers.filter((p) => p.direction === direction);
-      const labels = peers.map((p) => `${p.symbol} (${String(p.direction || "").toUpperCase()})`).join(", ");
-      if (sameDir.length) {
-        el.classList.add("is-warn");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>⚠ Risque cumulé : déjà ${direction.toUpperCase()} via ${labels}</span>`;
-      } else {
-        el.classList.add("is-info");
-        el.innerHTML = `<span>Thème : <strong>${theme}</strong></span><span>ℹ Déjà exposé en sens opposé via ${labels}</span>`;
-      }
-    }
-
-    let statsCache = null;
-    let statsFetchPromise = null;
-
-    function getStatsEntry(data, symbol) {
-      if (!data || !symbol) return null;
-      const upper = String(symbol).toUpperCase();
-      const lower = String(symbol).toLowerCase();
-
-      if (data.tickers && typeof data.tickers === "object") {
-        if (data.tickers[symbol]) return data.tickers[symbol];
-        if (data.tickers[upper]) return data.tickers[upper];
-        if (data.tickers[lower]) return data.tickers[lower];
-      }
-      if (Array.isArray(data.assets)) {
-        return (
-          data.assets.find(
-            (a) =>
-              String(a?.id || "").toLowerCase() === lower ||
-              String(a?.symbol || "").toUpperCase() === upper
-          ) || null
-        );
-      }
-      return null;
-    }
-
-    async function loadStatsJson() {
-      if (statsCache) return statsCache;
-      if (statsFetchPromise) return statsFetchPromise;
-      statsFetchPromise = (async () => {
-        for (const url of [V2_STATS_URL, "./stats.json"]) {
-          try {
-            const resp = await fetch(url, { cache: "no-store" });
-            if (!resp.ok) continue;
-            statsCache = await resp.json();
-            return statsCache;
-          } catch (_) {
-            // Essaie la source suivante
-          }
-        }
-        return null;
-      })();
-      return statsFetchPromise;
-    }
-
-    function getReferenceCloseFromEntry(entry) {
-      if (!entry || typeof entry !== "object") return 0;
-      const candidates = [entry.last_price, entry.last_close_1d, entry.close_1d, entry.price];
-      for (const val of candidates) {
-        if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
-      }
-      return 0;
-    }
-
-    function mapRegimeToTrend(regime) {
-      const r = String(regime || "").toLowerCase();
-      if (r === "hausse" || r === "trend_up" || r === "bull") return "bull";
-      if (r === "baisse" || r === "trend_down" || r === "bear") return "bear";
-      return "range";
-    }
-
-    async function renderStatsHint(symbol) {
-      const el = document.getElementById("statsHint");
-      const btn = document.getElementById("applyStatsBtn");
-      if (!el) return;
-
-      const data = await loadStatsJson();
-      const entry = getStatsEntry(data, symbol);
-      if (!entry) {
-        el.textContent = `Stats 1D/1H : ${symbol} absent de stats.json`;
-        if (btn) btn.disabled = true;
-        return;
-      }
-      if (btn) btn.disabled = false;
-
-      const parts = [];
-      if (typeof entry.ema20_1d === "number") parts.push(`EMA20 1D ${entry.ema20_1d.toFixed(2)}`);
-      if (typeof entry.rsi_14_1d === "number") parts.push(`RSI 1D ${entry.rsi_14_1d.toFixed(1)}`);
-      if (typeof entry.regime_1d === "string") parts.push(`régime ${entry.regime_1d}`);
-      if (typeof entry.vol_ratio_1d === "number") parts.push(`vol x${entry.vol_ratio_1d.toFixed(2)}`);
-      const refClose = getReferenceCloseFromEntry(entry);
-      if (refClose > 0 && typeof entry.ema20_1d === "number" && entry.ema20_1d > 0) {
-        const indExt = ((refClose - entry.ema20_1d) / entry.ema20_1d) * 100;
-        parts.push(`ext. ind. ${indExt >= 0 ? "+" : ""}${indExt.toFixed(2)} %`);
-      }
-      const updatedStamp = entry.updated_at || data.updated_at || data.generated_at;
-      if (updatedStamp) parts.push(`MAJ ${String(updatedStamp).slice(0, 16).replace("T", " ")}Z`);
-
-      el.textContent = `Stats 1D/1H : ${parts.join(" · ") || "disponibles"}`;
-    }
-
-    async function applyStatsToStep1() {
-      const symbol = state.selectedSymbol;
-      const data = await loadStatsJson();
-      const entry = getStatsEntry(data, symbol);
-      if (!entry) return;
-
-      if (typeof entry.ema20_1d === "number" && entry.ema20_1d > 0) {
-        document.getElementById("emaPrice").value = entry.ema20_1d.toFixed(2);
-      }
-      if (typeof entry.rsi_14_1d === "number") {
-        document.getElementById("rsi").value = Math.min(99, Math.max(1, Math.round(entry.rsi_14_1d)));
-      }
-      if (typeof entry.regime_1d === "string") {
-        document.getElementById("trend").value = mapRegimeToTrend(entry.regime_1d);
-      }
-      if (typeof entry.vol_ratio_1d === "number") {
-        document.getElementById("chkVolume").checked = entry.vol_ratio_1d >= 1.2;
-      }
-      // Intentionnel : #fxRate et #entryPrice restent intacts
-      recompute(true);
-    }
-
-    function getJournalStatsForSymbol(symbol) {
-      const trades = state.journal.filter((t) => t.symbol === symbol);
-      const total = trades.length;
-      const wins = trades.filter((t) => (Number(t.pnlEur) || 0) > 0).length;
-      return { wins, total };
-    }
-
-    async function renderPredictionBadge(symbol, rTarget = 1.5) {
-      const container = document.getElementById("tp1-verdict");
-      if (!container) return null;
-
-      const data = await loadStatsJson();
-      const entry = getStatsEntry(data, symbol);
-      const breakEvenProb = 1 / (1 + rTarget);
-      const baseProb = (entry && typeof entry.prob_tp1 === "number") ? entry.prob_tp1 : breakEvenProb;
-      const n = entry && typeof entry.n === "number" ? entry.n : null;
-
-      const { wins: journalWins, total: journalTotal } = getJournalStatsForSymbol(symbol);
-      const priorWeight = 10;
-      const prob = (baseProb * priorWeight + journalWins) / (priorWeight + journalTotal);
-      const pct = Math.round(prob * 1000) / 10;
-      const expectancyR = (prob * rTarget - (1 - prob)).toFixed(2);
-
-      let verdict = "Frein / À éviter";
-      let tone = "tone-red";
-      if (pct >= 40) { verdict = "Avantage / Go"; tone = "tone-green"; }
-      else if (pct >= 35) { verdict = "Vigilance / Sélectif"; tone = "tone-orange"; }
-
-      container.className = tone;
-      const modelLabel = data && data.model ? ` · ${data.model}` : "";
-      const sourceLabel = entry ? `${n !== null ? `n=${n}` : "stats.json"}${modelLabel}` : "neutre (hors stats.json)";
-      const ctoLabel = journalTotal > 0 ? ` · CTO ${journalWins}/${journalTotal}` : "";
-
-      container.innerHTML = `
-        <div class="tp1-verdict-top">
-          <strong>Historique ${symbol} — ${verdict}</strong>
-          <strong>${pct.toFixed(1)} %</strong>
-        </div>
-        <div class="tp1-verdict-sub">
-          Taux historique observé (non garanti) · Espérance : ${Number(expectancyR) >= 0 ? "+" : ""}${expectancyR}R · ${sourceLabel}${ctoLabel} · Seuil 1,5R : 40,0 %
-        </div>
-      `;
-
-      const res = { symbol, pct, expectancyR, verdict, tone };
-      const prevPct = lastHistoricalVerdict ? lastHistoricalVerdict.pct : null;
-      lastHistoricalVerdict = res;
-      if (lastCalc && lastCalc.summaryArgs) updateGlobalVerdict(lastCalc.summaryArgs);
-      if (prevPct !== null && prevPct !== pct && lastCalc && lastCalc.asset) recompute(false);
-      return res;
-    }
-
-    const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
 
     const ASSETS = [
       { symbol: "RIVN", currency: "USD", profile: "high", baseRiskPct: 0.015 },
@@ -1294,44 +686,27 @@
       PG:   "NYSE:PG",   JNJ:  "NYSE:JNJ"
     };
 
+    const SL_PCT_BY_PROFILE = { low: 0.018, mid: 0.025, high: 0.035 };
+
     const MEMO_CARDS = [
-      {
-        id: "zones-1d", src: "./memo-1d.jpeg", title: "1. Zones 1D & cassure nette", checkLabel: "Zones 1D validées",
-        LONG: { look: "Supports/résistances testés ≥ 2 fois, clôture franche au-dessus du niveau.", why: "Repère les murs avant TP1/TP2 et évite d'acheter une simple mèche." },
-        SHORT: { look: "Supports/résistances testés ≥ 2 fois, clôture franche sous le support.", why: "Repère les planchers avant TP1/TP2 et évite de vendre un rebond avorté." }
-      },
-      {
-        id: "ema-ext", src: "./memo-ema.jpeg", title: "2. Extension EMA 20 vs pullback", checkLabel: "Extension ≤ 6 %",
-        LONG: { look: "Écart prix / EMA 20 (1D) contenu (repère ≤ 6 %) ou repli sain.", why: "Évite de payer la bougie d'euphorie exposée au veto et au reflux." },
-        SHORT: { look: "Rejet sous EMA 20 (1D) sans chute déjà trop étirée sous la moyenne.", why: "Évite de shorter le bas d'une impulsion juste avant un squeeze." }
-      },
-      {
-        id: "volume-ma20", src: "./memo-volume.jpeg", title: "3. Volume vs MA 20", checkLabel: "Volume > MA 20",
-        LONG: { look: "Barre supérieure à MA 20 (1D clôturé ou 1H en séance).", why: "Confirme un consensus acheteur plutôt qu'une cassure creuse." },
-        SHORT: { look: "Barre supérieure à MA 20 sur la cassure ou le rejet.", why: "Confirme la pression vendeuse plutôt qu'un glissement sans liquidité." }
-      },
-      {
-        id: "pieges-1h", src: "./memo-1h.jpeg", title: "4. Pièges 1H & retest", checkLabel: "Pas de piège 1H",
-        LONG: { look: "Absence de mèche rejetée réintégrant le range ; retest propre pour SL/TP.", why: "Cale l'entrée et l'invalidation sans se faire sortir par le bruit intraday." },
-        SHORT: { look: "Absence de mèche basse rachetée ; retest sous pivot pour SL/TP.", why: "Cale l'entrée et l'invalidation avant un rachat éclair." }
-      },
-      {
-        id: "cassure-rebond-1d", src: "./memo-cassure-rebond-1d.jpg", title: "5. Cassure / Rebond net (1D) — +8 pts", checkLabel: "Case Étape 1 : Cassure / Rebond net",
-        LONG: { look: "Clôture franche au-dessus d'une résistance ou rebond net sur EMA 20 / support.", why: "Valide un vrai signal de structure sans le cocher entre deux zones neutres." },
-        SHORT: { look: "Cassure nette sous support ou rejet franc sous EMA 20 en clôture 1D.", why: "Évite de cocher le bonus sur une mèche isolée ou un rebond sous résistance." }
-      },
-      {
-        id: "volume-moyenne-20", src: "./memo-volume-moyenne.jpg", title: "6. Volume > moyenne — +7 pts", checkLabel: "Case Étape 1 : Volume > moyenne",
-        LONG: { look: "Barre de volume (1D clôturé ou 1H) nettement au-dessus de la moyenne 20.", why: "Ne pas cocher si la barre est collée à la moyenne ou en dessous." },
-        SHORT: { look: "Pic de volume vendeur nettement supérieur à la moyenne 20 sur cassure/rejet.", why: "Confirme l'engagement du marché et limite les faux départs sur CTO." }
-      }
+      { id: "zones-1d", src: "./memo-1d.jpeg", title: "1. Zones 1D & cassure nette", checkLabel: "Zones 1D validées",
+        LONG: { look: "Supports/résistances testés ≥ 2 fois, clôture franche au-dessus.", why: "Évite d'acheter une mèche avant résistance." },
+        SHORT: { look: "Clôture franche sous support.", why: "Évite de shorter un rebond avorté." } },
+      { id: "ema-ext", src: "./memo-ema.jpeg", title: "2. Extension EMA 20 vs pullback", checkLabel: "Extension ≤ 6 %",
+        LONG: { look: "Écart prix / EMA 20 (1D) ≤ 6 %.", why: "Limite le risque de reflux." },
+        SHORT: { look: "Rejet sous EMA 20 sans chute déjà extrême.", why: "Limite le risque de squeeze." } },
+      { id: "volume-ma20", src: "./memo-volume.jpeg", title: "3. Volume vs MA 20", checkLabel: "Volume > MA 20",
+        LONG: { look: "Barre supérieure à MA 20.", why: "Confirme l'engagement acheteur." },
+        SHORT: { look: "Barre supérieure à MA 20 sur cassure.", why: "Confirme la pression vendeuse." } },
+      { id: "pieges-1h", src: "./memo-1h.jpeg", title: "4. Pièges 1H & retest", checkLabel: "Pas de piège 1H",
+        LONG: { look: "Pas de réintégration rapide du range.", why: "Cale l'invalidation." },
+        SHORT: { look: "Pas de rachat éclair sous pivot.", why: "Cale le SL." } }
     ];
 
     const defaultTickerData = () => ({
       direction: "long", trend: "bull", rsi: 55, emaPrice: "", earningsDays: 30,
       chkStructure: true, chkVolume: false, entryPrice: "", stopPrice: "",
-      tp1Price: "", tp2Price: "", feesEur: 2.0,
-      sizingMode: "auto", freeAmountEur: ""
+      tp1Price: "", tp2Price: "", feesEur: 2.0, sizingMode: "auto", freeAmountEur: ""
     });
 
     const state = {
@@ -1339,7 +714,24 @@
       fxRate: 0.93, selectedSymbol: "RIVN", assetData: {}, openPositions: [], journal: []
     };
 
+    let statsCache = null;
+    let ledgerCache = null;
+    let statusFilter = "all";
+    let vetoOverrideActive = false;
+    let vetoOverrideKey = "";
+    let lastHistoricalVerdict = null;
+    let lastCalc = {};
+    let bestSuggestedAmountEur = null;
     let cloudLoaded = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
 
     function saveLocal() {
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {}
@@ -1347,7 +739,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(LOCAL_KEY);
+        const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem(LEGACY_V4_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (typeof parsed.balanceEur === "number") state.balanceEur = parsed.balanceEur;
@@ -1366,8 +758,115 @@
     }
 
     function getTickerData(symbol) {
-      if (!state.assetData[symbol]) state.assetData[symbol] = defaultTickerData();
-      return { ...defaultTickerData(), ...state.assetData[symbol] };
+      return { ...defaultTickerData(), ...(state.assetData[symbol] || {}) };
+    }
+
+    function getStatsEntry(data, symbol) {
+      if (!data || !symbol) return null;
+      const upper = String(symbol).toUpperCase();
+      const lower = String(symbol).toLowerCase();
+      if (data.tickers && typeof data.tickers === "object") {
+        return data.tickers[symbol] || data.tickers[upper] || data.tickers[lower] || null;
+      }
+      if (Array.isArray(data.assets)) {
+        return data.assets.find((a) => String(a?.id || "").toLowerCase() === lower || String(a?.symbol || "").toUpperCase() === upper) || null;
+      }
+      return null;
+    }
+
+    function getAlertEntry(data, symbol) {
+      if (!data || !Array.isArray(data.alerts)) return null;
+      const upper = String(symbol).toUpperCase();
+      return data.alerts.find((al) => String(al?.symbol || "").toUpperCase() === upper) || null;
+    }
+
+    function mapRegimeToTrend(regime) {
+      const r = String(regime || "").toLowerCase();
+      if (r === "hausse" || r === "trend_up" || r === "bull") return "bull";
+      if (r === "baisse" || r === "trend_down" || r === "bear") return "bear";
+      return "range";
+    }
+
+    function getReferenceCloseFromEntry(entry) {
+      if (!entry || typeof entry !== "object") return 0;
+      for (const val of [entry.last_price, entry.last_close_1d, entry.close_1d, entry.price]) {
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
+      }
+      return 0;
+    }
+
+    function renderV2Strip() {
+      const d = statsCache;
+      const freshPill = document.getElementById("v2FreshPill");
+      const regimePill = document.getElementById("v2RegimePill");
+      const creditsPill = document.getElementById("v2CreditsPill");
+      const ledgerPill = document.getElementById("v2LedgerPill");
+      const fxHint = document.getElementById("fxSuggestedHint");
+
+      if (!d) {
+        freshPill.textContent = "Fraîcheur V2 : indisponible";
+        return;
+      }
+      const iso = d.generated_at || d.updated_at;
+      const ageHours = iso ? (Date.now() - Date.parse(iso)) / 36e5 : NaN;
+      const isStale = Number.isFinite(ageHours) && ageHours > 3;
+      freshPill.className = `info-pill ${isStale ? "is-amber" : "is-green"}`;
+      freshPill.textContent = Number.isFinite(ageHours)
+        ? `Fraîcheur V2 : ${ageHours < 1 ? `${Math.round(ageHours * 60)} min` : `${ageHours.toFixed(1)} h`}`
+        : "Fraîcheur V2 : —";
+
+      regimePill.textContent = `SPY : ${d.market_regime_1d || "—"}`;
+      creditsPill.textContent = `API : ${d.api_credits_used ?? "—"}/${d.api_credits_budget ?? "—"}`;
+
+      const openLedger = Array.isArray(ledgerCache?.open) ? ledgerCache.open : [];
+      const closedLedger = Array.isArray(ledgerCache?.closed) ? ledgerCache.closed : [];
+      ledgerPill.textContent = `Ledger V2 : ${openLedger.length} ouverts · ${closedLedger.length} clos`;
+
+      const fxEntry = getStatsEntry(d, "EUR/USD");
+      if (fxHint && typeof fxEntry?.last_price === "number" && fxEntry.last_price > 0) {
+        const inv = 1 / fxEntry.last_price;
+        fxHint.textContent = `Manuel · EUR/USD ${fxEntry.last_price.toFixed(4)} (≈ ${inv.toFixed(3)} USD/EUR)`;
+      }
+    }
+
+    function renderLedgerTab() {
+      const el = document.getElementById("ledgerList");
+      const badge = document.getElementById("ledgerCountBadge");
+      if (!el || !badge) return;
+      const openList = Array.isArray(ledgerCache?.open) ? ledgerCache.open : [];
+      const closedList = Array.isArray(ledgerCache?.closed) ? ledgerCache.closed : [];
+      badge.textContent = `${openList.length} ouvert(s) · ${closedList.length} clos`;
+      if (!openList.length && !closedList.length) {
+        el.innerHTML = `<div style="color:var(--muted);">Aucun signal dans predictions_ledger.json.</div>`;
+        return;
+      }
+      const rows = [
+        ...openList.map((p) => `<div class="journal-item"><strong>[OUVERT V2] ${p.symbol} · ${String(p.side || "").toUpperCase()} · edge ${p.edge_score ?? "—"}</strong><div style="font-size:12px;color:var(--muted);">Entry ${p.entry} · SL ${p.sl} · TP1 ${p.tp1}</div></div>`),
+        ...closedList.slice(0, 10).map((p) => `<div class="journal-item"><strong>[CLOS V2] ${p.symbol} · ${p.close_reason} · ${p.pnl_r >= 0 ? "+" : ""}${p.pnl_r}R</strong><div style="font-size:12px;color:var(--muted);">Exit ${p.exit_price} · ${String(p.closed_at || "").slice(0, 16)}</div></div>`)
+      ];
+      el.innerHTML = rows.join("");
+    }
+
+    async function loadV2Data() {
+      try {
+        const res = await fetch(`${V2_STATS_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) statsCache = await res.json();
+      } catch {}
+      if (!statsCache) {
+        try {
+          const res = await fetch("./stats.json", { cache: "no-store" });
+          if (res.ok) statsCache = await res.json();
+        } catch {}
+      }
+      try {
+        const res = await fetch(`${V2_LEDGER_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) ledgerCache = await res.json();
+      } catch {}
+      renderV2Strip();
+      renderLedgerTab();
+      renderWatchlist();
+      renderStatsHint(state.selectedSymbol);
+      recompute(false);
     }
 
     function syncSizingModeUi(mode) {
@@ -1400,8 +899,9 @@
       document.getElementById("autoSlTpInfo").classList.add("hidden");
 
       const tvSym = TV_SYMBOLS[symbol] || `NASDAQ:${symbol}`;
+      const tvInt = document.getElementById("tvIntervalSelect")?.value || "60";
       document.getElementById("chartSymbolBadge").textContent = tvSym;
-      document.getElementById("openTvLink").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`;
+      document.getElementById("openTvLink").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&interval=${encodeURIComponent(tvInt)}`;
       renderStatsHint(symbol);
     }
 
@@ -1427,91 +927,203 @@
       saveLocal();
     }
 
-    function proposeSlTp() {
-      const entry = Number(String(document.getElementById("entryPrice").value).replace(",", "."));
-      if (!entry || entry <= 0) {
-        alert("Saisis d'abord un Prix d'entrée valide.");
+    async function renderStatsHint(symbol) {
+      const el = document.getElementById("statsHint");
+      const btn = document.getElementById("applyStatsBtn");
+      const importBtn = document.getElementById("importV2PlanBtn");
+      const cacheWarn = document.getElementById("cacheWarn");
+      const entry = getStatsEntry(statsCache, symbol);
+      const alertObj = getAlertEntry(statsCache, symbol);
+
+      if (!entry) {
+        el.textContent = `Stats 1D/1H : ${symbol} absent de stats.json`;
+        if (btn) btn.disabled = true;
+        if (importBtn) importBtn.disabled = true;
+        cacheWarn?.classList.add("hidden");
         return;
       }
-      const asset = currentAsset();
-      const direction = document.getElementById("direction").value;
-      const slPct = SL_PCT_BY_PROFILE[asset.profile] || 0.025;
-      const dirSign = direction === "short" ? -1 : 1;
+      if (btn) btn.disabled = false;
+      if (importBtn) importBtn.disabled = !(entry.suggested_entry && entry.suggested_sl && entry.suggested_tp1);
 
-      const dist = entry * slPct;
-      const stop = Math.max(0.01, entry - dirSign * dist);
-      const tp1 = Math.max(0.01, entry + dirSign * (dist * 1.5));
-      const tp2 = Math.max(0.01, entry + dirSign * (dist * 3.0));
+      const parts = [];
+      if (entry.signal_status) parts.push(`statut ${String(entry.signal_status).toUpperCase()}`);
+      if (typeof entry.edge_score === "number") parts.push(`edge ${entry.edge_score.toFixed(2)}`);
+      if (typeof entry.ema20_1d === "number") parts.push(`EMA20 ${entry.ema20_1d.toFixed(2)}`);
+      if (typeof entry.rsi_14_1d === "number") parts.push(`RSI 1D ${entry.rsi_14_1d.toFixed(1)}`);
+      if (typeof entry.atr_pct_1h === "number") parts.push(`ATR 1H ${entry.atr_pct_1h.toFixed(2)}%`);
+      if (alertObj?.side) parts.push(`alerte ${alertObj.side.toUpperCase()}`);
+      el.textContent = `Stats V2 : ${parts.join(" · ")}`;
 
-      document.getElementById("stopPrice").value = stop.toFixed(2);
-      document.getElementById("tp1Price").value = tp1.toFixed(2);
-      document.getElementById("tp2Price").value = tp2.toFixed(2);
-
-      const info = document.getElementById("autoSlTpInfo");
-      info.textContent = `Proposition (${asset.profile}) : SL à ${(slPct * 100).toFixed(1)} % · TP1 1,5R · TP2 3R — modifiable librement`;
-      info.classList.remove("hidden");
-
-      const badge = document.getElementById("quoteTimeBadge");
-      if (badge) {
-        badge.textContent = `Prix saisi à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} — vérifier courtier`;
+      const fetchInfo = `${entry.fetch_status_1h || ""} ${entry.fetch_status_1d || ""}`.toLowerCase();
+      const isCached = fetchInfo.includes("cache") || fetchInfo.includes("err") || fetchInfo.includes("fallback");
+      if (cacheWarn) {
+        cacheWarn.textContent = `Attention V2 : flux ${entry.fetch_status_1h || "—"} / ${entry.fetch_status_1d || "—"} — vérifie le prix courtier.`;
+        cacheWarn.classList.toggle("hidden", !isCached);
       }
+    }
+
+    function applyStatsToStep1() {
+      const entry = getStatsEntry(statsCache, state.selectedSymbol);
+      if (!entry) return;
+      if (typeof entry.ema20_1d === "number" && entry.ema20_1d > 0) document.getElementById("emaPrice").value = entry.ema20_1d.toFixed(2);
+      if (typeof entry.rsi_14_1d === "number") document.getElementById("rsi").value = Math.min(99, Math.max(1, Math.round(entry.rsi_14_1d)));
+      if (typeof entry.regime_1d === "string") document.getElementById("trend").value = mapRegimeToTrend(entry.regime_1d);
+      if (typeof entry.vol_ratio_1d === "number") document.getElementById("chkVolume").checked = entry.vol_ratio_1d >= 1.2;
       recompute(true);
+      showToast("Étape 1 pré-remplie depuis stats.json V2");
+    }
+
+    function importV2PlanToStep2() {
+      const entry = getStatsEntry(statsCache, state.selectedSymbol);
+      if (!entry?.suggested_entry || !entry?.suggested_sl || !entry?.suggested_tp1) return;
+      const side = (entry.suggested_side === "short" || entry.suggested_side === "long") ? entry.suggested_side : "long";
+      const e = Number(entry.suggested_entry);
+      const sl = Number(entry.suggested_sl);
+      const tp1 = Number(entry.suggested_tp1);
+      const tp2 = entry.suggested_tp2 ? Number(entry.suggested_tp2) : tp1;
+
+      const coherent = side === "short" ? (sl > e && tp1 < e) : (sl < e && tp1 > e);
+      if (!coherent) {
+        showToast("Plan V2 ignoré : incohérence SL/TP détectée");
+        return;
+      }
+      document.getElementById("direction").value = side;
+      document.getElementById("entryPrice").value = e.toFixed(4);
+      document.getElementById("stopPrice").value = sl.toFixed(4);
+      document.getElementById("tp1Price").value = tp1.toFixed(4);
+      document.getElementById("tp2Price").value = tp2.toFixed(4);
+      recompute(true);
+      showToast(`Plan V2 importé (${side.toUpperCase()})`);
+    }
+
+    function getJournalStatsForSymbol(symbol) {
+      const trades = state.journal.filter((t) => t.symbol === symbol);
+      return { wins: trades.filter((t) => (Number(t.pnlEur) || 0) > 0).length, total: trades.length };
+    }
+
+    function renderPredictionBadge(symbol, direction, rTarget = 1.5) {
+      const container = document.getElementById("tp1-verdict");
+      if (!container) return null;
+      const entry = getStatsEntry(statsCache, symbol);
+      const breakEvenProb = 1 / (1 + rTarget);
+      const v2Prob = direction === "short" ? entry?.prob_tp1_short_adj : entry?.prob_tp1_long_adj;
+      const baseProb = typeof v2Prob === "number" ? v2Prob : (typeof entry?.prob_tp1 === "number" ? entry.prob_tp1 : breakEvenProb);
+      const expR = direction === "short" ? entry?.expectancy_r_short : entry?.expectancy_r_long;
+      const wilson = direction === "short" ? entry?.wilson_lb_short : entry?.wilson_lb_long;
+
+      const { wins: jWins, total: jTotal } = getJournalStatsForSymbol(symbol);
+      const prob = (baseProb * 10 + jWins) / (10 + jTotal);
+      const pct = Math.round(prob * 1000) / 10;
+      const expectancyR = typeof expR === "number" ? expR.toFixed(2) : (prob * rTarget - (1 - prob)).toFixed(2);
+
+      let verdict = "Frein / À éviter", tone = "tone-red";
+      if (pct >= 40) { verdict = "Avantage / Go"; tone = "tone-green"; }
+      else if (pct >= 35) { verdict = "Vigilance / Sélectif"; tone = "tone-orange"; }
+
+      container.className = tone;
+      container.innerHTML = `
+        <div class="tp1-verdict-top"><strong>Historique ${symbol} (${direction.toUpperCase()}) — ${verdict}</strong><strong>${pct.toFixed(1)} %</strong></div>
+        <div class="tp1-verdict-sub">Espérance V2 : ${Number(expectancyR) >= 0 ? "+" : ""}${expectancyR}R${typeof wilson === "number" ? ` · Wilson LB ${wilson.toFixed(3)}` : ""}${jTotal > 0 ? ` · CTO ${jWins}/${jTotal}` : ""}</div>
+      `;
+      lastHistoricalVerdict = { symbol, pct, expectancyR };
+      return lastHistoricalVerdict;
+    }
+
+    function renderThemeGuard(symbol, direction) {
+      const el = document.getElementById("theme-guard");
+      if (!el) return;
+      const theme = ASSET_THEMES[symbol] || "Autre";
+      const peers = (state.openPositions || []).filter((pos) => pos.symbol !== symbol && (ASSET_THEMES[pos.symbol] || "Autre") === theme);
+      const ledgerOpen = Array.isArray(ledgerCache?.open) ? ledgerCache.open.filter((p) => String(p.symbol || "").toUpperCase() === symbol) : [];
+      const ledgerTag = ledgerOpen.length ? ` · Ledger V2 ouvert (${ledgerOpen[0].side.toUpperCase()})` : "";
+
+      el.classList.remove("is-warn", "is-info");
+      if (!peers.length) {
+        el.classList.add(ledgerOpen.length ? "is-warn" : "is-info");
+        el.innerHTML = `<span>Thème : <strong>${theme}</strong>${ledgerTag}</span><span>Aucun doublon CTO ouvert</span>`;
+        return;
+      }
+      const sameDir = peers.filter((p) => p.direction === direction);
+      const labels = peers.map((p) => `${p.symbol} (${String(p.direction || "").toUpperCase()})`).join(", ");
+      el.classList.add(sameDir.length ? "is-warn" : "is-info");
+      el.innerHTML = `<span>Thème : <strong>${theme}</strong>${ledgerTag}</span><span>${sameDir.length ? "⚠ Cumul" : "ℹ Opposé"} : ${labels}</span>`;
+    }
+
+    function renderVetoBanner({ level = "none", reason = "", actionOverride = "", key = "", maxRiskEur = 7.5 }) {
+      const shell = document.getElementById("vs-banner");
+      const banner = document.getElementById("veto-banner");
+      const step2Body = document.getElementById("step2Body");
+      const step2Notice = document.getElementById("step2LockNotice");
+      const confirmBtnEl = document.getElementById("openTradeBtn");
+      if (!banner) return;
+
+      shell?.classList.remove("has-veto-hard", "has-veto-soft");
+      banner.classList.remove("veto-none", "veto-soft", "veto-hard");
+      if (level === "none") {
+        vetoOverrideActive = false; vetoOverrideKey = ""; banner.hidden = true;
+        step2Body?.classList.remove("step2-locked-body"); step2Notice?.classList.add("hidden");
+        if (confirmBtnEl) confirmBtnEl.disabled = false;
+        return;
+      }
+      if (key && key !== vetoOverrideKey) { vetoOverrideActive = false; vetoOverrideKey = key; }
+
+      const isHard = level === "hard";
+      banner.hidden = false;
+      banner.classList.add(`veto-${level}`);
+      shell?.classList.add(`has-veto-${level}`);
+      document.getElementById("veto-badge").textContent = isHard ? "⚠ VETO ACTIF — ATTENTE REPLI" : "⚠ VETO DOUX — VIGILANCE";
+      document.getElementById("veto-level-pill").textContent = isHard ? "Niveau 2 · Blocage strict" : "Niveau 1 · Avertissement";
+      document.getElementById("veto-reason").textContent = reason;
+      document.getElementById("veto-action").textContent = vetoOverrideActive
+        ? `Dérogation active : exécution test (plafond ${maxRiskEur.toFixed(2).replace(".", ",")} €).`
+        : actionOverride;
+
+      const btn = document.getElementById("veto-override-btn");
+      btn.textContent = `Dérogation test (risque max ${maxRiskEur.toFixed(2).replace(".", ",")} €)`;
+      btn.classList.toggle("is-active", vetoOverrideActive);
+      document.getElementById("veto-override-state").textContent = vetoOverrideActive ? "Exception reconnue" : "";
+
+      const shouldLock = isHard && !vetoOverrideActive;
+      step2Body?.classList.toggle("step2-locked-body", shouldLock);
+      step2Notice?.classList.toggle("hidden", !shouldLock);
+      document.getElementById("step2OverrideNote")?.classList.toggle("hidden", !vetoOverrideActive);
+      btn.onclick = () => { vetoOverrideActive = !vetoOverrideActive; recompute(false); };
     }
 
     function computeContextScore({ trend, rsi, emaExt, earningsDays, chkStructure, chkVolume }) {
-      let score = 0;
-      if (trend === "bull" || trend === "bear") score += 25;
-      else if (trend === "range") score += 10;
-
-      if (emaExt <= 2) score += 25;
-      else if (emaExt <= 4) score += 15;
-      else if (emaExt <= 6) score += 5;
-
-      if (rsi >= 45 && rsi <= 68) score += 20;
-      else if ((rsi >= 35 && rsi < 45) || (rsi > 68 && rsi <= 75)) score += 10;
-
-      if (earningsDays >= 14) score += 15;
-      else if (earningsDays >= 7) score += 8;
-
-      if (chkStructure) score += 8;
-      if (chkVolume) score += 7;
-      return Math.min(100, Math.max(0, score));
+      let s = 0;
+      if (trend === "bull" || trend === "bear") s += 25; else if (trend === "range") s += 10;
+      if (emaExt <= 2) s += 25; else if (emaExt <= 4) s += 15; else if (emaExt <= 6) s += 5;
+      if (rsi >= 45 && rsi <= 68) s += 20; else if ((rsi >= 35 && rsi < 45) || (rsi > 68 && rsi <= 75)) s += 10;
+      if (earningsDays >= 14) s += 15; else if (earningsDays >= 7) s += 8;
+      if (chkStructure) s += 8;
+      if (chkVolume) s += 7;
+      return Math.min(100, Math.max(0, s));
     }
 
     function computeBestAmount({ entry, stop, tp1, fx, feesEur, riskEur, balanceEur, dirSign }) {
       const unitEur = entry * fx;
       const stopDistEur = Math.abs(entry - stop) * fx;
       if (unitEur <= 0 || stopDistEur <= 0 || balanceEur <= 0) return null;
-
-      const maxSharesByBalance = Math.floor(balanceEur / unitEur);
-      if (maxSharesByBalance <= 0) return null;
-
+      const maxShares = Math.floor(balanceEur / unitEur);
       let best = null;
-      for (let n = 1; n <= maxSharesByBalance; n++) {
+      for (let n = 1; n <= maxShares; n++) {
         const invested = n * unitEur;
         const riskTotal = n * stopDistEur + feesEur;
         const gain1 = tp1 > 0 ? Math.max(0, (tp1 - entry) * dirSign) * n * fx - feesEur : 0;
         const rr1Net = riskTotal > 0 ? gain1 / riskTotal : 0;
-
         if (tp1 > 0 && rr1Net < 1.2) continue;
         if (riskTotal > riskEur) continue;
-
-        const feeRatio = gain1 > 0 ? feesEur / gain1 : 999;
-        const riskProximity = riskTotal / Math.max(0.01, riskEur);
-        const capBonus = invested <= balanceEur * 0.45 ? 0.15 : 0;
-        const score = riskProximity * 1.2 + capBonus - Math.min(1, feeRatio) * 0.6;
-
-        if (!best || score > best.score) {
-          best = { shares: n, investedEur: invested, riskTotalEur: riskTotal, rr1Net, score };
-        }
+        const score = (riskTotal / Math.max(0.01, riskEur)) * 1.2 + (invested <= balanceEur * 0.45 ? 0.15 : 0) - Math.min(1, gain1 > 0 ? feesEur / gain1 : 999) * 0.6;
+        if (!best || score > best.score) best = { shares: n, investedEur: invested, riskTotalEur: riskTotal, rr1Net, score };
       }
       return best;
     }
 
     function recompute(persist = true) {
       if (persist) captureFieldsToTicker();
-      const tickerData = getTickerData(state.selectedSymbol);
-      const sizingMode = tickerData.sizingMode === "free" ? "free" : "auto";
+      const d = getTickerData(state.selectedSymbol);
+      const sizingMode = d.sizingMode === "free" ? "free" : "auto";
       syncSizingModeUi(sizingMode);
 
       const asset = currentAsset();
@@ -1534,256 +1146,138 @@
       const statsEntry = getStatsEntry(statsCache, asset.symbol);
       const refClose = getReferenceCloseFromEntry(statsEntry);
       const hasEntryExt = emaPrice > 0 && entry > 0;
-      const hasIndicativeExt = !hasEntryExt && emaPrice > 0 && refClose > 0;
+      const hasIndExt = !hasEntryExt && emaPrice > 0 && refClose > 0;
+      const emaExt = hasEntryExt ? Math.abs((entry - emaPrice) / emaPrice) * 100 : (hasIndExt ? Math.abs((refClose - emaPrice) / emaPrice) * 100 : 0);
 
-      const emaExt = hasEntryExt
-        ? Math.abs((entry - emaPrice) / emaPrice) * 100
-        : (hasIndicativeExt ? Math.abs((refClose - emaPrice) / emaPrice) * 100 : 0);
-
-      const emaExtEl = document.getElementById("emaExt");
-      const emaExtHelpEl = document.getElementById("emaExtHelp");
-      if (emaExtEl) {
-        if (hasEntryExt) {
-          emaExtEl.value = emaExt.toFixed(2);
-        } else if (hasIndicativeExt) {
-          emaExtEl.value = `${emaExt.toFixed(2)} (ind.)`;
-        } else {
-          emaExtEl.value = "";
-        }
-      }
-      if (emaExtHelpEl) {
-        if (hasEntryExt) {
-          emaExtHelpEl.innerHTML = "<strong>&gt; 6 % = veto bloquant</strong> (sur prix d'entrée).";
-        } else if (hasIndicativeExt) {
-          emaExtHelpEl.innerHTML = "Indicatif <code>stats.json</code> (pas de veto). Saisis le prix d'entrée pour le contrôle strict.";
-        } else {
-          emaExtHelpEl.innerHTML = "<strong>&gt; 6 % = veto bloquant</strong>. Prix d'entrée requis.";
-        }
-      }
-
+      document.getElementById("emaExt").value = hasEntryExt ? emaExt.toFixed(2) : (hasIndExt ? `${emaExt.toFixed(2)} (ind.)` : "");
       const score = computeContextScore({ trend, rsi, emaExt, earningsDays, chkStructure, chkVolume });
       document.getElementById("signalScore").value = score;
 
-      const rsiAlert = document.getElementById("rsiAlert");
-      if (rsi >= 70) {
-        rsiAlert.classList.remove("hidden");
-        rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de surachat (> 70). Informatif — vérifie l'extension EMA avant d'entrer.`;
-      } else if (rsi <= 30) {
-        rsiAlert.classList.remove("hidden");
-        rsiAlert.textContent = `Alerte RSI (${rsi}) : zone de survente (< 30). Informatif — surveille un signal de retournement.`;
-      } else {
-        rsiAlert.classList.add("hidden");
-      }
-
       let coherenceError = "";
       if (entry > 0 && stop > 0) {
-        if (direction === "long" && stop >= entry) coherenceError = "Incohérence LONG : le Stop Loss doit être inférieur au Prix d'entrée.";
-        if (direction === "short" && stop <= entry) coherenceError = "Incohérence SHORT : le Stop Loss doit être supérieur au Prix d'entrée.";
+        if (direction === "long" && stop >= entry) coherenceError = "Incohérence LONG : SL ≥ entrée.";
+        if (direction === "short" && stop <= entry) coherenceError = "Incohérence SHORT : SL ≤ entrée.";
       }
-      const coherenceEl = document.getElementById("coherenceAlert");
-      coherenceEl.textContent = coherenceError;
-      coherenceEl.classList.toggle("hidden", !coherenceError);
+      const cohEl = document.getElementById("coherenceAlert");
+      cohEl.textContent = coherenceError;
+      cohEl.classList.toggle("hidden", !coherenceError);
 
       let targetError = "";
-      if (entry > 0 && tp1 > 0) {
-        if (direction === "long" && tp1 <= entry) targetError = "TP1 doit être supérieur au prix d'entrée en LONG.";
-        if (direction === "short" && tp1 >= entry) targetError = "TP1 doit être inférieur au prix d'entrée en SHORT.";
-      }
-      if (!targetError && tp1 > 0 && tp2 > 0) {
-        if (direction === "long" && tp2 < tp1) targetError = "TP2 doit être ≥ TP1 en LONG.";
-        if (direction === "short" && tp2 > tp1) targetError = "TP2 doit être ≤ TP1 en SHORT.";
-      }
+      if (entry > 0 && tp1 > 0 && ((direction === "long" && tp1 <= entry) || (direction === "short" && tp1 >= entry))) targetError = "TP1 incohérent avec le sens.";
+      if (!targetError && tp1 > 0 && tp2 > 0 && ((direction === "long" && tp2 < tp1) || (direction === "short" && tp2 > tp1))) targetError = "TP2 incohérent avec TP1.";
 
       const hardVetos = [];
       if (earningsDays < 7) hardVetos.push("Résultats < 7 jours");
-      if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdomadaire atteint");
-      if (score < 65) hardVetos.push(`Score insuffisant (${score}/100 < 65)`);
-      if (hasEntryExt && emaExt > 6) hardVetos.push(`Extension EMA excessive (${emaExt.toFixed(2)} % > 6 %)`);
+      if (state.weeklyPnlEur <= state.weeklyStopEur) hardVetos.push("Stop hebdo atteint");
+      if (score < 65) hardVetos.push(`Score ${score}/100 < 65`);
+      if (hasEntryExt && emaExt > 6) hardVetos.push(`Extension EMA ${emaExt.toFixed(2)}% > 6%`);
 
       const softVetos = [];
-      if (trend === "range") softVetos.push("Marché en range 1D");
-      if (!chkStructure) softVetos.push("Structure 1D non validée");
-      if (!chkVolume) softVetos.push("Volume ≤ moyenne");
-      if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI extrême (${rsi})`);
+      if (trend === "range") softVetos.push("Range 1D");
+      if (!chkStructure) softVetos.push("Structure 1D");
+      if (!chkVolume) softVetos.push("Volume ≤ moy.");
+      if (rsi >= 70 || rsi <= 30) softVetos.push(`RSI ${rsi}`);
 
       const gatePill = document.getElementById("step1GatePill");
-      if (gatePill) {
-        const isGo = hardVetos.length === 0;
-        gatePill.textContent = isGo ? "GO" : "NO-GO";
-        gatePill.className = `step-gate-pill ${isGo ? "is-go" : "is-nogo"}`;
-      }
+      gatePill.textContent = hardVetos.length === 0 ? "GO" : "NO-GO";
+      gatePill.className = `step-gate-pill ${hardVetos.length === 0 ? "is-go" : "is-nogo"}`;
 
+      const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * (state.consecutiveLosses >= 2 ? 0.5 : 1));
       const vetoEl = document.getElementById("vetoStatus");
-      const step2Warn = document.getElementById("step2VetoWarn");
-      const streakFactor = state.consecutiveLosses >= 2 ? 0.5 : 1;
-      const riskEur = Math.max(0, state.balanceEur * asset.baseRiskPct * streakFactor);
-
       if (hardVetos.length) {
         vetoEl.className = "veto-box";
-        vetoEl.textContent = `NO-GO (Veto actif) : ${hardVetos.join(" · ")}`;
-        step2Warn.classList.remove("hidden");
-        renderVetoBanner({
-          level: "hard",
-          reason: hardVetos.join(" · "),
-          actionOverride: "Étape 2 verrouillée — attendre un retour ≤ 6 % ou une clôture propre.",
-          key: `${asset.symbol}|hard|${hardVetos.join(",")}`,
-          maxRiskEur: riskEur
-        });
+        vetoEl.textContent = `NO-GO : ${hardVetos.join(" · ")}`;
+        renderVetoBanner({ level: "hard", reason: hardVetos.join(" · "), actionOverride: "Étape 2 verrouillée — attendre un repli ≤ 6 % ou activer une dérogation test.", key: `${asset.symbol}|hard`, maxRiskEur: riskEur });
       } else if (softVetos.length) {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = `GO prudent — Vigilance : ${softVetos.join(" · ")}.`;
-        step2Warn.classList.add("hidden");
-        renderVetoBanner({
-          level: "soft",
-          reason: softVetos.join(" · "),
-          actionOverride: "Vérifier la bougie 1D/1H et le volume avant validation — risque ≤ " + riskEur.toFixed(2).replace(".", ",") + " €.",
-          key: `${asset.symbol}|soft|${softVetos.join(",")}`,
-          maxRiskEur: riskEur
-        });
+        vetoEl.textContent = `GO prudent : ${softVetos.join(" · ")}`;
+        renderVetoBanner({ level: "soft", reason: softVetos.join(" · "), actionOverride: "Vérifier volume/bougie avant validation.", key: `${asset.symbol}|soft`, maxRiskEur: riskEur });
       } else {
         vetoEl.className = "ok-box";
-        vetoEl.textContent = "GO — Aucun veto actif, passage libre à l'Étape 2.";
-        step2Warn.classList.add("hidden");
+        vetoEl.textContent = "GO — Aucun veto actif.";
         renderVetoBanner({ level: "none", maxRiskEur: riskEur });
       }
 
       const dirSign = direction === "short" ? -1 : 1;
       const stopDistCurrency = Math.abs(entry - stop);
       const stopDistEur = stopDistCurrency * fx;
-      const budgetAfterFees = Math.max(0, riskEur - feesEur);
-
-      const autoShares = (entry > 0 && stopDistEur > 0 && !coherenceError)
-        ? Math.floor(budgetAfterFees / stopDistEur)
-        : 0;
-
-      const freeShares = (entry > 0 && freeAmountEur > 0 && !coherenceError)
-        ? Math.floor(freeAmountEur / (entry * fx))
-        : 0;
-
+      const autoShares = (entry > 0 && stopDistEur > 0 && !coherenceError) ? Math.floor(Math.max(0, riskEur - feesEur) / stopDistEur) : 0;
+      const freeShares = (entry > 0 && freeAmountEur > 0 && !coherenceError) ? Math.floor(freeAmountEur / (entry * fx)) : 0;
       const shares = sizingMode === "free" ? freeShares : autoShares;
 
-      const best = (!coherenceError && entry > 0 && stopDistEur > 0)
-        ? computeBestAmount({ entry, stop, tp1, fx, feesEur, riskEur, balanceEur: state.balanceEur, dirSign })
-        : null;
+      const best = (!coherenceError && entry > 0 && stopDistEur > 0) ? computeBestAmount({ entry, stop, tp1, fx, feesEur, riskEur, balanceEur: state.balanceEur, dirSign }) : null;
       const bestPill = document.getElementById("bestAmountSummary");
       const applyBestBtn = document.getElementById("applyBestAmountBtn");
       if (best) {
         bestSuggestedAmountEur = best.investedEur;
-        if (bestPill) {
-          bestPill.className = "info-pill is-green";
-          bestPill.textContent = `Meilleure somme : ${best.investedEur.toFixed(2)} € (${best.shares} titres · ${best.rr1Net.toFixed(2)}R net)`;
-        }
-        if (applyBestBtn) applyBestBtn.disabled = false;
+        bestPill.className = "info-pill is-green";
+        bestPill.textContent = `Meilleure somme : ${best.investedEur.toFixed(2)} € (${best.shares} titres · ${best.rr1Net.toFixed(2)}R net)`;
+        applyBestBtn.disabled = false;
       } else {
         bestSuggestedAmountEur = null;
-        if (bestPill) {
-          bestPill.className = "info-pill is-amber";
-          bestPill.textContent = "Meilleure somme : aucune (frais/stop trop lourds)";
-        }
-        if (applyBestBtn) applyBestBtn.disabled = true;
-      }
-
-      const diagEl = document.getElementById("sizingDiagnostic");
-      if (diagEl) {
-        if (entry > 0 && stop > 0 && !coherenceError && shares === 0) {
-          diagEl.classList.remove("hidden");
-          diagEl.textContent = sizingMode === "free"
-            ? `0 titre : montant libre (${freeAmountEur.toFixed(2)} €) insuffisant pour 1 titre à ${(entry * fx).toFixed(2)} €.`
-            : budgetAfterFees <= 0
-              ? `0 titre : les frais A/R (${feesEur.toFixed(2)} €) consomment tout le budget risque (${riskEur.toFixed(2)} €).`
-              : `0 titre : stop trop large (${stopDistEur.toFixed(2)} €/titre) pour un budget restant de ${budgetAfterFees.toFixed(2)} € sur 500 € CTO.`;
-        } else {
-          diagEl.classList.add("hidden");
-        }
+        bestPill.className = "info-pill is-amber";
+        bestPill.textContent = "Meilleure somme : aucune";
+        applyBestBtn.disabled = true;
       }
 
       const investedEur = shares * entry * fx;
-      const investedPct = state.balanceEur > 0 ? (investedEur / state.balanceEur) * 100 : 0;
-
-      const reward1PerShare = tp1 > 0 && entry > 0 ? Math.max(0, (tp1 - entry) * dirSign) : 0;
-      const reward2PerShare = tp2 > 0 && entry > 0 ? Math.max(0, (tp2 - entry) * dirSign) : 0;
-      const rr1 = stopDistCurrency > 0 ? reward1PerShare / stopDistCurrency : 0;
-      const rr2 = stopDistCurrency > 0 ? reward2PerShare / stopDistCurrency : 0;
-
+      const reward1 = tp1 > 0 && entry > 0 ? Math.max(0, (tp1 - entry) * dirSign) : 0;
+      const reward2 = tp2 > 0 && entry > 0 ? Math.max(0, (tp2 - entry) * dirSign) : 0;
       const riskWithFeesEur = shares > 0 ? (stopDistEur * shares + feesEur) : 0;
-      const gain1AfterFeesEur = shares > 0 ? (reward1PerShare * shares * fx) - feesEur : 0;
-      const gain2AfterFeesEur = shares > 0 ? (reward2PerShare * shares * fx) - feesEur : 0;
-      const rr1Net = riskWithFeesEur > 0 ? gain1AfterFeesEur / riskWithFeesEur : rr1;
-      const rr2Net = riskWithFeesEur > 0 ? gain2AfterFeesEur / riskWithFeesEur : rr2;
-      const netGainTp2 = gain2AfterFeesEur > 0 ? gain2AfterFeesEur * (1 - PFU_RATE) : gain2AfterFeesEur;
+      const gain1Net = shares > 0 ? (reward1 * shares * fx) - feesEur : 0;
+      const gain2Net = shares > 0 ? (reward2 * shares * fx) - feesEur : 0;
+      const rr1Net = riskWithFeesEur > 0 ? gain1Net / riskWithFeesEur : 0;
+      const rr2Net = riskWithFeesEur > 0 ? gain2Net / riskWithFeesEur : 0;
+      const netGainTp2 = gain2Net > 0 ? gain2Net * (1 - PFU_RATE) : gain2Net;
 
-      const freeRiskAlert = document.getElementById("freeRiskAlert");
       const freeRiskExceeded = sizingMode === "free" && shares > 0 && riskWithFeesEur > riskEur + 0.005;
-      if (freeRiskAlert) {
-        if (freeRiskExceeded) {
-          freeRiskAlert.classList.remove("hidden");
-          freeRiskAlert.textContent = `⚠ Risque réel dépassé (${riskWithFeesEur.toFixed(2)} € > ${riskEur.toFixed(2)} € max) avec ${investedEur.toFixed(2)} € engagés. Ouverture non bloquée, mais hors garde-fou 1,5 %.`;
-        } else {
-          freeRiskAlert.classList.add("hidden");
-        }
-      }
+      const freeAlert = document.getElementById("freeRiskAlert");
+      freeAlert.textContent = `⚠ Risque réel dépassé (${riskWithFeesEur.toFixed(2)} € > ${riskEur.toFixed(2)} € max).`;
+      freeAlert.classList.toggle("hidden", !freeRiskExceeded);
 
-      document.getElementById("fxBadge").textContent = asset.currency === "EUR"
-        ? "Devise : EUR (FX = 1)"
-        : `FX USD/EUR : ${fx.toFixed(3)}`;
-
-      const rrStatusTag = (shares > 0 && tp1 > 0)
-        ? (rr1Net < 1.2 ? `<span style="color:#f87171;">(bloqué &lt; 1,2R)</span>` : rr1Net < 1.5 ? `<span style="color:#fcd34d;">(vigilance &lt; 1,5R)</span>` : `<span style="color:#4ade80;">(validé ≥ 1,5R)</span>`)
-        : "";
-
-      const riskLineTag = freeRiskExceeded
-        ? `<span style="color:#f87171;">(dépasse ${riskEur.toFixed(2)} €)</span>`
-        : `(plafond ${riskEur.toFixed(2)} €)`;
-
+      document.getElementById("fxBadge").textContent = asset.currency === "EUR" ? "EUR (FX = 1)" : `FX USD/EUR : ${fx.toFixed(3)}`;
       document.getElementById("orderPlan").innerHTML =
-        `Mode : <strong>${sizingMode === "free" ? "Montant libre" : "Auto (Risque)"}</strong> · Titres : <strong>${shares}</strong> · Montant engagé : <strong>${investedEur.toFixed(2)} €</strong> (${investedPct.toFixed(1)} % du solde)<br>` +
-        `Risque réel (avec frais) : <strong>${riskWithFeesEur.toFixed(2)} €</strong> ${riskLineTag} · Série pertes : ${state.consecutiveLosses}<br>` +
-        `R:R brut TP1 : <strong>${rr1.toFixed(2)}R</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> ${rrStatusTag} · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
-        `Gain brut TP2 (après frais) : <strong>${gain2AfterFeesEur.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
+        `Mode : <strong>${sizingMode === "free" ? "Montant libre" : "Auto"}</strong> · Titres : <strong>${shares}</strong> · Engagé : <strong>${investedEur.toFixed(2)} €</strong><br>` +
+        `Risque réel (frais inclus) : <strong>${riskWithFeesEur.toFixed(2)} €</strong> · R:R net TP1 : <strong>${rr1Net.toFixed(2)}R</strong> · R:R net TP2 : <strong>${rr2Net.toFixed(2)}R</strong><br>` +
+        `Gain net TP2 (frais) : <strong>${gain2Net.toFixed(2)} €</strong> · Est. après PFU 31,4 % : <strong>${netGainTp2.toFixed(2)} €</strong>`;
 
-      const histUnfavorable = Boolean(lastHistoricalVerdict && lastHistoricalVerdict.pct < 35);
-      const hasCaution = Boolean(softVetos.length || histUnfavorable || freeRiskExceeded || (shares > 0 && tp1 > 0 && rr1Net < 1.5));
-
-      let longPct = 50;
-      if (direction === "long") {
-        if ((hardVetos.length && !vetoOverrideActive) || coherenceError) longPct = Math.min(58, Math.max(35, score));
-        else if (histUnfavorable) longPct = Math.min(60, Math.max(45, Math.round(score * 0.65)));
-        else if (softVetos.length || vetoOverrideActive) longPct = Math.min(72, Math.max(52, Math.round(score * 0.78)));
-        else longPct = Math.min(92, Math.max(55, score));
-      } else {
-        if ((hardVetos.length && !vetoOverrideActive) || coherenceError) longPct = Math.max(42, Math.min(65, 100 - score));
-        else if (histUnfavorable) longPct = Math.max(40, Math.min(55, 100 - Math.round(score * 0.65)));
-        else if (softVetos.length || vetoOverrideActive) longPct = Math.max(28, Math.min(48, 100 - Math.round(score * 0.78)));
-        else longPct = Math.max(8, Math.min(45, 100 - score));
-      }
-      const shortPct = 100 - longPct;
-
+      const longPct = direction === "long" ? Math.min(92, Math.max(35, score)) : Math.max(8, Math.min(65, 100 - score));
       document.getElementById("barLong").style.width = `${longPct}%`;
-      document.getElementById("barShort").style.width = `${shortPct}%`;
+      document.getElementById("barShort").style.width = `${100 - longPct}%`;
       document.getElementById("vsCursor").style.left = `${longPct}%`;
       document.getElementById("longPctLabel").textContent = `LONG ${longPct} %`;
-      document.getElementById("shortPctLabel").textContent = `SHORT ${shortPct} %`;
+      document.getElementById("shortPctLabel").textContent = `SHORT ${100 - longPct} %`;
       document.getElementById("convictionLabel").textContent = `Qualité contexte : ${score}/100 · RSI ${rsi}`;
 
-      const verdictEl = document.getElementById("verdictBanner");
-      if ((hardVetos.length && !vetoOverrideActive) || coherenceError) {
-        verdictEl.className = "vs-verdict is-veto";
-        verdictEl.textContent = coherenceError ? "INCOHÉRENCE SL / SENS" : "NO-GO — BLOQUÉ PAR VETO";
-      } else if (vetoOverrideActive) {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = "⚠ DÉROGATION TEST ACTIVE";
-      } else if (histUnfavorable) {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = "⚠ GO SÉLECTIF — HISTORIQUE FAIBLE";
-      } else if (hasCaution) {
-        verdictEl.className = "vs-verdict is-warn";
-        verdictEl.textContent = freeRiskExceeded
-          ? "⚠ RISQUE DÉPASSÉ (MONTANT LIBRE)"
-          : softVetos.length ? `⚠ GO PRUDENT — ${softVetos[0].toUpperCase()}` : "⚠ GO PRUDENT — R:R NET < 1,5R";
+      const gv = document.getElementById("global-verdict");
+      gv.classList.remove("gv-ok", "gv-warn", "gv-stop");
+      const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
+      const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
+      const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
+
+      if (hardLocked || coherenceError || rrBlocked) {
+        gv.classList.add("gv-stop");
+        document.getElementById("gv-label").textContent = "⛔ NO-GO";
+        document.getElementById("gv-reason").textContent = coherenceError || hardVetos[0] || "R:R net TP1 < 1,2R";
+        document.getElementById("verdictBanner").className = "vs-verdict is-veto";
+        document.getElementById("verdictBanner").textContent = "NO-GO — BLOQUÉ";
+      } else if (softVetos.length || vetoOverrideActive || freeRiskExceeded) {
+        gv.classList.add("gv-warn");
+        document.getElementById("gv-label").textContent = vetoOverrideActive ? "⚠ DÉROGATION TEST" : "⚠ GO PRUDENT";
+        document.getElementById("gv-reason").textContent = softVetos.join(" · ") || "Contrôle manuel";
+        document.getElementById("verdictBanner").className = "vs-verdict is-warn";
+        document.getElementById("verdictBanner").textContent = "⚠ VIGILANCE";
       } else {
-        verdictEl.className = "vs-verdict";
-        verdictEl.textContent = direction === "long" ? "✓ GO LONG — PRÊT" : "✓ GO SHORT — PRÊT";
+        gv.classList.add("gv-ok");
+        document.getElementById("gv-label").textContent = "✅ GO — ÉTAPE 2 PRÊTE";
+        document.getElementById("gv-reason").textContent = "Contexte validé";
+        document.getElementById("verdictBanner").className = "vs-verdict";
+        document.getElementById("verdictBanner").textContent = `✓ GO ${direction.toUpperCase()}`;
       }
+
+      const openBtn = document.getElementById("openTradeBtn");
+      openBtn.disabled = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
+      document.getElementById("openTradeHint").textContent = duplicateSymbol ? `${asset.symbol} déjà ouvert.` : (direction === "short" ? "Repère SHORT (hors CTO cash)." : "");
 
       document.getElementById("statBalance").textContent = `${state.balanceEur.toFixed(2)} €`;
       document.getElementById("statRisk").textContent = `${riskEur.toFixed(2)} €`;
@@ -1792,53 +1286,30 @@
       const totalPnl = state.journal.reduce((acc, t) => acc + (Number(t.pnlEur) || 0), 0);
       document.getElementById("statPnl").textContent = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)} €`;
 
-      const summaryArgs = { hardVetos, softVetos, rr1Net, hasEntryStop: shares > 0 && tp1 > 0, coherenceError };
-      updateGlobalVerdict(summaryArgs);
-
-      const duplicateSymbol = state.openPositions.some((p) => p.symbol === asset.symbol);
-      const balanceExceeded = investedEur > state.balanceEur && shares > 0;
-      const hardLocked = hardVetos.length > 0 && !vetoOverrideActive;
-      const rrBlocked = shares > 0 && tp1 > 0 && rr1Net < 1.2 && !vetoOverrideActive;
-      const hasBlockingError = Boolean(coherenceError || targetError || duplicateSymbol || hardLocked || rrBlocked);
-
-      const guardEl = document.getElementById("openGuardAlert");
-      const guardMessages = [];
-      if (targetError) guardMessages.push(targetError);
-      if (duplicateSymbol) guardMessages.push(`Position déjà ouverte sur ${asset.symbol}.`);
-      if (balanceExceeded) guardMessages.push(`Montant engagé (${investedEur.toFixed(2)} €) supérieur au solde (${state.balanceEur.toFixed(2)} €).`);
-      if (guardEl) {
-        guardEl.textContent = guardMessages.join(" · ");
-        guardEl.classList.toggle("hidden", guardMessages.length === 0);
-      }
-
-      const confirmBtnEl = document.getElementById("openTradeBtn");
-      const openHintEl = document.getElementById("openTradeHint");
-      if (confirmBtnEl) confirmBtnEl.disabled = hasBlockingError;
-      if (openHintEl) {
-        if (coherenceError) openHintEl.textContent = "Bouton bloqué : corrige le Stop Loss.";
-        else if (targetError) openHintEl.textContent = "Bouton bloqué : vérifie TP1 / TP2.";
-        else if (duplicateSymbol) openHintEl.textContent = `Bouton bloqué : ${asset.symbol} est déjà suivi.`;
-        else if (hardLocked) openHintEl.textContent = "Bouton bloqué : NO-GO Étape 1 (ou dérogation test).";
-        else if (rrBlocked) openHintEl.textContent = "Bouton bloqué : R:R net TP1 < 1,2R.";
-        else if (freeRiskExceeded) openHintEl.textContent = "Ouverture autorisée avec alerte de dépassement de risque.";
-        else openHintEl.textContent = "";
-      }
-      syncOverrideNote();
-
-      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur: riskWithFeesEur, rr1Net, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked, summaryArgs };
-      renderPredictionBadge(asset.symbol, 1.5);
+      lastCalc = { asset, direction, entry, stop, tp1, tp2, shares, fx, feesEur, riskEur: riskWithFeesEur, coherenceError, targetError, duplicateSymbol, hardLocked, rrBlocked };
+      renderPredictionBadge(asset.symbol, direction, 1.5);
       renderThemeGuard(asset.symbol, direction);
     }
 
     function renderWatchlist() {
       const el = document.getElementById("watchlist");
+      const hideShort = document.getElementById("hideShortCash")?.checked;
       el.innerHTML = "";
-      document.getElementById("watchlistCount").textContent = `${ASSETS.length} actifs`;
-      ASSETS.forEach((a) => {
-        const theme = ASSET_THEMES[a.symbol] || "Autre";
+      const list = ASSETS.filter((a) => {
+        const entry = getStatsEntry(statsCache, a.symbol);
+        const st = String(entry?.signal_status || "watch").toLowerCase();
+        const side = String(entry?.suggested_side || "").toLowerCase();
+        if (statusFilter !== "all" && st !== statusFilter) return false;
+        if (hideShort && side === "short" && a.currency !== "EUR") return false;
+        return true;
+      });
+      document.getElementById("watchlistCount").textContent = `${list.length}/${ASSETS.length}`;
+      list.forEach((a) => {
+        const entry = getStatsEntry(statsCache, a.symbol);
+        const st = String(entry?.signal_status || "watch").toLowerCase();
         const row = document.createElement("div");
         row.className = `watchlist-item ${a.symbol === state.selectedSymbol ? "active" : ""}`;
-        row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${theme}</div></div>`;
+        row.innerHTML = `<div><strong>${a.symbol}</strong><div style="font-size:11px;color:var(--muted);">${ASSET_THEMES[a.symbol] || "Autre"}</div></div><span class="sig-tag sig-${st}">${st.replace("_", " ")}</span>`;
         row.addEventListener("click", () => {
           captureFieldsToTicker();
           state.selectedSymbol = a.symbol;
@@ -1859,8 +1330,7 @@
       tvScriptLoading = new Promise((resolve) => {
         const s = document.createElement("script");
         s.src = "https://s3.tradingview.com/tv.js";
-        s.onload = resolve;
-        s.onerror = resolve;
+        s.onload = resolve; s.onerror = resolve;
         document.head.appendChild(s);
       });
       return tvScriptLoading;
@@ -1874,12 +1344,9 @@
       new window.TradingView.widget({
         autosize: true,
         symbol: TV_SYMBOLS[state.selectedSymbol] || `NASDAQ:${state.selectedSymbol}`,
-        interval: "60",
+        interval: document.getElementById("tvIntervalSelect")?.value || "60",
         timezone: "Europe/Paris",
-        theme: "dark",
-        style: "1",
-        locale: "fr",
-        container_id: "tvChart"
+        theme: "dark", style: "1", locale: "fr", container_id: "tvChart"
       });
     }
 
@@ -1892,63 +1359,54 @@
       }
       posEl.innerHTML = "";
       state.openPositions.forEach((p, idx) => {
-        const theme = ASSET_THEMES[p.symbol] || "Autre";
-        const beHint = p.tp1Hit
-          ? `<span class="info-pill">TP1 atteint · Break-Even${p.beAt ? ` (${p.beAt})` : ""}</span>`
-          : `<span class="info-pill is-amber">En cours · Si TP1 atteint → déplacer SL sur courtier</span>`;
         const item = document.createElement("div");
         item.className = "pos-item";
         item.innerHTML = `
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <strong>${p.symbol} · ${p.direction.toUpperCase()} (${p.shares} titres · ${p.currency})</strong>
-            <span style="display:flex; gap:6px; flex-wrap:wrap;"><span class="info-pill">${theme}</span>${beHint}</span>
+            <span class="info-pill">${p.beMode === "net" ? "BE net (frais)" : (p.tp1Hit ? "BE activé" : "En cours")}</span>
           </div>
-          <div style="font-size:13px; color:var(--muted);">
-            Entrée : <strong>${p.entry}</strong> · Stop : <strong>${p.stop}</strong> · TP1 : <strong>${p.tp1 || "-"}</strong> · TP2 : <strong>${p.tp2 || "-"}</strong> · FX : ${p.fx.toFixed(3)} · Risque : ${p.riskEur.toFixed(2)} €
-          </div>
+          <div style="font-size:13px;color:var(--muted);">Entrée : <strong>${p.entry}</strong> · Stop : <strong>${p.stop}</strong> · TP1 : <strong>${p.tp1 || "-"}</strong> · TP2 : <strong>${p.tp2 || "-"}</strong></div>
           <div class="pos-actions">
-            <input type="number" step="0.01" class="exit-price-input" value="${p.tp2 || p.entry}" placeholder="Prix de sortie" style="width:125px;" />
-            <input type="text" class="exit-note-input" placeholder="Note / raison" value="${p.beNote || ""}" style="flex:1; min-width:140px;" />
-            <button class="btn btn-amber btn-sm btn-be" type="button">TP1 → Break-Even</button>
+            <input type="number" step="0.01" class="exit-price-input" value="${p.tp2 || p.entry}" style="width:125px;" />
+            <input type="text" class="exit-note-input" placeholder="Note / raison" value="${p.beNote || ""}" style="flex:1;min-width:140px;" />
+            <button class="btn btn-ghost btn-sm btn-be" type="button">TP1 → BE</button>
+            <button class="btn btn-amber btn-sm btn-be-net" type="button">BE net (frais)</button>
             <button class="btn btn-green btn-sm btn-close" type="button">Clôturer</button>
             <button class="btn btn-red btn-sm btn-del-pos" type="button">Retirer</button>
           </div>
         `;
         item.querySelector(".btn-be").addEventListener("click", () => {
-          const ok = confirm(`Rappel : déplace d'abord ton Stop Loss sur ton courtier pour ${p.symbol} (frais A/R : ${(p.feesEur || 0).toFixed(2)} €).\n\nConfirmer le Break-Even ?`);
-          if (!ok) return;
-          const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
           state.openPositions[idx].stop = p.entry;
           state.openPositions[idx].tp1Hit = true;
-          state.openPositions[idx].beAt = nowStr;
-          state.openPositions[idx].beNote = `BE activé à ${nowStr}`;
-          renderPositions();
-          syncAll();
+          state.openPositions[idx].beMode = "entry";
+          renderPositions(); syncAll(); showToast(`SL → BE sur ${p.symbol}`);
+        });
+        item.querySelector(".btn-be-net").addEventListener("click", () => {
+          const investedEur = Math.max(1, p.shares * p.entry * p.fx);
+          const feePct = (p.feesEur || 2) / investedEur;
+          const netStop = p.direction === "short" ? p.entry * (1 - feePct) : p.entry * (1 + feePct);
+          state.openPositions[idx].stop = Number(netStop.toFixed(4));
+          state.openPositions[idx].tp1Hit = true;
+          state.openPositions[idx].beMode = "net";
+          renderPositions(); syncAll(); showToast(`SL → BE net sur ${p.symbol}`);
         });
         item.querySelector(".btn-del-pos").addEventListener("click", () => {
           state.openPositions.splice(idx, 1);
-          renderPositions();
-          recompute(false);
-          syncAll();
+          renderPositions(); recompute(false); syncAll();
         });
         item.querySelector(".btn-close").addEventListener("click", () => {
           const exitPrice = Number(item.querySelector(".exit-price-input").value || p.entry);
           const note = item.querySelector(".exit-note-input").value.trim();
           const dirSign = p.direction === "short" ? -1 : 1;
-          const grossEur = (exitPrice - p.entry) * dirSign * p.shares * p.fx;
-          const pnlEur = grossEur - (p.feesEur || 0);
+          const pnlEur = (exitPrice - p.entry) * dirSign * p.shares * p.fx - (p.feesEur || 0);
           const rMult = p.riskEur > 0 ? pnlEur / p.riskEur : 0;
-
           state.journal.unshift({ id: Date.now(), date: new Date().toISOString(), symbol: p.symbol, direction: p.direction, shares: p.shares, entry: p.entry, exit: exitPrice, pnlEur, rMult, note });
           state.balanceEur = Math.max(0, state.balanceEur + pnlEur);
           state.weeklyPnlEur += pnlEur;
           state.consecutiveLosses = pnlEur < 0 ? state.consecutiveLosses + 1 : 0;
           state.openPositions.splice(idx, 1);
-
-          renderPositions();
-          renderJournal();
-          recompute(false);
-          syncAll();
+          renderPositions(); renderJournal(); recompute(false); syncAll();
         });
         posEl.appendChild(item);
       });
@@ -1963,25 +1421,16 @@
       }
       jEl.innerHTML = "";
       state.journal.forEach((t, idx) => {
-        const dt = t.date ? new Date(t.date).toLocaleString("fr-FR") : "-";
         const pnl = Number(t.pnlEur) || 0;
         const r = typeof t.rMult === "number" ? `${t.rMult >= 0 ? "+" : ""}${t.rMult.toFixed(2)}R` : "-";
         const item = document.createElement("div");
         item.className = "journal-item";
-        item.innerHTML = `
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
-            <strong>${t.symbol} · ${(t.direction || "long").toUpperCase()} — <span style="color:${pnl >= 0 ? "#4ade80" : "#f87171"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} € (${r})</span></strong>
-            <button class="btn btn-ghost btn-sm btn-del-j" type="button">Supprimer</button>
-          </div>
-          <div style="font-size:12px; color:var(--muted);">${dt} · ${t.shares ? `${t.shares} titres · ` : ""}${t.entry ? `Entrée ${t.entry} → Sortie ${t.exit}` : ""}${t.note ? ` · Note : ${t.note}` : ""}</div>
-        `;
+        item.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;"><strong>${t.symbol} · ${(t.direction || "long").toUpperCase()} — <span style="color:${pnl >= 0 ? "#4ade80" : "#f87171"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} € (${r})</span></strong><button class="btn btn-ghost btn-sm btn-del-j" type="button">Supprimer</button></div>`;
         item.querySelector(".btn-del-j").addEventListener("click", () => {
           state.balanceEur = Math.max(0, state.balanceEur - pnl);
           state.weeklyPnlEur -= pnl;
           state.journal.splice(idx, 1);
-          renderJournal();
-          recompute(false);
-          syncAll();
+          renderJournal(); recompute(false); syncAll();
         });
         jEl.appendChild(item);
       });
@@ -1989,175 +1438,124 @@
 
     let memoMode = "LONG";
     function loadMemoChecks() { try { return JSON.parse(localStorage.getItem(MEMO_CHECK_KEY) || "{}"); } catch { return {}; } }
-    function saveMemoChecks(checks) { try { localStorage.setItem(MEMO_CHECK_KEY, JSON.stringify(checks)); } catch {} }
-
+    function saveMemoChecks(c) { try { localStorage.setItem(MEMO_CHECK_KEY, JSON.stringify(c)); } catch {} }
     function renderMemoCards() {
       const grid = document.getElementById("memoGrid");
-      if (!grid) return;
       const checks = loadMemoChecks();
       grid.innerHTML = MEMO_CARDS.map((card) => {
         const info = card[memoMode];
-        const checked = checks[card.id] ? "checked" : "";
-        return `
-          <article class="memo-card">
-            <div class="memo-img-wrap" data-src="${card.src}" data-title="${card.title} (${memoMode})">
-              <img src="${card.src}" alt="${card.title}" loading="lazy">
-              <div class="memo-fallback">Image manquante à la racine : ${card.src.replace("./", "")}</div>
-            </div>
-            <h3>${card.title}</h3>
-            <p><strong>Regarder :</strong> ${info.look}</p>
-            <p><strong>Intérêt :</strong> ${info.why}</p>
-            <label class="memo-check"><input type="checkbox" data-memo-check="${card.id}" ${checked}><span>${card.checkLabel}</span></label>
-          </article>
-        `;
+        return `<article class="memo-card"><div class="memo-img-wrap" data-src="${card.src}" data-title="${card.title} (${memoMode})"><img src="${card.src}" alt="${card.title}" loading="lazy"><div class="memo-fallback">Image manquante : ${card.src.replace("./", "")}</div></div><h3>${card.title}</h3><p><strong>Regarder :</strong> ${info.look}</p><p><strong>Intérêt :</strong> ${info.why}</p><label class="memo-check"><input type="checkbox" data-memo-check="${card.id}" ${checks[card.id] ? "checked" : ""}><span>${card.checkLabel}</span></label></article>`;
       }).join("");
-      grid.querySelectorAll(".memo-img-wrap img").forEach((img) => {
-        img.addEventListener("error", () => { img.parentElement.classList.add("is-missing"); });
-      });
+      grid.querySelectorAll(".memo-img-wrap img").forEach((img) => img.addEventListener("error", () => img.parentElement.classList.add("is-missing")));
     }
-
     function updateMemoExtension() {
-      const emaInput = document.getElementById("memoEmaInput");
-      const priceInput = document.getElementById("memoPriceInput");
+      const ema = parseFloat(String(document.getElementById("memoEmaInput")?.value || "").replace(",", "."));
+      const price = parseFloat(String(document.getElementById("memoPriceInput")?.value || "").replace(",", "."));
       const res = document.getElementById("memoExtResult");
-      if (!emaInput || !priceInput || !res) return;
-      const ema = parseFloat(String(emaInput.value || "").replace(",", "."));
-      const price = parseFloat(String(priceInput.value || "").replace(",", "."));
       if (!Number.isFinite(ema) || ema <= 0 || !Number.isFinite(price) || price <= 0) {
-        res.className = "memo-ext-result";
-        res.textContent = "Extension : — (repère veto : > 6 %)";
-        return;
+        res.className = "memo-ext-result"; res.textContent = "Extension : — (repère veto : > 6 %)"; return;
       }
       const ext = ((price - ema) / ema) * 100;
       const isVeto = memoMode === "LONG" ? ext > 6 : ext < -6;
       res.className = `memo-ext-result ${isVeto ? "is-veto" : "is-ok"}`;
       res.textContent = `Extension : ${ext >= 0 ? "+" : ""}${ext.toFixed(2)} % ${isVeto ? "• VETO (> 6 %)" : "• OK"}`;
     }
-
     function initMemoTab() {
       const grid = document.getElementById("memoGrid");
       const lightbox = document.getElementById("memoLightbox");
-      const lightboxImg = document.getElementById("memoLightboxImg");
-      const lightboxCaption = document.getElementById("memoLightboxCaption");
-
-      document.querySelectorAll(".memo-mode-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          memoMode = btn.dataset.memoMode;
-          document.querySelectorAll(".memo-mode-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
-          renderMemoCards();
-          updateMemoExtension();
-        });
-      });
+      document.querySelectorAll(".memo-mode-btn").forEach((btn) => btn.addEventListener("click", () => {
+        memoMode = btn.dataset.memoMode;
+        document.querySelectorAll(".memo-mode-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderMemoCards(); updateMemoExtension();
+      }));
       grid?.addEventListener("change", (e) => {
         const input = e.target.closest("[data-memo-check]");
         if (!input) return;
-        const checks = loadMemoChecks();
-        checks[input.dataset.memoCheck] = input.checked;
-        saveMemoChecks(checks);
+        const c = loadMemoChecks(); c[input.dataset.memoCheck] = input.checked; saveMemoChecks(c);
       });
       grid?.addEventListener("click", (e) => {
         const wrap = e.target.closest(".memo-img-wrap");
-        if (!wrap || wrap.classList.contains("is-missing") || !lightbox) return;
-        lightboxImg.src = wrap.dataset.src;
-        lightboxImg.alt = wrap.dataset.title;
-        lightboxCaption.textContent = wrap.dataset.title;
+        if (!wrap || wrap.classList.contains("is-missing")) return;
+        document.getElementById("memoLightboxImg").src = wrap.dataset.src;
+        document.getElementById("memoLightboxCaption").textContent = wrap.dataset.title;
         lightbox.hidden = false;
       });
       document.getElementById("memoResetBtn")?.addEventListener("click", () => { saveMemoChecks({}); renderMemoCards(); });
       document.getElementById("memoBackCalcBtn")?.addEventListener("click", () => switchTab("calc"));
       document.getElementById("memoApplyToCalcBtn")?.addEventListener("click", () => {
-        const emaVal = document.getElementById("memoEmaInput")?.value;
-        if (emaVal) { document.getElementById("emaPrice").value = emaVal; recompute(true); }
+        const v = document.getElementById("memoEmaInput")?.value;
+        if (v) { document.getElementById("emaPrice").value = v; recompute(true); }
         switchTab("calc");
       });
       document.getElementById("memoEmaInput")?.addEventListener("input", updateMemoExtension);
       document.getElementById("memoPriceInput")?.addEventListener("input", updateMemoExtension);
-      document.getElementById("memoLightboxClose")?.addEventListener("click", () => { if (lightbox) lightbox.hidden = true; });
-      lightbox?.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.hidden = true; });
-      renderMemoCards();
-      updateMemoExtension();
+      document.getElementById("memoLightboxClose")?.addEventListener("click", () => { lightbox.hidden = true; });
+      renderMemoCards(); updateMemoExtension();
     }
 
     const splash = document.getElementById("splashScreen");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const bar = document.getElementById("cdcSplashBar");
-      if (bar) bar.style.width = "100%";
-    }));
-    setTimeout(() => {
-      if (!splash) return;
-      splash.classList.add("is-hidden");
-      setTimeout(() => splash.remove(), 280);
-    }, 2400);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById("cdcSplashBar"); if (b) b.style.width = "100%"; }));
+    setTimeout(() => { splash?.classList.add("is-hidden"); setTimeout(() => splash?.remove(), 280); }, 2000);
 
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === target));
-      ["calc", "positions", "profiles", "journal", "memo"].forEach((name) => {
-        document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== target);
-      });
+      ["calc", "positions", "profiles", "journal", "memo"].forEach((name) => document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== target));
       if (target === "calc") renderTradingView();
     }
     document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    document.getElementById("goPositionsBtn").addEventListener("click", () => switchTab("positions"));
+    document.querySelectorAll("[data-status-filter]").forEach((btn) => btn.addEventListener("click", () => {
+      statusFilter = btn.dataset.statusFilter;
+      document.querySelectorAll("[data-status-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderWatchlist();
+    }));
+    document.getElementById("hideShortCash")?.addEventListener("change", renderWatchlist);
+    document.getElementById("tvIntervalSelect")?.addEventListener("change", () => { loadFieldsFromTicker(state.selectedSymbol); renderTradingView(); });
+    document.getElementById("copyPlanBtn")?.addEventListener("click", () => {
+      const txt = `${state.selectedSymbol} ${lastCalc.direction?.toUpperCase()} | Entry ${lastCalc.entry} | SL ${lastCalc.stop} | TP1 ${lastCalc.tp1} | TP2 ${lastCalc.tp2}`;
+      navigator.clipboard?.writeText(txt).then(() => showToast("Plan copié")).catch(() => showToast("Copie impossible"));
+    });
     document.getElementById("toggleWatchlistBtn")?.addEventListener("click", (e) => {
-      const list = document.getElementById("watchlist");
-      if (!list) return;
-      const isHidden = list.classList.toggle("hidden");
-      e.currentTarget.textContent = isHidden ? "Afficher" : "Masquer";
+      const h = document.getElementById("watchlist").classList.toggle("hidden");
+      e.currentTarget.textContent = h ? "Afficher" : "Masquer";
     });
     document.getElementById("applyStatsBtn")?.addEventListener("click", applyStatsToStep1);
-    document.getElementById("autoSlTpBtn").addEventListener("click", proposeSlTp);
-
-    document.getElementById("sizingModeAutoBtn")?.addEventListener("click", () => {
-      const d = getTickerData(state.selectedSymbol);
-      state.assetData[state.selectedSymbol] = { ...d, sizingMode: "auto" };
-      syncSizingModeUi("auto");
+    document.getElementById("importV2PlanBtn")?.addEventListener("click", importV2PlanToStep2);
+    document.getElementById("autoSlTpBtn")?.addEventListener("click", () => {
+      const entry = Number(document.getElementById("entryPrice").value || 0);
+      if (!entry) return alert("Saisis un prix d'entrée.");
+      const slPct = SL_PCT_BY_PROFILE[currentAsset().profile] || 0.025;
+      const sign = document.getElementById("direction").value === "short" ? -1 : 1;
+      document.getElementById("stopPrice").value = (entry - sign * entry * slPct).toFixed(2);
+      document.getElementById("tp1Price").value = (entry + sign * entry * slPct * 1.5).toFixed(2);
+      document.getElementById("tp2Price").value = (entry + sign * entry * slPct * 3).toFixed(2);
       recompute(true);
     });
-
+    document.getElementById("sizingModeAutoBtn")?.addEventListener("click", () => { state.assetData[state.selectedSymbol] = { ...getTickerData(state.selectedSymbol), sizingMode: "auto" }; recompute(true); });
     document.getElementById("sizingModeFreeBtn")?.addEventListener("click", () => {
       const d = getTickerData(state.selectedSymbol);
-      const currentInput = document.getElementById("freeAmountEur").value;
-      const fallbackAmount = currentInput || (lastCalc.shares && lastCalc.entry ? (lastCalc.shares * lastCalc.entry * lastCalc.fx).toFixed(0) : "120");
-      document.getElementById("freeAmountEur").value = fallbackAmount;
-      state.assetData[state.selectedSymbol] = { ...d, sizingMode: "free", freeAmountEur: fallbackAmount };
-      syncSizingModeUi("free");
-      recompute(true);
-    });
-
-    document.getElementById("applyBestAmountBtn")?.addEventListener("click", () => {
-      if (bestSuggestedAmountEur === null) return;
-      const d = getTickerData(state.selectedSymbol);
-      const val = bestSuggestedAmountEur.toFixed(2);
+      const val = document.getElementById("freeAmountEur").value || "120";
       document.getElementById("freeAmountEur").value = val;
       state.assetData[state.selectedSymbol] = { ...d, sizingMode: "free", freeAmountEur: val };
-      syncSizingModeUi("free");
       recompute(true);
     });
-
-    document.getElementById("resetAssetBtn").addEventListener("click", () => {
-      state.assetData[state.selectedSymbol] = defaultTickerData();
-      loadFieldsFromTicker(state.selectedSymbol);
+    document.getElementById("applyBestAmountBtn")?.addEventListener("click", () => {
+      if (bestSuggestedAmountEur === null) return;
+      const val = bestSuggestedAmountEur.toFixed(2);
+      document.getElementById("freeAmountEur").value = val;
+      state.assetData[state.selectedSymbol] = { ...getTickerData(state.selectedSymbol), sizingMode: "free", freeAmountEur: val };
       recompute(true);
-      syncAll();
     });
-
-    document.getElementById("openTradeBtn").addEventListener("click", () => {
+    document.getElementById("resetAssetBtn")?.addEventListener("click", () => { state.assetData[state.selectedSymbol] = defaultTickerData(); loadFieldsFromTicker(state.selectedSymbol); recompute(true); syncAll(); });
+    document.getElementById("openTradeBtn")?.addEventListener("click", () => {
       recompute(true);
-      if (lastCalc.coherenceError || lastCalc.targetError) return alert(lastCalc.coherenceError || lastCalc.targetError);
-      if (lastCalc.duplicateSymbol) return alert(`Une position ${lastCalc.asset.symbol} est déjà ouverte.`);
-      if (lastCalc.hardLocked || lastCalc.rrBlocked) return alert("Ouverture bloquée : NO-GO Étape 1 ou R:R net TP1 < 1,2R.");
-      if (!lastCalc.entry || !lastCalc.shares) return alert("Renseigne un prix d'entrée et un stop valides pour obtenir au moins 1 titre.");
-
+      if (lastCalc.coherenceError || lastCalc.targetError || lastCalc.duplicateSymbol || lastCalc.hardLocked || lastCalc.rrBlocked || !lastCalc.shares) return;
       state.openPositions.unshift({
         id: Date.now(), symbol: lastCalc.asset.symbol, currency: lastCalc.asset.currency,
         direction: lastCalc.direction, entry: lastCalc.entry, stop: lastCalc.stop,
         tp1: lastCalc.tp1, tp2: lastCalc.tp2, shares: lastCalc.shares, fx: lastCalc.fx,
         feesEur: lastCalc.feesEur, riskEur: lastCalc.riskEur, tp1Hit: false
       });
-      renderPositions();
-      recompute(false);
-      syncAll();
-      switchTab("positions");
+      renderPositions(); recompute(false); syncAll(); switchTab("positions");
     });
 
     ["direction", "trend", "rsi", "emaPrice", "earningsDays", "fxRate", "chkStructure", "chkVolume", "entryPrice", "stopPrice", "tp1Price", "tp2Price", "feesEur", "freeAmountEur"]
@@ -2166,26 +1564,20 @@
         document.getElementById(id)?.addEventListener("change", () => recompute(true));
       });
 
-    let db = null;
-    let currentUser = null;
+    let db = null, currentUser = null;
     const statusEl = document.getElementById("syncStatus");
-
     async function syncToFirestore() {
       if (!db || !currentUser || !cloudLoaded) return;
       try {
         const [col, docId] = FIRESTORE_DOC_PATH.split("/");
         await setDoc(doc(db, col, docId, "users", currentUser.uid), {
-          balanceEur: state.balanceEur, weeklyPnlEur: state.weeklyPnlEur,
-          consecutiveLosses: state.consecutiveLosses, fxRate: state.fxRate,
-          assetData: state.assetData, openPositions: state.openPositions,
+          balanceEur: state.balanceEur, weeklyPnlEur: state.weeklyPnlEur, consecutiveLosses: state.consecutiveLosses,
+          fxRate: state.fxRate, assetData: state.assetData, openPositions: state.openPositions,
           journal: state.journal.slice(0, 150), updatedAt: Date.now()
         }, { merge: true });
         statusEl.textContent = `Firebase : sauvegardé (${currentUser.email || currentUser.uid})`;
-      } catch (e) {
-        statusEl.textContent = `Firebase : erreur sync (${e.message})`;
-      }
+      } catch (e) { statusEl.textContent = `Firebase : erreur sync (${e.message})`; }
     }
-
     function syncAll() { saveLocal(); syncToFirestore(); }
 
     const app = initializeApp(firebaseConfig);
@@ -2193,32 +1585,15 @@
     db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     getRedirectResult(auth).catch(() => {});
-
     document.getElementById("authBtn").addEventListener("click", async () => {
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       try {
-        if (isMobile) {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-          await signInWithRedirect(auth, provider);
-        } else {
-          alert("Erreur connexion : " + err.message);
-        }
-      }
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) await signInWithRedirect(auth, provider);
+        else await signInWithPopup(auth, provider);
+      } catch (err) { await signInWithRedirect(auth, provider); }
     });
-
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (!user) {
-        cloudLoaded = false;
-        statusEl.textContent = "Firebase : mes-apps-sync (déconnecté)";
-        return;
-      }
-      statusEl.textContent = `Firebase : chargement (${user.email || user.uid})...`;
+      if (!user) { cloudLoaded = false; statusEl.textContent = "Firebase : mes-apps-sync (déconnecté)"; return; }
       try {
         const [col, docId] = FIRESTORE_DOC_PATH.split("/");
         const snap = await getDoc(doc(db, col, docId, "users", user.uid));
@@ -2228,27 +1603,17 @@
           if (typeof data.weeklyPnlEur === "number") state.weeklyPnlEur = data.weeklyPnlEur;
           if (typeof data.consecutiveLosses === "number") state.consecutiveLosses = data.consecutiveLosses;
           if (typeof data.fxRate === "number") state.fxRate = data.fxRate;
-          if (data.assetData && typeof data.assetData === "object") state.assetData = data.assetData;
+          if (data.assetData) state.assetData = data.assetData;
           if (Array.isArray(data.openPositions)) state.openPositions = data.openPositions;
           if (Array.isArray(data.journal)) state.journal = data.journal;
           saveLocal();
         }
         cloudLoaded = true;
         statusEl.textContent = `Firebase : connecté (${user.email || user.uid})`;
-        loadFieldsFromTicker(state.selectedSymbol);
-        renderPositions();
-        renderJournal();
-        recompute(false);
-      } catch (e) {
-        cloudLoaded = false;
-        statusEl.textContent = `Firebase : lecture impossible (${e.message})`;
-      }
+        loadFieldsFromTicker(state.selectedSymbol); renderPositions(); renderJournal(); recompute(false);
+      } catch (e) { statusEl.textContent = `Firebase : lecture impossible (${e.message})`; }
     });
 
-    loadStatsJson().then(() => {
-      renderStatsHint(state.selectedSymbol);
-      recompute(false);
-    });
     loadLocal();
     loadFieldsFromTicker(state.selectedSymbol);
     renderWatchlist();
@@ -2257,6 +1622,7 @@
     initMemoTab();
     recompute(false);
     renderTradingView();
+    loadV2Data();
   </script>
 </body>
 </html>
