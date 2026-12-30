@@ -904,6 +904,7 @@
     const FIRESTORE_DOC_PATH = "apps_sync/choc_des_cours_v4_1";
     const LOCAL_KEY = "choc_des_cours_v44_state";
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
+    const V2_STATS_URL = "https://6nicolas3.github.io/choc-des-cours-v2/data/stats.json";
     const PFU_RATE = 0.314;
 
     const ASSET_THEMES = {
@@ -1093,25 +1094,50 @@
     let statsCache = null;
     let statsFetchPromise = null;
 
+    function getStatsEntry(data, symbol) {
+      if (!data || !symbol) return null;
+      const upper = String(symbol).toUpperCase();
+      const lower = String(symbol).toLowerCase();
+
+      if (data.tickers && typeof data.tickers === "object") {
+        if (data.tickers[symbol]) return data.tickers[symbol];
+        if (data.tickers[upper]) return data.tickers[upper];
+        if (data.tickers[lower]) return data.tickers[lower];
+      }
+      if (Array.isArray(data.assets)) {
+        return (
+          data.assets.find(
+            (a) =>
+              String(a?.id || "").toLowerCase() === lower ||
+              String(a?.symbol || "").toUpperCase() === upper
+          ) || null
+        );
+      }
+      return null;
+    }
+
     async function loadStatsJson() {
       if (statsCache) return statsCache;
       if (statsFetchPromise) return statsFetchPromise;
       statsFetchPromise = (async () => {
-        try {
-          const resp = await fetch("./stats.json", { cache: "no-store" });
-          if (!resp.ok) return null;
-          statsCache = await resp.json();
-          return statsCache;
-        } catch (_) {
-          return null;
+        for (const url of [V2_STATS_URL, "./stats.json"]) {
+          try {
+            const resp = await fetch(url, { cache: "no-store" });
+            if (!resp.ok) continue;
+            statsCache = await resp.json();
+            return statsCache;
+          } catch (_) {
+            // Essaie la source suivante
+          }
         }
+        return null;
       })();
       return statsFetchPromise;
     }
 
     function getReferenceCloseFromEntry(entry) {
       if (!entry || typeof entry !== "object") return 0;
-      const candidates = [entry.last_close_1d, entry.close_1d, entry.price];
+      const candidates = [entry.last_price, entry.last_close_1d, entry.close_1d, entry.price];
       for (const val of candidates) {
         if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
       }
@@ -1119,8 +1145,9 @@
     }
 
     function mapRegimeToTrend(regime) {
-      if (regime === "hausse") return "bull";
-      if (regime === "baisse") return "bear";
+      const r = String(regime || "").toLowerCase();
+      if (r === "hausse" || r === "trend_up" || r === "bull") return "bull";
+      if (r === "baisse" || r === "trend_down" || r === "bear") return "bear";
       return "range";
     }
 
@@ -1130,7 +1157,7 @@
       if (!el) return;
 
       const data = await loadStatsJson();
-      const entry = data?.tickers?.[symbol];
+      const entry = getStatsEntry(data, symbol);
       if (!entry) {
         el.textContent = `Stats 1D/1H : ${symbol} absent de stats.json`;
         if (btn) btn.disabled = true;
@@ -1148,7 +1175,8 @@
         const indExt = ((refClose - entry.ema20_1d) / entry.ema20_1d) * 100;
         parts.push(`ext. ind. ${indExt >= 0 ? "+" : ""}${indExt.toFixed(2)} %`);
       }
-      if (data.updated_at) parts.push(`MAJ ${String(data.updated_at).slice(0, 16).replace("T", " ")}Z`);
+      const updatedStamp = entry.updated_at || data.updated_at || data.generated_at;
+      if (updatedStamp) parts.push(`MAJ ${String(updatedStamp).slice(0, 16).replace("T", " ")}Z`);
 
       el.textContent = `Stats 1D/1H : ${parts.join(" · ") || "disponibles"}`;
     }
@@ -1156,7 +1184,7 @@
     async function applyStatsToStep1() {
       const symbol = state.selectedSymbol;
       const data = await loadStatsJson();
-      const entry = data?.tickers?.[symbol];
+      const entry = getStatsEntry(data, symbol);
       if (!entry) return;
 
       if (typeof entry.ema20_1d === "number" && entry.ema20_1d > 0) {
@@ -1187,7 +1215,7 @@
       if (!container) return null;
 
       const data = await loadStatsJson();
-      const entry = data && data.tickers ? data.tickers[symbol] : null;
+      const entry = getStatsEntry(data, symbol);
       const breakEvenProb = 1 / (1 + rTarget);
       const baseProb = (entry && typeof entry.prob_tp1 === "number") ? entry.prob_tp1 : breakEvenProb;
       const n = entry && typeof entry.n === "number" ? entry.n : null;
@@ -1503,7 +1531,7 @@
       const feesEur = Math.max(0, Number(document.getElementById("feesEur").value || 2));
       const freeAmountEur = Math.max(0, Number(document.getElementById("freeAmountEur").value || 0));
 
-      const statsEntry = statsCache?.tickers?.[asset.symbol] || null;
+      const statsEntry = getStatsEntry(statsCache, asset.symbol);
       const refClose = getReferenceCloseFromEntry(statsEntry);
       const hasEntryExt = emaPrice > 0 && entry > 0;
       const hasIndicativeExt = !hasEntryExt && emaPrice > 0 && refClose > 0;
