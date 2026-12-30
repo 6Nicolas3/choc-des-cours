@@ -1,31 +1,52 @@
-name: Update Stats
+name: Update Trading Stats (Twelve Data V2)
 
 on:
   schedule:
-    - cron: "0 22 * * 1-5"
+    - cron: "5 8,9,10,11,12,13,14,15,16,17,18,19,20,21 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-stats-v2
+  cancel-in-progress: false
+
 jobs:
-  backtest:
+  update-stats:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run backtest
+
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/cache
+          key: twelve-data-cache-${{ github.run_id }}
+          restore-keys: |
+            twelve-data-cache-
+
+      - name: Run predictive pipeline
         env:
-          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
-        run: python scripts/backtest.py
-      - name: Commit updated stats.json
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          PYTHONPATH: scripts
+        run: python scripts/pipeline.py
+
+      - name: Commit updated data and cache
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stats.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update stats.json"
+          git add data/stats.json data/predictions_ledger.json data/cache || true
+          if git diff --staged --quiet; then
+            echo "No data changes to commit"
+          else
+            git commit -m "chore: update stats, ledger and cache [skip ci]"
             git push
           fi
