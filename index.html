@@ -633,8 +633,10 @@
     const LOCAL_KEY = "choc_des_cours_v5_state";
     const LEGACY_V4_KEY = "choc_des_cours_v44_state";
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
-    const V2_STATS_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours-v2/main/data/stats.json";
-    const V2_LEDGER_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours-v2/main/data/predictions_ledger.json";
+    const V2_STATS_URL = "./data/stats.json";
+    const V2_LEDGER_URL = "./data/predictions_ledger.json";
+    const V2_STATS_FALLBACK_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours/main/data/stats.json";
+    const V2_LEDGER_FALLBACK_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours/main/data/predictions_ledger.json";
     const PFU_RATE = 0.314;
 
     const ASSET_THEMES = {
@@ -847,21 +849,27 @@
       el.innerHTML = rows.join("");
     }
 
+    async function fetchJsonNoStore(url) {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
     async function loadV2Data() {
-      try {
-        const res = await fetch(`${V2_STATS_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) statsCache = await res.json();
-      } catch {}
-      if (!statsCache) {
+      statsCache = null;
+      ledgerCache = null;
+      for (const url of [V2_STATS_URL, V2_STATS_FALLBACK_URL]) {
         try {
-          const res = await fetch("./stats.json", { cache: "no-store" });
-          if (res.ok) statsCache = await res.json();
+          statsCache = await fetchJsonNoStore(url);
+          if (statsCache) break;
         } catch {}
       }
-      try {
-        const res = await fetch(`${V2_LEDGER_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) ledgerCache = await res.json();
-      } catch {}
+      for (const url of [V2_LEDGER_URL, V2_LEDGER_FALLBACK_URL]) {
+        try {
+          ledgerCache = await fetchJsonNoStore(url);
+          if (ledgerCache) break;
+        } catch {}
+      }
       renderV2Strip();
       renderLedgerTab();
       renderWatchlist();
