@@ -42,19 +42,6 @@
       "opened_at": "2026-12-30T21:15:53+00:00"
     },
     {
-      "id": "aapl",
-      "symbol": "AAPL",
-      "side": "long",
-      "entry": 339.75,
-      "sl": 337.665,
-      "tp1": 342.8775,
-      "tp2": 346.005,
-      "edge_score": 0.61,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-30T21:15:53+00:00"
-    },
-    {
       "id": "tte",
       "symbol": "TTE",
       "side": "long",
@@ -105,6 +92,19 @@
       "confidence": "moyen",
       "status": "open",
       "opened_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "aapl",
+      "symbol": "AAPL",
+      "side": "long",
+      "entry": 337.46,
+      "sl": 335.1506,
+      "tp1": 340.9241,
+      "tp2": 344.3882,
+      "edge_score": 0.6,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-31T15:52:51+00:00"
     }
   ],
   "closed": [
@@ -192,6 +192,23 @@
       "exit_price": 11.905,
       "pnl_r": 3.387,
       "closed_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "aapl",
+      "symbol": "AAPL",
+      "side": "long",
+      "entry": 339.75,
+      "sl": 337.665,
+      "tp1": 342.8775,
+      "tp2": 346.005,
+      "edge_score": 0.61,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-30T21:15:53+00:00",
+      "close_reason": "sl",
+      "exit_price": 337.46,
+      "pnl_r": -1.098,
+      "closed_at": "2026-12-31T15:52:51+00:00"
     }
   ]
 }
