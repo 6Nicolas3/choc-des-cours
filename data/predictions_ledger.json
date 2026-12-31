@@ -3,45 +3,6 @@
   "entries": [],
   "open": [
     {
-      "id": "intc",
-      "symbol": "INTC",
-      "side": "short",
-      "entry": 57.66,
-      "sl": 58.6605,
-      "tp1": 56.1592,
-      "tp2": 54.6585,
-      "edge_score": 0.66,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-29T20:36:52+00:00"
-    },
-    {
-      "id": "soun",
-      "symbol": "SOUN",
-      "side": "short",
-      "entry": 2.665,
-      "sl": 2.7562,
-      "tp1": 2.5282,
-      "tp2": 2.3914,
-      "edge_score": 0.73,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-29T20:36:52+00:00"
-    },
-    {
-      "id": "aal",
-      "symbol": "AAL",
-      "side": "short",
-      "entry": 12.51,
-      "sl": 12.6886,
-      "tp1": 12.242,
-      "tp2": 11.9741,
-      "edge_score": 0.69,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-30T14:51:52+00:00"
-    },
-    {
       "id": "ionq",
       "symbol": "IONQ",
       "side": "short",
@@ -105,6 +66,45 @@
       "confidence": "moyen",
       "status": "open",
       "opened_at": "2026-12-31T08:52:28+00:00"
+    },
+    {
+      "id": "aal",
+      "symbol": "AAL",
+      "side": "short",
+      "entry": 11.905,
+      "sl": 12.115,
+      "tp1": 11.59,
+      "tp2": 11.275,
+      "edge_score": 0.69,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "intc",
+      "symbol": "INTC",
+      "side": "short",
+      "entry": 56.03,
+      "sl": 57.0609,
+      "tp1": 54.4836,
+      "tp2": 52.9372,
+      "edge_score": 0.63,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "soun",
+      "symbol": "SOUN",
+      "side": "short",
+      "entry": 2.47,
+      "sl": 2.5647,
+      "tp1": 2.328,
+      "tp2": 2.1861,
+      "edge_score": 0.71,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-31T14:56:54+00:00"
     }
   ],
   "closed": [
@@ -141,6 +141,57 @@
       "exit_price": 4.49,
       "pnl_r": 1.571,
       "closed_at": "2026-12-30T17:42:49+00:00"
+    },
+    {
+      "id": "intc",
+      "symbol": "INTC",
+      "side": "short",
+      "entry": 57.66,
+      "sl": 58.6605,
+      "tp1": 56.1592,
+      "tp2": 54.6585,
+      "edge_score": 0.66,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-29T20:36:52+00:00",
+      "close_reason": "tp1",
+      "exit_price": 56.03,
+      "pnl_r": 1.629,
+      "closed_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "soun",
+      "symbol": "SOUN",
+      "side": "short",
+      "entry": 2.665,
+      "sl": 2.7562,
+      "tp1": 2.5282,
+      "tp2": 2.3914,
+      "edge_score": 0.73,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-29T20:36:52+00:00",
+      "close_reason": "tp1",
+      "exit_price": 2.47,
+      "pnl_r": 2.138,
+      "closed_at": "2026-12-31T14:56:54+00:00"
+    },
+    {
+      "id": "aal",
+      "symbol": "AAL",
+      "side": "short",
+      "entry": 12.51,
+      "sl": 12.6886,
+      "tp1": 12.242,
+      "tp2": 11.9741,
+      "edge_score": 0.69,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-30T14:51:52+00:00",
+      "close_reason": "tp1",
+      "exit_price": 11.905,
+      "pnl_r": 3.387,
+      "closed_at": "2026-12-31T14:56:54+00:00"
     }
   ]
 }
