@@ -2,7 +2,7 @@ name: Update Trading Stats (Twelve Data V2)
 
 on:
   schedule:
-    - cron: "5 8,9,10,11,12,13,14,15,16,17,18,19,20,21 * * 1-5"
+    - cron: "5 8,9,10,11,12,13,14,15,16,17,18,19,20,21,22 * * 1-5"
   workflow_dispatch:
 
 permissions:
