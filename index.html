@@ -124,6 +124,11 @@
       padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel);
     }
     .v2-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .freshness-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pat-badge { font-weight: 700; }
+    .pat-badge[data-state="ok"] { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; background: rgba(37, 99, 235, 0.14); }
+    .pat-badge[data-state="warning"] { border-color: rgba(245, 158, 11, 0.65); color: #fde68a; background: rgba(217, 119, 6, 0.2); }
+    .pat-badge[data-state="expired"] { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; background: rgba(220, 38, 38, 0.22); }
     .v2-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .filter-chip {
       border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
@@ -313,7 +318,10 @@
   <main class="container">
     <section class="v2-strip" aria-label="Cockpit V2">
       <div class="v2-pills">
-        <span class="info-pill" id="v2FreshPill">Fraîcheur V2 : —</span>
+        <div class="freshness-group">
+          <span class="info-pill" id="v2FreshPill">Fraîcheur V2 : —</span>
+          <span class="info-pill pat-badge" id="pat-badge" data-state="ok">PAT : calcul...</span>
+        </div>
         <span class="info-pill" id="v2RegimePill">SPY : —</span>
         <span class="info-pill" id="v2CreditsPill">API : —</span>
         <span class="info-pill" id="v2LedgerPill">Ledger V2 : —</span>
@@ -633,6 +641,8 @@
     const LOCAL_KEY = "choc_des_cours_v5_state";
     const LEGACY_V4_KEY = "choc_des_cours_v44_state";
     const MEMO_CHECK_KEY = "choc_des_cours_v46_memo_checks";
+    const PAT_STORAGE_KEY = "choc_pat_expires_at";
+    const DEFAULT_PAT_EXPIRY = "2027-04-01";
     const V2_STATS_URL = "./data/stats.json";
     const V2_LEDGER_URL = "./data/predictions_ledger.json";
     const V2_STATS_FALLBACK_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours/main/data/stats.json";
@@ -797,7 +807,32 @@
       return 0;
     }
 
+    function renderPatBadge() {
+      const badge = document.getElementById("pat-badge");
+      if (!badge) return;
+      const raw = (() => {
+        try { return localStorage.getItem(PAT_STORAGE_KEY); } catch { return null; }
+      })();
+      const expiryStr = /^\d{4}-\d{2}-\d{2}$/.test(raw || "") ? raw : DEFAULT_PAT_EXPIRY;
+      const expiryDate = new Date(`${expiryStr}T00:00:00`);
+      const now = new Date();
+      const diffDays = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+
+      badge.title = `Expiration PAT GitHub : ${expiryStr}`;
+      if (diffDays <= 0) {
+        badge.textContent = `PAT expiré (${expiryStr})`;
+        badge.dataset.state = "expired";
+      } else if (diffDays <= 14) {
+        badge.textContent = `PAT : ${diffDays} j`;
+        badge.dataset.state = "warning";
+      } else {
+        badge.textContent = `PAT : ${diffDays} j`;
+        badge.dataset.state = "ok";
+      }
+    }
+
     function renderV2Strip() {
+      renderPatBadge();
       const d = statsCache;
       const freshPill = document.getElementById("v2FreshPill");
       const regimePill = document.getElementById("v2RegimePill");
@@ -1623,6 +1658,7 @@
     });
 
     loadLocal();
+    renderPatBadge();
     loadFieldsFromTicker(state.selectedSymbol);
     renderWatchlist();
     renderPositions();
