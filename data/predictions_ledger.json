@@ -42,19 +42,6 @@
       "opened_at": "2026-12-30T21:15:53+00:00"
     },
     {
-      "id": "tte",
-      "symbol": "TTE",
-      "side": "long",
-      "entry": 85.47,
-      "sl": 84.9876,
-      "tp1": 86.1936,
-      "tp2": 86.9172,
-      "edge_score": 0.63,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-31T08:52:28+00:00"
-    },
-    {
       "id": "aal",
       "symbol": "AAL",
       "side": "short",
@@ -105,6 +92,19 @@
       "confidence": "moyen",
       "status": "open",
       "opened_at": "2026-12-31T15:52:51+00:00"
+    },
+    {
+      "id": "tte",
+      "symbol": "TTE",
+      "side": "long",
+      "entry": 84.96,
+      "sl": 84.5272,
+      "tp1": 85.6091,
+      "tp2": 86.2582,
+      "edge_score": 0.64,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2027-01-01T08:55:29+00:00"
     }
   ],
   "closed": [
@@ -209,6 +209,23 @@
       "exit_price": 337.46,
       "pnl_r": -1.098,
       "closed_at": "2026-12-31T15:52:51+00:00"
+    },
+    {
+      "id": "tte",
+      "symbol": "TTE",
+      "side": "long",
+      "entry": 85.47,
+      "sl": 84.9876,
+      "tp1": 86.1936,
+      "tp2": 86.9172,
+      "edge_score": 0.63,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-31T08:52:28+00:00",
+      "close_reason": "sl",
+      "exit_price": 84.96,
+      "pnl_r": -1.057,
+      "closed_at": "2027-01-01T08:55:29+00:00"
     }
   ]
 }
