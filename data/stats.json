@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2027-01-01T10:05:49+00:00",
+  "generated_at": "2027-01-01T10:52:29+00:00",
   "run_mode": "github_actions_free",
   "provider": "twelve_data",
   "api_credits_used": 2,
@@ -91,7 +91,7 @@
       "last_price": 1.0542,
       "atr_1h": 0.0009,
       "atr_pct_1h": 0.08,
-      "rsi_14_1h": 32.29,
+      "rsi_14_1h": 32.2,
       "regime_1d": "trend_down",
       "vol_ratio_1d": null,
       "rel_strength_20d_pct": -0.17,
