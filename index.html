@@ -626,7 +626,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCQZ27mXY7qNlb5i0zUp-5MMBMitCPUHqg",
@@ -1609,6 +1609,40 @@
 
     let db = null, currentUser = null;
     const statusEl = document.getElementById("syncStatus");
+
+    function getCronSettingsRef(uid) {
+      const [col, docId] = FIRESTORE_DOC_PATH.split("/");
+      return doc(db, col, docId, "users", uid, "settings", "cron");
+    }
+
+    function getStoredPatExpiry() {
+      try {
+        const raw = localStorage.getItem(PAT_STORAGE_KEY);
+        if (raw && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      } catch {}
+      return DEFAULT_PAT_EXPIRY;
+    }
+
+    async function loadCronSettings(uid) {
+      const snap = await getDoc(getCronSettingsRef(uid));
+      if (!snap.exists()) return false;
+      const data = snap.data() || {};
+      if (typeof data.patExpiresAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.patExpiresAt)) {
+        try { localStorage.setItem(PAT_STORAGE_KEY, data.patExpiresAt); } catch {}
+        renderPatBadge();
+      }
+      return true;
+    }
+
+    async function syncCronSettingsToFirestore(uid) {
+      await setDoc(getCronSettingsRef(uid), {
+        patExpiresAt: getStoredPatExpiry(),
+        workflow: "update-stats.yml",
+        provider: "cron-job.org",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
     async function syncToFirestore() {
       if (!db || !currentUser || !cloudLoaded) return;
       try {
@@ -1618,7 +1652,12 @@
           fxRate: state.fxRate, assetData: state.assetData, openPositions: state.openPositions,
           journal: state.journal.slice(0, 150), updatedAt: Date.now()
         }, { merge: true });
-        statusEl.textContent = `Firebase : sauvegardé (${currentUser.email || currentUser.uid})`;
+        try {
+          await syncCronSettingsToFirestore(currentUser.uid);
+          statusEl.textContent = `Firebase : sauvegardé (${currentUser.email || currentUser.uid})`;
+        } catch (cronErr) {
+          statusEl.textContent = `Firebase : état OK, cron sync KO (${cronErr.message})`;
+        }
       } catch (e) { statusEl.textContent = `Firebase : erreur sync (${e.message})`; }
     }
     function syncAll() { saveLocal(); syncToFirestore(); }
@@ -1652,7 +1691,14 @@
           saveLocal();
         }
         cloudLoaded = true;
-        statusEl.textContent = `Firebase : connecté (${user.email || user.uid})`;
+        let cronNote = "";
+        try {
+          const exists = await loadCronSettings(user.uid);
+          if (!exists) await syncCronSettingsToFirestore(user.uid);
+        } catch (cronErr) {
+          cronNote = ` · cron KO (${cronErr.message})`;
+        }
+        statusEl.textContent = `Firebase : connecté (${user.email || user.uid})${cronNote}`;
         loadFieldsFromTicker(state.selectedSymbol); renderPositions(); renderJournal(); recompute(false);
       } catch (e) { statusEl.textContent = `Firebase : lecture impossible (${e.message})`; }
     });
